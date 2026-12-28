@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soccer Manager Simulation</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    /* コンパクトな上部ステータスバー */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--panel-light);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .club-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .club-title { font-size: 0.95rem; font-weight: 700; }
+    .club-sub { font-size: 0.72rem; color: var(--muted); }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .stat-pill {
+      background: var(--panel);
+      border: 1px solid var(--panel-light);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.73rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .stat-pill strong { font-size: 0.78rem; color: #fde047; }
+    .stat-pill.blue strong { color: #93c5fd; }
+    .stat-pill.green strong { color: #86efac; }
+
+    /* タブナビゲーション */
+    nav {
+      display: flex;
+      gap: 5px;
+      padding: 10px 14px 0;
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--panel-light);
+      border-bottom: none;
+      padding: 7px 14px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--panel-light);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--panel-light);
+      border-radius: 0 8px 8px 8px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--panel-light);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card h2 {
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover:not(:disabled) { background: var(--accent-hover); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-sec { background: var(--panel-light); }
+    button.btn-green { background: #16a34a; }
+    button.btn-red { background: #dc2626; }
+    button.btn-sm { padding: 4px 9px; font-size: 0.73rem; }
+
+    /* 街マップ */
+    .city-wrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--panel-light);
+      background: #14532d;
+    }
+    .facility-list { display: flex; flex-direction: column; gap: 7px; }
+    .fac-item {
+      background: var(--panel);
+      border: 1px solid var(--panel-light);
+      border-radius: 8px;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fac-info h3 { font-size: 0.83rem; }
+    .fac-info p { font-size: 0.71rem; color: var(--muted); }
+
+    /* 試合ボード */
+    .match-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #020617;
+      border: 1px solid var(--panel-light);
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+    .score-team { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.86rem; }
+    .score-num { font-size: 1.4rem; font-weight: 800; color: #fde047; min-width: 58px; text-align: center; }
+    .pitch-box {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      background: #15803d;
+    }
+    canvas#pitchCanvas { display: block; width: 100%; height: auto; }
+    .match-log {
+      margin-top: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      background: #020617;
+      border: 1px solid var(--panel-light);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-goal { color: #fde047; font-weight: 700; }
+
+    /* テーブル */
+    .league-switcher { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 6px 5px; border-bottom: 1px solid var(--panel-light); text-align: center; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.72rem; }
+    td.team-cell { text-align: left; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+    tr.user-row { background: rgba(249, 115, 22, 0.16); }
+    tr.promo-zone td:first-child { border-left: 3px solid var(--green); }
+    tr.rel-zone td:first-child { border-left: 3px solid var(--red); }
+
+    /* 選手カード */
+    .player-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .player-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-light);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .player-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .pos-badge { font-size: 0.66rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; }
+    .pos-GK { background: #eab308; color: #000; }
+    .pos-DF { background: #3b82f6; }
+    .pos-MF { background: #22c55e; }
+    .pos-FW { background: #ef4444; }
+    .player-name { font-weight: 700; font-size: 0.85rem; }
+    .player-stats { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin: 5px 0 8px; }
+
+    /* フォーム */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input[type="text"], .form-group select {
+      width: 100%;
+      background: var(--panel);
+      color: #fff;
+      border: 1px solid var(--panel-light);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+    .season-banner {
+      background: linear-gradient(90deg, #1e3a8a, #f97316);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="club-brand">
+    <div id="headerEmblem"></div>
+    <div>
+      <div class="club-title" id="headerClubName">Chikuma City FC</div>
+      <div class="club-sub" id="headerLeagueInfo">シーズン1 / 第1節・地域リーグ</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="stat-pill">💰 資金 <strong id="statBudget">¥1.2億</strong></div>
+    <div class="stat-pill blue">👥 ファン <strong id="statFans">4,500</strong></div>
+    <div class="stat-pill green">⭐ 評価 <strong id="statRating">72</strong></div>
+    <button class="btn btn-sm" id="headerMatchBtn" onclick="switchTab('match')">試合へ進む</button>
+    <button class="btn btn-green btn-sm" id="nextSeasonBtn" style="display:none;" onclick="startNextSeason()">次のシーズンへ →</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="city" onclick="switchTab('city')">🏙️ ホームタウン</button>
+  <button class="tab-btn" data-tab="match" onclick="switchTab('match')">⚽ 試合・戦術ボード</button>
+  <button class="tab-btn" data-tab="league" onclick="switchTab('league')">🏆 順位表(J1〜地域)</button>
+  <button class="tab-btn" data-tab="squad" onclick="switchTab('squad')">👕 選手・編成</button>
+  <button class="tab-btn" data-tab="transfer" onclick="switchTab('transfer')">🤝 移籍市場</button>
+  <button class="tab-btn" data-tab="edit" onclick="switchTab('edit')">⚙️ クラブ設定</button>
+</nav>
+
+<main>
+  <div id="seasonEndBanner" class="season-banner" style="display:none;">
+    <span id="seasonEndText">シーズン終了！昇格・降格が確定しました。</span>
+    <button class="btn btn-green" onclick="startNextSeason()">次のシーズンへ進む →</button>
+  </div>
+
+  <!-- ホームタウン -->
+  <section id="tab-city" class="tab-content active">
