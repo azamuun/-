@@ -234,7 +234,7 @@
 
 <div class="fullscreen-overlay" id="sponsorOverlay" style="display:none;">
   <div class="overlay-card">
-    <div class="overlay-title">🤝 シーズン開幕スポンサー選択（5社から1社）</div>
+    <div class="overlay-title">🤝 シーズン開幕スポンサー選択（14社からランダム5社）</div>
     <div class="overlay-sub">契約すると契約金が即座に入金され、毎節の支援金が加算されます。</div>
     <div class="card-grid" id="sponsorOverlayGrid"></div>
   </div>
@@ -450,7 +450,7 @@
   <section id="tab-cups" class="tab-content">
     <div class="grid-2">
       <div class="card">
-        <h2>🌏 ACL グループ順位表（8×4ブロック・上位4進出→決勝T・優勝10億円）</h2>
+        <h2>🌏 ACL グループ順位表（8×4ブロック・重複なし抽選・上位4進出→決勝T・優勝10億円）</h2>
         <div id="aclBlocksWrap" class="grid-2" style="gap:8px;"></div>
       </div>
       <div class="card">
@@ -518,7 +518,7 @@
 </main>
 
 <script>
-  const SAVE_KEY = 'sms_save_v17_complete';
+  const SAVE_KEY = 'sms_save_v18_complete';
   const CALENDAR_MONTHS = [
     { name: '8月', days: 31 }, { name: '9月', days: 30 }, { name: '10月', days: 31 },
     { name: '11月', days: 30 }, { name: '12月', days: 31 }, { name: '1月', days: 31 },
@@ -570,7 +570,31 @@
     { id: 'al_hilal', name: 'アル・ヒラル', league: 'ACL', rating: 88, color1: '#2563eb', color2: '#0f172a', shape: 'arch', crest: 'wave' },
     { id: 'johor', name: 'ジョホールDT', league: 'ACL', rating: 80, color1: '#dc2626', color2: '#1d4ed8', shape: 'hex', crest: 'stripe' },
     { id: 'jeonbuk', name: '全北現代', league: 'ACL', rating: 83, color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'cross' },
-    { id: 'melbourne', name: 'メルボルンV', league: 'ACL', rating: 79, color1: '#1d4ed8', color2: '#0f172a', shape: 'diamond', crest: 'sash' }
+    { id: 'melbourne', name: 'メルボルンV', league: 'ACL', rating: 79, color1: '#1d4ed8', color2: '#0f172a', shape: 'diamond', crest: 'sash' },
+    { id: 'al_nassr', name: 'アル・ナスル', league: 'ACL', rating: 87, color1: '#facc15', color2: '#1e3a8a', shape: 'shield', crest: 'stripe' },
+    { id: 'al_ittihad', name: 'アル・イテハド', league: 'ACL', rating: 86, color1: '#eab308', color2: '#0f172a', shape: 'circle', crest: 'stripe' },
+    { id: 'al_ahli_sa', name: 'アル・アハリ(SA)', league: 'ACL', rating: 85, color1: '#15803d', color2: '#0f172a', shape: 'shield', crest: 'cross' },
+    { id: 'al_sadd', name: 'アル・サッド', league: 'ACL', rating: 82, color1: '#f8fafc', color2: '#0f172a', shape: 'shield', crest: 'stripe' },
+    { id: 'al_rayyan', name: 'アル・ラヤン', league: 'ACL', rating: 79, color1: '#991b1b', color2: '#0f172a', shape: 'arch', crest: 'sash' },
+    { id: 'al_ain', name: 'アル・アイン', league: 'ACL', rating: 83, color1: '#7e22ce', color2: '#facc15', shape: 'diamond', crest: 'stripe' },
+    { id: 'persepolis', name: 'ペルセポリス', league: 'ACL', rating: 81, color1: '#dc2626', color2: '#0f172a', shape: 'circle', crest: 'wave' },
+    { id: 'esteghlal', name: 'エステグラル', league: 'ACL', rating: 80, color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe' },
+    { id: 'shandong', name: '山東泰山', league: 'ACL', rating: 82, color1: '#f97316', color2: '#0f172a', shape: 'hex', crest: 'stripe' },
+    { id: 'shanghai_sh', name: '上海申花', league: 'ACL', rating: 83, color1: '#0284c7', color2: '#dc2626', shape: 'shield', crest: 'cross' },
+    { id: 'chengdu', name: '成都蓉城', league: 'ACL', rating: 79, color1: '#e11d48', color2: '#0f172a', shape: 'shield', crest: 'sash' },
+    { id: 'fc_seoul', name: 'FCソウル', league: 'ACL', rating: 82, color1: '#111827', color2: '#dc2626', shape: 'shield', crest: 'stripe' },
+    { id: 'gwangju', name: '光州FC', league: 'ACL', rating: 79, color1: '#facc15', color2: '#0f172a', shape: 'circle', crest: 'wave' },
+    { id: 'bangkok_utd', name: 'バンコクU', league: 'ACL', rating: 78, color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe' },
+    { id: 'central_coast', name: 'セントラルコースト', league: 'ACL', rating: 78, color1: '#facc15', color2: '#0284c7', shape: 'arch', crest: 'wave' },
+    { id: 'sydney_fc', name: 'シドニーFC', league: 'ACL', rating: 80, color1: '#0ea5e9', color2: '#1e3a8a', shape: 'circle', crest: 'cross' },
+    { id: 'pakhtakor', name: 'パフタコール', league: 'ACL', rating: 78, color1: '#f8fafc', color2: '#1d4ed8', shape: 'diamond', crest: 'sash' },
+    { id: 'nasaf', name: 'ナサフ', league: 'ACL', rating: 77, color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'stripe' },
+    { id: 'hanoi_fc', name: 'ハノイFC', league: 'ACL', rating: 76, color1: '#7e22ce', color2: '#0f172a', shape: 'hex', crest: 'stripe' },
+    { id: 'lion_city', name: 'ライオンシティ', league: 'ACL', rating: 77, color1: '#dc2626', color2: '#f8fafc', shape: 'shield', crest: 'cross' },
+    { id: 'persib', name: 'ペルシブ・バンドン', league: 'ACL', rating: 75, color1: '#1d4ed8', color2: '#0f172a', shape: 'circle', crest: 'stripe' },
+    { id: 'kitchee', name: '傑志(Kitchee)', league: 'ACL', rating: 75, color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'wave' },
+    { id: 'kaya_fc', name: 'カヤFC', league: 'ACL', rating: 74, color1: '#facc15', color2: '#0f172a', shape: 'diamond', crest: 'stripe' },
+    { id: 'muangthong', name: 'ムアントンU', league: 'ACL', rating: 76, color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'sash' }
   ];
 
   const CLUB_CATALOG = [
@@ -680,7 +704,16 @@
     { id: 'sp2', name: 'アルプス電器', bonus: 90000000, weekly: 3500000, desc: '高額の初期契約金' },
     { id: 'sp3', name: '千曲フーズ', bonus: 40000000, weekly: 8000000, desc: '週次支援金がトップクラス' },
     { id: 'sp4', name: '北信越エアライン', bonus: 120000000, weekly: 5500000, desc: '大型スポンサー契約' },
-    { id: 'sp5', name: '善光寺クラフト', bonus: 35000000, weekly: 6500000, desc: 'ファン増加+500' }
+    { id: 'sp5', name: '善光寺クラフト', bonus: 35000000, weekly: 6500000, desc: 'ファン増加+500' },
+    { id: 'sp6', name: '八ヶ岳エナジー', bonus: 75000000, weekly: 6000000, desc: 'クリーンエネルギー枠の大型支援' },
+    { id: 'sp7', name: '松本精密工業', bonus: 55000000, weekly: 7200000, desc: '技術系パートナー・安定増収' },
+    { id: 'sp8', name: '上田ロジスティクス', bonus: 48000000, weekly: 5800000, desc: '遠征コスト軽減＆堅実支援' },
+    { id: 'sp9', name: '日本海マリン', bonus: 105000000, weekly: 4800000, desc: '広域海運スポンサー' },
+    { id: 'sp10', name: '信濃メディアHD', bonus: 50000000, weekly: 8500000, desc: '露出拡大・週次報酬が高め' },
+    { id: 'sp11', name: '白馬リゾート開発', bonus: 82000000, weekly: 5200000, desc: '観光タイアップ枠' },
+    { id: 'sp12', name: '諏訪バイオファーマ', bonus: 135000000, weekly: 4200000, desc: '破格の初期契約金' },
+    { id: 'sp13', name: '東信建設グループ', bonus: 68000000, weekly: 6400000, desc: '地域インフラ支援' },
+    { id: 'sp14', name: '北アルプス通信', bonus: 95000000, weekly: 7000000, desc: '通信ネーミング枠・高水準' }
   ];
   const MANAGER_POOL = [
     { id: 'm1', name: '浅野 誠', club: 'フリー', style: 'ポゼッション', bonus: 15000000, wage: 4000000, ovrBoost: 1 },
@@ -753,7 +786,7 @@
     prevSeasonJ1Top3: ['鹿島アントラーズ', 'ヴィッセル神戸', 'サンフレッチェ広島'],
     season: 1, day: 1, lastMonthIdx: 0, wins: 0, drawsCount: 0, losses: 0, gf: 0, ga: 0,
     budget: LEAGUE_BUDGETS[defaultClub.league], fans: 4500, rating: defaultClub.rating,
-    sponsorId: null, sponsorLocked: false, managerId: 'm1', activeInvest: null,
+    sponsorId: null, sponsorLocked: false, sponsorChoices: [], managerId: 'm1', activeInvest: null,
     managerList: MANAGER_POOL.slice(0, 6),
     monthlyInvestPlans: INVEST_POOL.slice(0,6), lastInvestMonth: -1,
     campDoneThisSeason: false, trainingCount: 0, lastTrainingDay: 0, miniMode: 'timing', devMode: 'stadium',
@@ -905,16 +938,16 @@
 
   function runOpeningAclDraw() {
     const j1Top3 = CLUB_CATALOG.filter(c => state.prevSeasonJ1Top3.includes(c.name));
-    const pool = [
-      ...ACL_OVERSEAS_CLUBS,
-      ...j1Top3,
-      ...(state.club.league === 'J1' && !state.prevSeasonJ1Top3.includes(state.club.name) ? [] : [state.club])
-    ].filter(Boolean);
-    if (!pool.length) return;
+    const overseasPool = [...ACL_OVERSEAS_CLUBS].sort(() => Math.random() - 0.5);
+    const jSlots = [...j1Top3];
+    if (state.club.league === 'J1' && !jSlots.some(c => c.id === state.club.id)) {
+      jSlots[jSlots.length - 1] = state.club;
+    }
+    const pool = [...overseasPool.slice(0, 32 - jSlots.length), ...jSlots].sort(() => Math.random() - 0.5);
     state.aclBlocks = ['Aブロック','Bブロック','Cブロック','Dブロック'].map((name, bIdx) => ({
       name,
       teams: Array.from({ length: 8 }, (_, tIdx) => {
-        const ref = pool[(bIdx * 8 + tIdx) % pool.length];
+        const ref = pool[bIdx * 8 + tIdx] || overseasPool[(bIdx * 8 + tIdx) % overseasPool.length];
         return { id: ref.id, name: ref.name, isMe: ref.id === state.club.id, p: 0, w: 0, d: 0, l: 0, pts: 0 };
       })
     }));
@@ -922,7 +955,7 @@
     state.drawnRounds = { leagueCup: [], emperor: [], national: [], po: [], acl: [] };
     state.brackets = {};
     ensureBracketsInitialized();
-    pushNews(`🌏 S${state.season} ACL 8×4ブロック抽選完了（前季J1上位3連動）`, `acl-open-s${state.season}`);
+    pushNews(`🌏 S${state.season} ACL 8×4ブロック抽選完了（海外クラブ重複なし・前季J1上位3連動）`, `acl-open-s${state.season}`);
   }
 
   function drawTournament(tourneyKey, roundNum, matchDay) {
@@ -966,7 +999,7 @@
   function openDrawOverlay() {
     document.getElementById('drawOverlayTitle').textContent = `🎲 シーズン${state.season} 開幕 抽選会`;
     document.getElementById('drawOverlaySchedule').innerHTML =
-      `<div class="draw-chip">🌏 ACL：開幕時に8×4ブロック抽選（前季J1上位3クラブ連動・決勝Tはオフ・優勝10億円）</div>` +
+      `<div class="draw-chip">🌏 ACL：開幕時に8×4ブロック抽選（海外32クラブ重複なし・前季J1上位3連動・優勝10億円）</div>` +
       `<div class="draw-chip">🏆 天皇杯：全チーム参加・水曜開催（3日前に抽選・優勝5億円）</div>` +
       `<div class="draw-chip">🏅 全国大会：<strong>地域1部クラブのみ</strong>で水曜開催（3日前に抽選）</div>`;
     document.getElementById('drawExecuteBtn').style.display = 'inline-block';
@@ -1041,22 +1074,36 @@
   }
 
   let onSponsorDoneCallback = null;
+  function pickRandomSponsors(count = 5) {
+    const pool = [...SPONSORS].sort(() => Math.random() - 0.5);
+    const picked = pool.slice(0, count);
+    if (state.sponsorId && !picked.some(s => s.id === state.sponsorId)) {
+      const cur = SPONSORS.find(s => s.id === state.sponsorId);
+      if (cur) picked[picked.length - 1] = cur;
+    }
+    return picked;
+  }
   function openSponsorModal(allowSelect, onDone=null){
     onSponsorDoneCallback=onDone;
-    document.getElementById('sponsorOverlayGrid').innerHTML = SPONSORS.map(s=>{
+    if (allowSelect && !state.sponsorLocked) {
+      state.sponsorChoices = pickRandomSponsors(5);
+    } else if (!state.sponsorChoices || !state.sponsorChoices.length) {
+      state.sponsorChoices = pickRandomSponsors(5);
+    }
+    document.getElementById('sponsorOverlayGrid').innerHTML = state.sponsorChoices.map(s=>{
       const isCur=state.sponsorId===s.id, dis=!allowSelect||state.sponsorLocked;
       return `<div class="unit-card ${isCur?'active':''}"><strong>${s.name}</strong><div style="font-size:0.7rem;color:var(--muted);margin:3px 0;">${s.desc}</div><div style="font-size:0.74rem;color:var(--gold);">契約金 ${yen(s.bonus)} / 週次 ${yen(s.weekly)}</div><div class="btn-row"><button class="btn btn-sm" style="flex:1;" ${dis?'disabled':''} onclick="chooseSponsor('${s.id}')">${isCur?'契約中':'契約する'}</button></div></div>`;
     }).join('') + (!allowSelect?`<div style="grid-column:1/-1;text-align:right;"><button class="btn btn-sec btn-sm" onclick="closeSponsorOverlay()">閉じる</button></div>`:'');
     document.getElementById('sponsorOverlay').style.display='flex';
   }
   function closeSponsorOverlay(){ document.getElementById('sponsorOverlay').style.display='none'; if(onSponsorDoneCallback){const cb=onSponsorDoneCallback;onSponsorDoneCallback=null;cb();} }
-  function chooseSponsor(id){ if(state.sponsorLocked)return; const s=SPONSORS.find(x=>x.id===id); state.sponsorId=s.id; state.sponsorLocked=true; state.budget+=s.bonus; if(s.id==='sp5')state.fans+=500; closeSponsorOverlay(); renderAll(); }
+  function chooseSponsor(id){ if(state.sponsorLocked)return; const s=SPONSORS.find(x=>x.id===id); if(!s)return; state.sponsorId=s.id; state.sponsorLocked=true; state.budget+=s.bonus; if(s.id==='sp5')state.fans+=500; closeSponsorOverlay(); renderAll(); }
 
   function acceptNewClub(id){ const c=CLUB_CATALOG.find(x=>x.id===id)||CLUB_CATALOG[0]; state.club={...c}; state.budget=LEAGUE_BUDGETS[c.league]||1000000000; document.getElementById('eventOverlay').style.display='none'; goNextSeasonModal(); }
   function goNextSeasonModal(){
     showEventModal(`⏭ 第${state.season+1}シーズンへ`, '次シーズンの開幕抽選へ進みます。', [], '', ()=>{
       state.season++; state.day=1; state.lastMonthIdx=0; state.wins=0; state.drawsCount=0; state.losses=0; state.gf=0; state.ga=0;
-      state.recentOpponents=[]; state.sponsorId=null; state.sponsorLocked=false; state.campDoneThisSeason=false;
+      state.recentOpponents=[]; state.sponsorId=null; state.sponsorLocked=false; state.sponsorChoices=[]; state.campDoneThisSeason=false;
       state.players.forEach(p=>{p.goals=0;p.assists=0;p.injuredDays=0;});
       initLeaguePlayers();
       openSponsorModal(true, ()=>openDrawOverlay());
@@ -1436,7 +1483,7 @@
   function releasePlayer(id){if(state.players.length<=11)return;const p=state.players.find(x=>x.id===id);state.players=state.players.filter(x=>x.id!==id);state.budget+=Math.round(p.price*0.65);recalcRating();renderAll();}
   function renderTransferAndSquad(){
     document.getElementById('marketGrid').innerHTML=state.market.map(p=>`<div class="unit-card"><span class="badge badge-${p.pos}">${p.pos}</span> <strong>${p.name}</strong> <span style="color:var(--gold);font-weight:700;">OVR ${p.ovr}</span>${renderAttrText(p)}<div class="btn-row"><button class="btn btn-green btn-sm" style="flex:1;" ${state.budget<p.price?'disabled':''} onclick="buyPlayer(${p.id})">獲得 (${yen(p.price)})</button></div></div>`).join('');
-    document.getElementById('contractGrid').innerHTML=state.players.map(p=>`<div class="unit-card"><span class="badge badge-${p.pos}">${p.pos}</span> <strong>${p.name}</strong> <span style="color:var(--gold);font-weight:700;">OVR ${p.ovr}</span><div class="btn-row"><button class="btn btn-blue btn-sm" style="flex:1;" ${state.budget<p.wage*2?'disabled':''} onclick="renewContract(${p.id})">更新</button><button class="btn btn-red btn-sm" ${state.players.length<=11?'disabled':''} onclick="releasePlayer(${p.id})">放出</button></div></div>`).join('');
+    document.getElementById('contractGrid').innerHTML=state.players.map(p=>`<div class="unit-card"><span class="badge badge-${p.pos}">${p.pos}</span> <strong>${p.name}</strong> <span style="color:var(--gold);font-weight:700;">OVR ${p.ovr}</span>${renderAttrText(p)}<div class="btn-row"><button class="btn btn-blue btn-sm" style="flex:1;" ${state.budget<p.wage*2?'disabled':''} onclick="renewContract(${p.id})">更新</button><button class="btn btn-red btn-sm" ${state.players.length<=11?'disabled':''} onclick="releasePlayer(${p.id})">放出</button></div></div>`).join('');
     renderSquad();
   }
   function renderSquad(){
