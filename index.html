@@ -193,7 +193,7 @@
 <div class="fullscreen-overlay" id="startOverlay">
   <div class="overlay-card">
     <div class="overlay-title">⚽ Soccer Manager Simulation - Complete Edition</div>
-    <div class="overlay-sub">J1〜地域2部フル収録・ACL 8×4ブロック開幕抽選・3日前トーナメント抽選・敗退停止・練習ミニゲーム(1日1回)・リアル街SVG・移籍/契約更新/ライセンス</div>
+    <div class="overlay-sub">J1〜地域2部フル収録・節単位の公平な全リーグ進行・ACL 8×4ブロック開幕抽選・3日前トーナメント抽選・敗退停止・練習ミニゲーム(1日1回)・リアル街SVG・移籍/契約更新/ライセンス</div>
     <div class="creator-box">
       <strong>➕ オリジナルチームを作成</strong>
       <div class="creator-grid">
@@ -427,7 +427,7 @@
   <section id="tab-standings" class="tab-content">
     <div class="card">
       <h2>
-        リーグ順位表（開幕0試合スタート・実戦連動）
+        リーグ順位表（開幕0試合スタート・節単位同期）
         <select id="standingsLeagueSelect" onchange="renderStandings()" style="background:var(--panel); color:#fff; border:1px solid var(--panel-light); border-radius:6px; padding:4px 8px; font-size:0.74rem;">
           <option value="J1">J1</option><option value="J2">J2</option><option value="J3">J3</option>
           <option value="JFL">JFL</option><option value="地域1部">地域1部</option><option value="2部">地域2部</option>
@@ -533,7 +533,7 @@
 </main>
 
 <script>
-  const SAVE_KEY = 'sms_save_v21_complete';
+  const SAVE_KEY = 'sms_save_v22_complete';
   const CALENDAR_MONTHS = [
     { name: '8月', days: 31 }, { name: '9月', days: 30 }, { name: '10月', days: 31 },
     { name: '11月', days: 30 }, { name: '12月', days: 31 }, { name: '1月', days: 31 },
@@ -882,7 +882,49 @@
       state.leagueStandings[c.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
     });
   }
+  function normalizeLeagueStandings() {
+    if (!state.leagueStandings || typeof state.leagueStandings !== 'object') {
+      initLeagueStandings();
+      return;
+    }
+    CLUB_CATALOG.forEach(c => {
+      const cur = state.leagueStandings[c.id];
+      if (!cur) {
+        state.leagueStandings[c.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+      } else {
+        cur.w = Math.max(0, Number(cur.w) || 0);
+        cur.d = Math.max(0, Number(cur.d) || 0);
+        cur.l = Math.max(0, Number(cur.l) || 0);
+        cur.p = cur.w + cur.d + cur.l;
+        cur.gf = Math.max(0, Number(cur.gf) || 0);
+        cur.ga = Math.max(0, Number(cur.ga) || 0);
+        cur.pts = cur.w * 3 + cur.d;
+      }
+    });
+    // 既存セーブ等で特定クラブが突出している場合、同リーグ上限にクランプ
+    const myPlayed = state.wins + state.drawsCount + state.losses;
+    for (const lg of ['J1','J2','J3','JFL','地域1部','2部']) {
+      const clubs = CLUB_CATALOG.filter(c => c.league === lg);
+      const cap = Math.max(myPlayed + 1, ...clubs.filter(c => c.id !== state.club.id).map(c => state.leagueStandings[c.id]?.p || 0));
+      const medianCap = Math.max(myPlayed, Math.min(cap, myPlayed + 2));
+      clubs.forEach(c => {
+        if (c.id === state.club.id) return;
+        const st = state.leagueStandings[c.id];
+        if (st && st.p > medianCap + 2) {
+          const ratio = medianCap / st.p;
+          st.w = Math.round(st.w * ratio);
+          st.d = Math.round(st.d * ratio);
+          st.l = Math.max(0, medianCap - st.w - st.d);
+          st.p = st.w + st.d + st.l;
+          st.gf = Math.round(st.gf * ratio);
+          st.ga = Math.round(st.ga * ratio);
+          st.pts = st.w * 3 + st.d;
+        }
+      });
+    }
+  }
   function recordClubMatch(clubId, gf, ga) {
+    if (!clubId) return;
     if (!state.leagueStandings[clubId]) state.leagueStandings[clubId] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
     const st = state.leagueStandings[clubId];
     st.p++; st.gf += gf; st.ga += ga;
@@ -934,14 +976,20 @@
     if (state.sns.length > 80) state.sns.length = 80;
   }
 
-  function refreshOtherScoresAllLeagues() {
+  function simulateRoundForAllLeagues(excludeIds = new Set()) {
     const out = [];
     for (const lg of ['J1','J2','J3','JFL','地域1部','2部']) {
-      const list = CLUB_CATALOG.filter(c => c.league === lg);
-      for (let i = 0; i < list.length - 1; i += 2) {
-        const a = list[i], b = list[i+1];
-        if (a.id === state.club.id || b.id === state.club.id) continue;
-        const ga = samplePoisson(1.25), gb = samplePoisson(1.2);
+      const clubs = CLUB_CATALOG.filter(c => c.league === lg);
+      if (clubs.length < 2) continue;
+      const pool = clubs.filter(c => !excludeIds.has(c.id));
+      if (pool.length < 2) continue;
+      const minP = Math.min(...pool.map(c => state.leagueStandings[c.id]?.p ?? 0));
+      const eligible = pool.filter(c => (state.leagueStandings[c.id]?.p ?? 0) === minP).sort(() => Math.random() - 0.5);
+      for (let i = 0; i + 1 < eligible.length; i += 2) {
+        const a = eligible[i], b = eligible[i + 1];
+        const diff = (a.rating || 70) - (b.rating || 70);
+        const ga = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 + diff * 0.02)));
+        const gb = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 - diff * 0.02)));
         recordClubMatch(a.id, ga, gb);
         recordClubMatch(b.id, gb, ga);
         out.push(`${lg}: ${a.name} ${ga}-${gb} ${b.name}`);
@@ -1072,7 +1120,7 @@
   function openTutorialModal(){
     showEventModal('📖 プレイガイド（チュートリアル）',
       '1. <strong>試合ボード</strong>：リーグ戦は同じカテゴリーのチームと対戦します。<br>' +
-      '2. <strong>順位表</strong>：開幕時は全チーム0試合からスタートし、試合ごとに反映されます。<br>' +
+      '2. <strong>順位表</strong>：開幕時は全チーム0試合からスタートし、節単位で公平に反映されます。<br>' +
       '3. <strong>契約更新</strong>：残契約年数が1年の選手は赤枠で警告されます。複数年延長で流出を防ぎましょう。');
   }
 
@@ -1466,6 +1514,7 @@
   function buyLicense(id){const t=LICENSE_TIERS.find(x=>x.id===id);if(!t||state.budget<t.cost||state.fans<t.fansReq)return;state.budget-=t.cost;state.licenseTier=id;pushNews(`🪪 ${t.name} を取得！`, `lic-${id}`);renderAll();}
 
   function renderStandings(){
+    normalizeLeagueStandings();
     const sel=document.getElementById('standingsLeagueSelect');
     if(!sel.dataset.init){sel.value=state.club.league;sel.dataset.init='1';}
     const lg=sel.value;
@@ -1568,7 +1617,7 @@
   }
 
   function renderMedia(){
-    if (!state.otherScores.length) refreshOtherScoresAllLeagues();
+    if (!state.otherScores.length) simulateRoundForAllLeagues(new Set([state.club.id]));
     document.getElementById('snsFeed').innerHTML=state.sns.slice(0,30).map(x=>`<div class="feed-item"><div class="feed-meta">@supporters</div>${x}</div>`).join('');
     document.getElementById('otherScoresFeed').innerHTML=state.otherScores.map(x=>`<div class="feed-item"><div class="feed-meta">全会場速報</div>${x}</div>`).join('');
     document.getElementById('newsFeed').innerHTML=(state.news.length?state.news:['ニュースなし']).map(x=>`<div class="feed-item"><div class="feed-meta">NEWS</div>${x}</div>`).join('');
@@ -1795,7 +1844,6 @@
       }
     }
 
-    // 現実的なオフザボール連動（プレス・オーバーラップ・裏抜け・ラインスライド）
     const pressHome = aiPlayers.filter(p=>p.team==='home'&&p.r!=='GK').sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y))[0];
     const pressAway = aiPlayers.filter(p=>p.team==='away'&&p.r!=='GK').sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y))[0];
     aiPlayers.forEach(p=>{
@@ -1866,6 +1914,7 @@
     clearInterval(matchLoop);matchLoop=null;
     const ev=getDayEventType(state.day),won=homeG>awayG;
     if(Math.random()<0.05){const p=state.players[Math.floor(Math.random()*state.players.length)];p.injuredDays=5;pushNews(`🤕 ${p.name} が負傷（離脱5日）`, `inj-${p.id}-${state.day}`);}
+    const playedIds = new Set([state.club.id]);
     if(ev.isCup){
       if(!won){state.knockedOut[ev.tourney]=true;pushNews(`❌ ${ev.label} 敗退（以降の抽選停止）`, `ko-${ev.tourney}-s${state.season}`);}
       else if(ev.round===6){const prize=ev.code==='ACL'?1000000000:(ev.code==='EC'?500000000:300000000);state.budget+=prize;pushNews(`🏆 ${ev.label} 優勝！${yen(prize)}`, `win-${ev.code}-s${state.season}`);}
@@ -1873,7 +1922,10 @@
       state.gf+=homeG;state.ga+=awayG;
       if(homeG>awayG)state.wins++;else if(homeG<awayG)state.losses++;else state.drawsCount++;
       recordClubMatch(state.club.id, homeG, awayG);
-      if (currentOpp && currentOpp.id) recordClubMatch(currentOpp.id, awayG, homeG);
+      if (currentOpp && currentOpp.id && currentOpp.id !== state.club.id) {
+        recordClubMatch(currentOpp.id, awayG, homeG);
+        playedIds.add(currentOpp.id);
+      }
     }
     state.leaguePlayers.forEach(lp => {
       if (Math.random() < 0.25) lp.goals++;
@@ -1883,7 +1935,7 @@
     const goodsRev=GOODS_LIST.filter(g=>state.unlockedGoods.includes(g.id)).reduce((a,b)=>a+b.weekly,0);
     state.budget+=(sp?sp.weekly:0)+goodsRev-Math.round((mgr?mgr.wage:0)/4);
     state.fans+=won?250:(homeG===awayG?110:40);
-    refreshOtherScoresAllLeagues();
+    simulateRoundForAllLeagues(playedIds);
     boostSnsActivity(4);
     state.sns.unshift(`[${ev.label}] ${state.club.name} ${homeG}-${awayG}：${SNS_TEMPLATES[Math.floor(Math.random()*SNS_TEMPLATES.length)]}`);
     pushNews(`Day ${state.day} ${ev.label} ${homeG}-${awayG} vs ${currentOpp.name}`, `m-${state.season}-${state.day}`);
@@ -1896,7 +1948,7 @@
   }
 
   function saveGame(){localStorage.setItem(SAVE_KEY,JSON.stringify(state));document.getElementById('saveStatus').textContent='セーブ完了';}
-  function loadGame(){const r=localStorage.getItem(SAVE_KEY);if(!r)return alert('セーブデータがありません');Object.assign(state,JSON.parse(r));if(!state.leagueStandings||!Object.keys(state.leagueStandings).length)initLeagueStandings();ensureBracketsInitialized();document.getElementById('startOverlay').style.display='none';renderAll();}
+  function loadGame(){const r=localStorage.getItem(SAVE_KEY);if(!r)return alert('セーブデータがありません');Object.assign(state,JSON.parse(r));normalizeLeagueStandings();ensureBracketsInitialized();document.getElementById('startOverlay').style.display='none';renderAll();}
 
   function renderAll(){
     renderHeader();renderDayStrip();renderMatchTabVisibility();renderStandings();renderRankings();
@@ -1910,7 +1962,7 @@
       initLeagueStandings();
       initLeaguePlayers();
       runOpeningAclDraw();
-      refreshOtherScoresAllLeagues();
+      simulateRoundForAllLeagues(new Set([state.club.id]));
       boostSnsActivity(4);
       syncFormation();
       refreshMarket();
