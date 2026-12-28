@@ -314,7 +314,6 @@
     </div>
   </div>
 
-  <!-- 試合ボード -->
   <section id="tab-match" class="tab-content active">
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:7px;">
@@ -334,14 +333,13 @@
       <div class="scoreboard">
         <div style="display:flex; align-items:center; gap:6px; font-weight:700;"><span id="matchHomeEmblem"></span><span id="matchHomeName"></span></div>
         <div><div class="score-num" id="matchScore">0 - 0</div><div style="text-align:center; font-size:0.7rem; color:var(--muted);" id="matchClock">0'</div></div>
-        <div style="display:flex; align-items:center; gap:6px; font-weight:700;"><span id="matchAwayName">信州ライバルFC</span><span id="matchAwayEmblem"></span></div>
+        <div style="display:flex; align-items:center; gap:6px; font-weight:700;"><span id="matchAwayName">松本山雅FC</span><span id="matchAwayEmblem"></span></div>
       </div>
       <canvas id="pitchCanvas" width="840" height="410"></canvas>
       <div class="match-log" id="matchLog"><div style="color:var(--muted);">パス回し・前線展開・シュートが自動で切り替わります。</div></div>
     </div>
   </section>
 
-  <!-- 戦術ボード -->
   <section id="tab-tactics" class="tab-content">
     <div class="grid-2">
       <div class="card"><h2>戦術ボード配置プレビュー（10フォーメーション）</h2><canvas id="tacticsCanvas" width="680" height="380"></canvas></div>
@@ -363,7 +361,6 @@
     </div>
   </section>
 
-  <!-- 順位表 -->
   <section id="tab-standings" class="tab-content">
     <div class="card">
       <h2>
@@ -381,7 +378,6 @@
     </div>
   </section>
 
-  <!-- 天皇杯・ACL・全国大会 -->
   <section id="tab-cups" class="tab-content">
     <div class="grid-3">
       <div class="card">
@@ -405,7 +401,6 @@
     </div>
   </section>
 
-  <!-- 開発ボード（街・リアルスタジアム内部・グッズ） -->
   <section id="tab-dev" class="tab-content">
     <div class="grid-2">
       <div class="card">
@@ -423,7 +418,6 @@
     </div>
   </section>
 
-  <!-- SNS・他会場・ニュース -->
   <section id="tab-media" class="tab-content">
     <div class="grid-3">
       <div class="card"><h2>📱 SNSフィード</h2><div id="snsFeed"></div></div>
@@ -452,7 +446,7 @@
 </main>
 
 <script>
-  const SAVE_KEY = 'sms_save_v3';
+  const SAVE_KEY = 'sms_save_v4';
   const MONTHS = ['8月','9月','10月','11月','12月','1月','2月','3月','4月','5月','6月','7月'];
   const TOTAL_WEEKS = 48;
   const LEAGUES = ['すべて','J1','J2','J3','JFL','地域1部','2部'];
@@ -462,42 +456,111 @@
 
   const SHAPES = ['shield','circle','diamond','arch','hex'];
   const CRESTS = ['stripe','sash','cross','wave'];
-  const PALETTES = [
-    ['#0284c7','#0f172a'],['#dc2626','#111827'],['#16a34a','#052e16'],['#f97316','#1e3a8a'],
-    ['#7c3aed','#1e1b4b'],['#eab308','#0f172a'],['#0d9488','#042f2e'],['#e11d48','#1f2937']
-  ];
-
-  function buildLeagueClubs(league, count, prefix, baseOvr) {
-    const pal = PALETTES[league.length % PALETTES.length];
-    return Array.from({ length: count }, (_, i) => ({
-      id: `${league}_${i}`,
-      name: `${prefix}${i + 1}`,
-      league,
-      city: `${prefix}市${i + 1}`,
-      stadium: `${prefix}${i + 1}スタジアム`,
-      color1: PALETTES[(i + league.charCodeAt(0)) % PALETTES.length][0],
-      color2: PALETTES[(i + league.charCodeAt(0)) % PALETTES.length][1],
-      shape: SHAPES[i % SHAPES.length],
-      crest: CRESTS[(i + 1) % CRESTS.length],
-      rating: Math.max(55, Math.min(90, baseOvr + (4 - (i % 9))))
-    }));
-  }
 
   const CLUB_CATALOG = [
-    { id: 'kawasaki', name: '川崎フロンティア', league: 'J1', city: '神奈川県川崎市', stadium: 'Uvanceとどろきスタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 83 },
-    { id: 'urawa', name: '浦和レッドスター', league: 'J1', city: '埼玉県さいたま市', stadium: '埼玉スタジアム2002', color1: '#dc2626', color2: '#111827', shape: 'circle', crest: 'sash', rating: 82 },
-    ...buildLeagueClubs('J1', 18, 'J1クラブ', 80),
-    { id: 'shimizu', name: '清水オレンジ', league: 'J2', city: '静岡県静岡市', stadium: 'IAIスタジアム日本平', color1: '#f97316', color2: '#1d4ed8', shape: 'arch', crest: 'sash', rating: 75 },
-    { id: 'omiya', name: '大宮アルディージャ', league: 'J2', city: '埼玉県さいたま市', stadium: 'NACK5スタジアム大宮', color1: '#f97316', color2: '#111827', shape: 'shield', crest: 'stripe', rating: 74 },
-    ...buildLeagueClubs('J2', 18, 'J2クラブ', 74),
-    { id: 'nagano', name: 'AC長野パルセイロ', league: 'J3', city: '長野県長野市', stadium: '長野Uスタジアム', color1: '#f97316', color2: '#1e3a8a', shape: 'shield', crest: 'wave', rating: 70 },
-    { id: 'matsumoto', name: '松本アルプスFC', league: 'J3', city: '長野県松本市', stadium: 'サンプロ アルウィン', color1: '#16a34a', color2: '#052e16', shape: 'hex', crest: 'cross', rating: 71 },
-    ...buildLeagueClubs('J3', 18, 'J3クラブ', 69),
-    ...buildLeagueClubs('JFL', 20, 'JFLクラブ', 67),
-    { id: 'fukui', name: '福井ユナイテッド', league: '地域1部', city: '福井県坂井市', stadium: 'テクノポート福井スタジアム', color1: '#1d4ed8', color2: '#f8fafc', shape: 'diamond', crest: 'wave', rating: 63 },
-    ...buildLeagueClubs('地域1部', 7, '地域1部クラブ', 63),
-    { id: 'chikuma', name: 'Chikuma City FC', league: '2部', city: '長野県千曲市', stadium: '千曲川リバーサイドパーク', color1: '#ea580c', color2: '#0f172a', shape: 'arch', crest: 'wave', rating: 61 },
-    ...buildLeagueClubs('2部', 7, '2部クラブ', 60)
+    // J1 (20)
+    { id: 'kashima', name: '鹿島アントラーズ', league: 'J1', city: '茨城県鹿嶋市', stadium: 'メルカリスタジアム', color1: '#991b1b', color2: '#1e3a8a', shape: 'shield', crest: 'cross', rating: 84 },
+    { id: 'mito', name: '水戸ホーリーホック', league: 'J1', city: '茨城県水戸市', stadium: '水戸信用金庫スタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 78 },
+    { id: 'urawa', name: '浦和レッズ', league: 'J1', city: '埼玉県さいたま市', stadium: '埼玉スタジアム2002', color1: '#dc2626', color2: '#111827', shape: 'circle', crest: 'sash', rating: 83 },
+    { id: 'jef', name: 'ジェフユナイテッド千葉', league: 'J1', city: '千葉県千葉市', stadium: 'フクダ電子アリーナ', color1: '#eab308', color2: '#16a34a', shape: 'shield', crest: 'cross', rating: 79 },
+    { id: 'kashiwa', name: '柏レイソル', league: 'J1', city: '千葉県柏市', stadium: '三協フロンテア柏スタジアム', color1: '#facc15', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 82 },
+    { id: 'fctokyo', name: 'FC東京', league: 'J1', city: '東京都調布市', stadium: '味の素スタジアム', color1: '#1d4ed8', color2: '#dc2626', shape: 'shield', crest: 'stripe', rating: 84 },
+    { id: 'verdy', name: '東京ヴェルディ', league: 'J1', city: '東京都調布市', stadium: '味の素スタジアム', color1: '#16a34a', color2: '#052e16', shape: 'arch', crest: 'sash', rating: 79 },
+    { id: 'zelvia', name: 'FC町田ゼルビア', league: 'J1', city: '東京都町田市', stadium: '町田GIONスタジアム', color1: '#0284c7', color2: '#dc2626', shape: 'hex', crest: 'stripe', rating: 83 },
+    { id: 'kawasaki', name: '川崎フロンターレ', league: 'J1', city: '神奈川県川崎市', stadium: 'Uvanceとどろきスタジアム by Fujitsu', color1: '#0ea5e9', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 83 },
+    { id: 'marinos', name: '横浜F・マリノス', league: 'J1', city: '神奈川県横浜市', stadium: '日産スタジアム', color1: '#1d4ed8', color2: '#dc2626', shape: 'circle', crest: 'cross', rating: 82 },
+    { id: 'shimizu', name: '清水エスパルス', league: 'J1', city: '静岡県静岡市', stadium: 'IAIスタジアム日本平', color1: '#f97316', color2: '#1d4ed8', shape: 'arch', crest: 'sash', rating: 80 },
+    { id: 'nagoya', name: '名古屋グランパス', league: 'J1', city: '愛知県豊田市', stadium: '豊田スタジアム', color1: '#dc2626', color2: '#f59e0b', shape: 'shield', crest: 'sash', rating: 80 },
+    { id: 'kyoto', name: '京都サンガF.C.', league: 'J1', city: '京都府亀岡市', stadium: 'サンガスタジアム by KYOCERA', color1: '#6b21a8', color2: '#0f172a', shape: 'hex', crest: 'stripe', rating: 80 },
+    { id: 'gamba', name: 'ガンバ大阪', league: 'J1', city: '大阪府吹田市', stadium: 'パナソニック スタジアム 吹田', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 81 },
+    { id: 'cerezo', name: 'セレッソ大阪', league: 'J1', city: '大阪府大阪市', stadium: 'ヨドコウ桜スタジアム', color1: '#ec4899', color2: '#1e1b4b', shape: 'shield', crest: 'cross', rating: 80 },
+    { id: 'kobe', name: 'ヴィッセル神戸', league: 'J1', city: '兵庫県神戸市', stadium: 'ノエビアスタジアム神戸', color1: '#7f1d1d', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 83 },
+    { id: 'okayama', name: 'ファジアーノ岡山', league: 'J1', city: '岡山県岡山市', stadium: 'JFE晴れの国スタジアム', color1: '#9f1239', color2: '#1e3a8a', shape: 'diamond', crest: 'sash', rating: 79 },
+    { id: 'hiroshima', name: 'サンフレッチェ広島', league: 'J1', city: '広島県広島市', stadium: 'エディオンピースウイング広島', color1: '#7e22ce', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 84 },
+    { id: 'fukuoka', name: 'アビスパ福岡', league: 'J1', city: '福岡県福岡市', stadium: 'ベスト電器スタジアム', color1: '#0f172a', color2: '#1e3a8a', shape: 'shield', crest: 'stripe', rating: 78 },
+    { id: 'nagasaki', name: 'V・ファーレン長崎', league: 'J1', city: '長崎県長崎市', stadium: 'PEACE STADIUM Connected by SoftBank', color1: '#ea580c', color2: '#0f172a', shape: 'arch', crest: 'wave', rating: 79 },
+
+    // J2 (20)
+    { id: 'sapporo', name: '北海道コンサドーレ札幌', league: 'J2', city: '北海道札幌市', stadium: '大和ハウス プレミストドーム', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 76 },
+    { id: 'hachinohe', name: 'ヴァンラーレ八戸', league: 'J2', city: '青森県八戸市', stadium: 'プライフーズスタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'wave', rating: 73 },
+    { id: 'sendai', name: 'ベガルタ仙台', league: 'J2', city: '宮城県仙台市', stadium: 'ユアテックスタジアム仙台', color1: '#eab308', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 77 },
+    { id: 'akita', name: 'ブラウブリッツ秋田', league: 'J2', city: '秋田県秋田市', stadium: 'ソユースタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'hex', crest: 'stripe', rating: 74 },
+    { id: 'yamagata', name: 'モンテディオ山形', league: 'J2', city: '山形県天童市', stadium: 'NDソフトスタジアム山形', color1: '#1d4ed8', color2: '#facc15', shape: 'shield', crest: 'sash', rating: 75 },
+    { id: 'iwaki', name: 'いわきFC', league: 'J2', city: '福島県いわき市', stadium: 'ハワイアンズスタジアムいわき', color1: '#dc2626', color2: '#0f172a', shape: 'diamond', crest: 'stripe', rating: 75 },
+    { id: 'tochigi_city', name: '栃木シティ', league: 'J2', city: '栃木県栃木市', stadium: 'CITY FOOTBALL STATION', color1: '#1e3a8a', color2: '#f59e0b', shape: 'shield', crest: 'cross', rating: 73 },
+    { id: 'omiya', name: 'RB大宮アルディージャ', league: 'J2', city: '埼玉県さいたま市', stadium: 'NACK5スタジアム大宮', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 77 },
+    { id: 'yokohama_fc', name: '横浜FC', league: 'J2', city: '神奈川県横浜市', stadium: 'ニッパツ三ツ沢球技場', color1: '#0284c7', color2: '#0f172a', shape: 'circle', crest: 'stripe', rating: 77 },
+    { id: 'shonan', name: '湘南ベルマーレ', league: 'J2', city: '神奈川県平塚市', stadium: 'レモンガススタジアム平塚', color1: '#16a34a', color2: '#1d4ed8', shape: 'arch', crest: 'wave', rating: 76 },
+    { id: 'kofu', name: 'ヴァンフォーレ甲府', league: 'J2', city: '山梨県甲府市', stadium: 'JIT リサイクルインク スタジアム', color1: '#1d4ed8', color2: '#dc2626', shape: 'shield', crest: 'sash', rating: 74 },
+    { id: 'niigata', name: 'アルビレックス新潟', league: 'J2', city: '新潟県新潟市', stadium: 'デンカビッグスワンスタジアム', color1: '#f97316', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 78 },
+    { id: 'toyama', name: 'カターレ富山', league: 'J2', city: '富山県富山市', stadium: '富山県総合運動公園陸上競技場', color1: '#0284c7', color2: '#0f172a', shape: 'hex', crest: 'wave', rating: 76 },
+    { id: 'iwata', name: 'ジュビロ磐田', league: 'J2', city: '静岡県磐田市', stadium: 'ヤマハスタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 76 },
+    { id: 'fujieda', name: '藤枝MYFC', league: 'J2', city: '静岡県藤枝市', stadium: '藤枝総合運動公園サッカー場', color1: '#9f1239', color2: '#0f172a', shape: 'diamond', crest: 'sash', rating: 74 },
+    { id: 'tokushima', name: '徳島ヴォルティス', league: 'J2', city: '徳島県鳴門市', stadium: '鳴門・大塚スポーツパークポカリスエットスタジアム', color1: '#1e3a8a', color2: '#16a34a', shape: 'shield', crest: 'wave', rating: 75 },
+    { id: 'imabari', name: 'FC今治', league: 'J2', city: '愛媛県今治市', stadium: 'アシックス里山スタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'arch', crest: 'wave', rating: 74 },
+    { id: 'tosu', name: 'サガン鳥栖', league: 'J2', city: '佐賀県鳥栖市', stadium: '駅前不動産スタジアム', color1: '#0284c7', color2: '#ec4899', shape: 'shield', crest: 'stripe', rating: 76 },
+    { id: 'oita', name: '大分トリニータ', league: 'J2', city: '大分県大分市', stadium: 'クラサスドーム大分', color1: '#1d4ed8', color2: '#0f172a', shape: 'circle', crest: 'sash', rating: 74 },
+    { id: 'miyazaki', name: 'テゲバジャーロ宮崎', league: 'J2', city: '宮崎県新富町', stadium: 'いちご宮崎新富サッカー場', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'cross', rating: 75 },
+
+    // J3 (20)
+    { id: 'fukushima', name: '福島ユナイテッドFC', league: 'J3', city: '福島県福島市', stadium: 'とうほう・みんなのスタジアム', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 70 },
+    { id: 'tochigi_sc', name: '栃木SC', league: 'J3', city: '栃木県宇都宮市', stadium: 'カンセキスタジアムとちぎ', color1: '#eab308', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 70 },
+    { id: 'gunma', name: 'ザスパ群馬', league: 'J3', city: '群馬県前橋市', stadium: '正田醤油スタジアム群馬', color1: '#1d4ed8', color2: '#dc2626', shape: 'hex', crest: 'stripe', rating: 69 },
+    { id: 'sagamihara', name: 'SC相模原', league: 'J3', city: '神奈川県相模原市', stadium: '相模原ギオンスタジアム', color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 72 },
+    { id: 'matsumoto', name: '松本山雅FC', league: 'J3', city: '長野県松本市', stadium: 'サンプロ アルウィン', color1: '#16a34a', color2: '#052e16', shape: 'hex', crest: 'cross', rating: 71 },
+    { id: 'nagano', name: 'AC長野パルセイロ', league: 'J3', city: '長野県長野市', stadium: '長野Uスタジアム', color1: '#f97316', color2: '#1e3a8a', shape: 'shield', crest: 'wave', rating: 71 },
+    { id: 'kanazawa', name: 'ツエーゲン金沢', league: 'J3', city: '石川県金沢市', stadium: '金沢ゴーゴーカレースタジアム', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 70 },
+    { id: 'gifu', name: 'FC岐阜', league: 'J3', city: '岐阜県岐阜市', stadium: '岐阜メモリアルセンター長良川競技場', color1: '#16a34a', color2: '#0f172a', shape: 'arch', crest: 'stripe', rating: 70 },
+    { id: 'shiga', name: 'レイラック滋賀FC', league: 'J3', city: '滋賀県草津市', stadium: '平和堂HATOスタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'wave', rating: 69 },
+    { id: 'fc_osaka', name: 'FC大阪', league: 'J3', city: '大阪府東大阪市', stadium: '東大阪市花園ラグビー場', color1: '#1d4ed8', color2: '#0f172a', shape: 'diamond', crest: 'stripe', rating: 71 },
+    { id: 'nara', name: '奈良クラブ', league: 'J3', city: '奈良県奈良市', stadium: 'ロートフィールド奈良', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'cross', rating: 70 },
+    { id: 'tottori', name: 'ガイナーレ鳥取', league: 'J3', city: '鳥取県鳥取市', stadium: 'Axisバードスタジアム', color1: '#16a34a', color2: '#0f172a', shape: 'circle', crest: 'sash', rating: 69 },
+    { id: 'yamaguchi', name: 'レノファ山口FC', league: 'J3', city: '山口県山口市', stadium: '維新みらいふスタジアム', color1: '#f97316', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 72 },
+    { id: 'sanuki', name: 'カマタマーレ讃岐', league: 'J3', city: '香川県丸亀市', stadium: 'Pikaraスタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'wave', rating: 69 },
+    { id: 'ehime', name: '愛媛FC', league: 'J3', city: '愛媛県松山市', stadium: 'ニンジニアスタジアム', color1: '#f97316', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 70 },
+    { id: 'kochi', name: '高知ユナイテッドSC', league: 'J3', city: '高知県高知市', stadium: '高知県立春野総合運動公園陸上競技場', color1: '#dc2626', color2: '#0f172a', shape: 'arch', crest: 'sash', rating: 68 },
+    { id: 'kitakyushu', name: 'ギラヴァンツ北九州', league: 'J3', city: '福岡県北九州市', stadium: 'ミクニワールドスタジアム北九州', color1: '#eab308', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 70 },
+    { id: 'kumamoto', name: 'ロアッソ熊本', league: 'J3', city: '熊本県熊本市', stadium: 'えがお健康スタジアム', color1: '#dc2626', color2: '#0f172a', shape: 'hex', crest: 'cross', rating: 70 },
+    { id: 'kagoshima', name: '鹿児島ユナイテッドFC', league: 'J3', city: '鹿児島県鹿児島市', stadium: '白波スタジアム', color1: '#1e3a8a', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 71 },
+    { id: 'ryukyu', name: 'FC琉球', league: 'J3', city: '沖縄県沖縄市', stadium: 'タピック県総ひやごんスタジアム', color1: '#9f1239', color2: '#0f172a', shape: 'circle', crest: 'wave', rating: 70 },
+
+    // JFL (16)
+    { id: 'numazu', name: 'アスルクラロ沼津', league: 'JFL', city: '静岡県沼津市', stadium: '愛鷹広域公園多目的競技場', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'wave', rating: 68 },
+    { id: 'urayasu', name: 'ブリオベッカ浦安・市川', league: 'JFL', city: '千葉県浦安市', stadium: 'ブリオベッカ浦安競技場', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 67 },
+    { id: 'aomori', name: 'ラインメール青森', league: 'JFL', city: '青森県青森市', stadium: 'カクヒログループアスレチックスタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'hex', crest: 'sash', rating: 67 },
+    { id: 'morioka', name: 'いわてグルージャ盛岡', league: 'JFL', city: '岩手県盛岡市', stadium: 'いわぎんスタジアム', color1: '#0f172a', color2: '#dc2626', shape: 'shield', crest: 'stripe', rating: 68 },
+    { id: 'shinjuku', name: 'クリアソン新宿', league: 'JFL', city: '東京都新宿区', stadium: '味の素フィールド西が丘', color1: '#7f1d1d', color2: '#0f172a', shape: 'circle', crest: 'cross', rating: 67 },
+    { id: 'yscc', name: 'Y.S.C.C.横浜', league: 'JFL', city: '神奈川県横浜市', stadium: 'ニッパツ三ツ沢球技場', color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 66 },
+    { id: 'musashino', name: '横河武蔵野FC', league: 'JFL', city: '東京都武蔵野市', stadium: '武蔵野市立武蔵野陸上競技場', color1: '#1d4ed8', color2: '#0f172a', shape: 'arch', crest: 'sash', rating: 66 },
+    { id: 'vonds', name: 'VONDS市原FC', league: 'JFL', city: '千葉県市原市', stadium: 'ゼットエーオリプリスタジアム', color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'cross', rating: 67 },
+    { id: 'honda', name: 'Honda FC', league: 'JFL', city: '静岡県浜松市', stadium: 'ホンダ都田サッカー場', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 69 },
+    { id: 'tiamo', name: 'FC TIAMO枚方', league: 'JFL', city: '大阪府枚方市', stadium: 'たまゆら陸上競技場', color1: '#0284c7', color2: '#0f172a', shape: 'diamond', crest: 'sash', rating: 66 },
+    { id: 'voita', name: 'ヴェルスパ大分', league: 'JFL', city: '大分県由布市', stadium: 'レゾナックサッカー・ラグビー場', color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 67 },
+    { id: 'veertien', name: 'ヴィアティン三重', league: 'JFL', city: '三重県桑名市', stadium: 'LA・PITA東員スタジアム', color1: '#0f172a', color2: '#f59e0b', shape: 'hex', crest: 'sash', rating: 67 },
+    { id: 'okinawa_sv', name: '沖縄SV', league: 'JFL', city: '沖縄県うるま市', stadium: 'タピック県総ひやごんスタジアム', color1: '#0284c7', color2: '#0f172a', shape: 'arch', crest: 'wave', rating: 66 },
+    { id: 'minebea', name: 'ミネベアミツミFC', league: 'JFL', city: '宮崎県宮崎市', stadium: 'ひなた宮崎県総合運動公園陸上競技場', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 66 },
+    { id: 'maruyasu', name: 'FCマルヤス岡崎', league: 'JFL', city: '愛知県岡崎市', stadium: 'マルヤス岡崎龍北スタジアム', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'cross', rating: 66 },
+    { id: 'jlease', name: 'ジェイリースFC', league: 'JFL', city: '大分県大分市', stadium: 'クラサスサッカー・ラグビー場', color1: '#0284c7', color2: '#0f172a', shape: 'circle', crest: 'wave', rating: 67 },
+
+    // 地域1部 (実在クラブ中心)
+    { id: 'fukui', name: '福井ユナイテッドFC', league: '地域1部', city: '福井県坂井市', stadium: 'テクノポート福井スタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'diamond', crest: 'wave', rating: 65 },
+    { id: 'toyama_shinjo', name: '富山新庄クラブ', league: '地域1部', city: '富山県富山市', stadium: '富山県岩瀬スポーツ公園', color1: '#0284c7', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 64 },
+    { id: 'asama', name: 'アルティスタ浅間', league: '地域1部', city: '長野県東御市', stadium: '千曲市サッカー場', color1: '#16a34a', color2: '#0f172a', shape: 'hex', crest: 'wave', rating: 64 },
+    { id: 'jsc', name: 'JAPANサッカーカレッジ', league: '地域1部', city: '新潟県聖籠町', stadium: 'グランセナ新潟サッカースタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 64 },
+    { id: 'nuhw', name: '新潟医療福祉大学FC', league: '地域1部', city: '新潟県新潟市', stadium: '新潟医療福祉大学グラウンド', color1: '#dc2626', color2: '#0f172a', shape: 'circle', crest: 'cross', rating: 63 },
+    { id: 'nuhw2', name: '新潟医療福祉大学FC II', league: '地域1部', city: '新潟県新潟市', stadium: '新潟医療福祉大学グラウンド', color1: '#9f1239', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 62 },
+    { id: 'tokyo_utd', name: '東京ユナイテッドFC', league: '地域1部', city: '東京都文京区', stadium: 'AGFフィールド', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'sash', rating: 64 },
+    { id: 'nankatsu', name: '南葛SC', league: '地域1部', city: '東京都葛飾区', stadium: '奥戸総合スポーツセンター陸上競技場', color1: '#0284c7', color2: '#0f172a', shape: 'arch', crest: 'wave', rating: 64 },
+
+    // 地域2部 (実在クラブ中心)
+    { id: 'sakai', name: '坂井フェニックス', league: '2部', city: '福井県坂井市', stadium: '三国運動公園陸上競技場', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 61 },
+    { id: 'nuhw_fc', name: 'NUHW FC', league: '2部', city: '新潟県新潟市', stadium: '新潟医療福祉大学グラウンド', color1: '#1d4ed8', color2: '#0f172a', shape: 'hex', crest: 'cross', rating: 62 },
+    { id: 'cups', name: 'CUPS聖籠', league: '2部', city: '新潟県聖籠町', stadium: '聖籠スポーツセンター', color1: '#f97316', color2: '#0f172a', shape: 'shield', crest: 'wave', rating: 60 },
+    { id: 'aries', name: 'エリース豊島FC', league: '2部', city: '東京都豊島区', stadium: '味の素フィールド西が丘', color1: '#16a34a', color2: '#0f172a', shape: 'diamond', crest: 'sash', rating: 63 },
+    { id: 'cobaltore', name: 'コバルトーレ女川', league: '2部', city: '宮城県女川町', stadium: '女川町総合運動場陸上競技場', color1: '#0284c7', color2: '#0f172a', shape: 'circle', crest: 'wave', rating: 62 },
+    { id: 'asc_hokkaido', name: 'ASC北海道', league: '2部', city: '北海道旭川市', stadium: '東光スポーツ公園球技場', color1: '#16a34a', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 61 },
+    { id: 'basara', name: 'FC BASARA HYOGO', league: '2部', city: '兵庫県淡路市', stadium: '五色台運動公園アスパ五色', color1: '#7e22ce', color2: '#0f172a', shape: 'arch', crest: 'sash', rating: 61 },
+    { id: 'fukuyama', name: '福山シティFC', league: '2部', city: '広島県福山市', stadium: '福山通運ローズスタジアム', color1: '#1d4ed8', color2: '#0f172a', shape: 'shield', crest: 'cross', rating: 62 }
   ];
 
   const SPONSORS = [
@@ -556,11 +619,13 @@
     return p;
   }
 
+  const defaultClub = CLUB_CATALOG.find(c => c.id === 'nagano') || CLUB_CATALOG[0];
+
   const state = {
     selectedFilter: 'すべて',
-    club: { ...CLUB_CATALOG[40] },
+    club: { ...defaultClub },
     season: 1, week: 1, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0,
-    budget: LEAGUE_BUDGETS['J3'], fans: 4500, rating: 70,
+    budget: LEAGUE_BUDGETS[defaultClub.league] || 1000000000, fans: 4500, rating: defaultClub.rating || 71,
     sponsorId: null, sponsorLocked: false, managerId: 'm1', activeInvest: null, campUsed: false,
     devMode: 'stadium',
     cityFacs: [
@@ -580,7 +645,7 @@
     emperorRound: 0,
     nationalRound: 0,
     sns: ['開幕戦に向けてサポーターの熱量が上昇中！'],
-    otherScores: ['J1: 川崎 2-1 鹿島', 'J2: 清水 1-1 大宮', 'J3: 松本 2-0 福島'],
+    otherScores: ['J1: 鹿島 2-1 浦和', 'J2: アルビレックス新潟 1-1 RB大宮アルディージャ', 'J3: 松本山雅FC 2-0 福島ユナイテッドFC'],
     news: ['新シーズンが開幕。天皇杯・ACL・全国大会の熱戦に期待。'],
     players: [
       makePlayer(0,'GK',69),makePlayer(1,'DF',68),makePlayer(2,'DF',70),makePlayer(3,'DF',67),makePlayer(4,'DF',68),
@@ -639,7 +704,7 @@
   function renderStartScreen() {
     document.getElementById('leagueFilterRow').innerHTML = LEAGUES.map(l => `<button class="btn btn-sm ${state.selectedFilter===l?'':'btn-sec'}" onclick="setFilter('${l}')">${l}</button>`).join('');
     const list = state.selectedFilter === 'すべて' ? CLUB_CATALOG : CLUB_CATALOG.filter(c => c.league === state.selectedFilter);
-    document.getElementById('startClubGrid').innerHTML = list.slice(0, 36).map(c => `
+    document.getElementById('startClubGrid').innerHTML = list.map(c => `
       <div class="unit-card">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
           ${emblemSvg(c,36)}
@@ -915,22 +980,31 @@
     if(tickCount%(speed===2?12:24)===0){minute++;document.getElementById('matchClock').textContent=`${minute}'`;if(minute>=90)finishMatch();}
   }
 
+  function getOpponentClub() {
+    const pool = CLUB_CATALOG.filter(c => c.league === state.club.league && c.id !== state.club.id);
+    return pool[Math.floor(Math.random() * pool.length)] || CLUB_CATALOG[0];
+  }
+
   function startMatch(){
     if(matchLoop||state.week>TOTAL_WEEKS)return;
+    const opp = getOpponentClub();
     aiPlayers=[];syncFormation();minute=0;homeG=0;awayG=0;tickCount=0;
     document.getElementById('matchScore').textContent='0 - 0';document.getElementById('matchLog').innerHTML='';document.getElementById('kickoffBtn').disabled=true;
     document.getElementById('matchHomeEmblem').innerHTML=emblemSvg(state.club,26);document.getElementById('matchHomeName').textContent=state.club.name;
-    document.getElementById('matchAwayEmblem').innerHTML=emblemSvg({id:'rival',color1:'#2563eb',color2:'#0f172a',shape:'diamond',crest:'sash'},26);
+    document.getElementById('matchAwayEmblem').innerHTML=emblemSvg(opp,26);document.getElementById('matchAwayName').textContent=opp.name;
     matchLoop=setInterval(stepMatch,25);
   }
 
   function skipMatch(){
     if(state.week>TOTAL_WEEKS)return;
     if(matchLoop){clearInterval(matchLoop);matchLoop=null;document.getElementById('kickoffBtn').disabled=false;}
+    const opp = getOpponentClub();
     const mgr=MANAGERS.find(m=>m.id===state.managerId),eff=state.rating+(mgr?mgr.ovrBoost:0);
     homeG=Math.max(0,Math.round((eff-65)/12+Math.random()*2.2));awayG=Math.max(0,Math.round((68-eff)/14+Math.random()*1.9));
     minute=90;document.getElementById('matchScore').textContent=`${homeG} - ${awayG}`;document.getElementById('matchClock').textContent=`90' (SKIP)`;
-    document.getElementById('matchLog').innerHTML=`<div class="log-goal">⏭ スキップ結果：${state.club.name} ${homeG} - ${awayG} 信州ライバルFC</div>`;
+    document.getElementById('matchHomeEmblem').innerHTML=emblemSvg(state.club,26);document.getElementById('matchHomeName').textContent=state.club.name;
+    document.getElementById('matchAwayEmblem').innerHTML=emblemSvg(opp,26);document.getElementById('matchAwayName').textContent=opp.name;
+    document.getElementById('matchLog').innerHTML=`<div class="log-goal">⏭ スキップ結果：${state.club.name} ${homeG} - ${awayG} ${opp.name}</div>`;
     finishMatch();
   }
 
@@ -946,7 +1020,7 @@
     state.fans+=homeG>awayG?250:60;
 
     state.sns.unshift(`${state.club.name} ${homeG}-${awayG} 結果！${homeG>awayG?'最高の勝利！':'次節も応援しよう'}`);
-    state.otherScores=[`J1: 川崎 ${1+Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} 浦和`,`J2: 清水 ${Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} 大宮`,`J3: 松本 ${Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} 福島`];
+    state.otherScores=[`J1: 鹿島アントラーズ ${1+Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} 浦和レッズ`,`J2: アルビレックス新潟 ${Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} RB大宮アルディージャ`,`J3: 松本山雅FC ${Math.floor(Math.random()*3)}-${Math.floor(Math.random()*2)} 福島ユナイテッドFC`];
     state.news.unshift(`第${state.week}節終了：${state.club.stadium}に${state.fans.toLocaleString()}人が集結。`);
 
     if(state.week%4===0&&state.activeInvest){
