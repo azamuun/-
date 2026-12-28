@@ -25,13 +25,11 @@
       line-height: 1.4;
       padding-bottom: 40px;
     }
-
-    /* コンパクトな上部ステータスバー */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--panel-light);
       padding: 8px 14px;
@@ -41,19 +39,10 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .club-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .club-brand { display: flex; align-items: center; gap: 10px; }
     .club-title { font-size: 0.95rem; font-weight: 700; }
     .club-sub { font-size: 0.72rem; color: var(--muted); }
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .stat-pill {
       background: var(--panel);
       border: 1px solid var(--panel-light);
@@ -69,7 +58,6 @@
     .stat-pill.blue strong { color: #93c5fd; }
     .stat-pill.green strong { color: #86efac; }
 
-    /* タブナビゲーション */
     nav {
       display: flex;
       gap: 5px;
@@ -95,7 +83,6 @@
       color: var(--text);
       border-color: var(--accent);
     }
-
     main {
       max-width: 1120px;
       margin: 0 auto;
@@ -106,16 +93,8 @@
     }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 14px;
-    }
-    @media (max-width: 820px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
       background: var(--bg);
       border: 1px solid var(--panel-light);
@@ -131,7 +110,6 @@
       justify-content: space-between;
       gap: 8px;
     }
-
     button.btn {
       background: var(--accent);
       color: #fff;
@@ -149,7 +127,6 @@
     button.btn-red { background: #dc2626; }
     button.btn-sm { padding: 4px 9px; font-size: 0.73rem; }
 
-    /* 街マップ */
     .city-wrap {
       width: 100%;
       border-radius: 8px;
@@ -171,7 +148,6 @@
     .fac-info h3 { font-size: 0.83rem; }
     .fac-info p { font-size: 0.71rem; color: var(--muted); }
 
-    /* 試合ボード */
     .match-controls {
       display: flex;
       flex-wrap: wrap;
@@ -216,7 +192,6 @@
     }
     .log-goal { color: #fde047; font-weight: 700; }
 
-    /* テーブル */
     .league-switcher { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     th, td { padding: 6px 5px; border-bottom: 1px solid var(--panel-light); text-align: center; }
@@ -226,7 +201,6 @@
     tr.promo-zone td:first-child { border-left: 3px solid var(--green); }
     tr.rel-zone td:first-child { border-left: 3px solid var(--red); }
 
-    /* 選手カード */
     .player-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -247,7 +221,6 @@
     .player-name { font-weight: 700; font-size: 0.85rem; }
     .player-stats { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin: 5px 0 8px; }
 
-    /* フォーム */
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     .form-group input[type="text"], .form-group select {
@@ -272,6 +245,20 @@
       font-size: 0.84rem;
       font-weight: 700;
     }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #fde047;
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -287,7 +274,7 @@
   <div class="status-bar">
     <div class="stat-pill">💰 資金 <strong id="statBudget">¥1.2億</strong></div>
     <div class="stat-pill blue">👥 ファン <strong id="statFans">4,500</strong></div>
-    <div class="stat-pill green">⭐ 評価 <strong id="statRating">72</strong></div>
+    <div class="stat-pill green">⭐ 評価 <strong id="statRating">62</strong></div>
     <button class="btn btn-sm" id="headerMatchBtn" onclick="switchTab('match')">試合へ進む</button>
     <button class="btn btn-green btn-sm" id="nextSeasonBtn" style="display:none;" onclick="startNextSeason()">次のシーズンへ →</button>
   </div>
@@ -308,5 +295,754 @@
     <button class="btn btn-green" onclick="startNextSeason()">次のシーズンへ進む →</button>
   </div>
 
-  <!-- ホームタウン -->
   <section id="tab-city" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>ホームタウン・マップ <span style="font-size:0.72rem; color:var(--muted);">施設強化で街が発展</span></h2>
+        <div class="city-wrap">
+          <svg viewBox="0 0 600 380" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="380" fill="#166534"/>
+            <rect x="20" y="20" width="240" height="160" rx="14" fill="#15803d"/>
+            <rect x="330" y="200" width="250" height="160" rx="14" fill="#15803d"/>
+            <path d="M 0 265 Q 160 220, 300 260 T 600 225 L 600 278 Q 440 315, 300 302 T 0 312 Z" fill="#0284c7"/>
+            <path d="M 0 275 Q 160 232, 300 270 T 600 238" stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.6"/>
+            <rect x="278" y="0" width="22" height="380" fill="#475569"/>
+            <line x1="289" y1="0" x2="289" y2="380" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="10,10"/>
+            <rect x="0" y="172" width="600" height="20" fill="#475569"/>
+            <line x1="0" y1="182" x2="600" y2="182" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="10,10"/>
+            <rect x="274" y="246" width="30" height="62" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+            <g fill="#cbd5e1" opacity="0.9">
+              <rect x="340" y="36" width="26" height="20" rx="2"/><rect x="374" y="36" width="26" height="20" rx="2"/>
+              <rect x="408" y="36" width="26" height="20" rx="2"/><rect x="340" y="66" width="26" height="20" rx="2"/>
+              <rect x="374" y="66" width="26" height="20" rx="2"/><rect x="44" y="325" width="32" height="22" rx="2"/>
+              <rect x="86" y="325" width="32" height="22" rx="2"/><rect x="128" y="325" width="32" height="22" rx="2"/>
+            </g>
+            <g fill="#14532d">
+              <circle cx="38" cy="40" r="10"/><circle cx="56" cy="34" r="8"/><circle cx="242" cy="42" r="11"/>
+              <circle cx="555" cy="45" r="12"/><circle cx="535" cy="38" r="9"/><circle cx="560" cy="330" r="12"/>
+              <circle cx="220" cy="338" r="11"/><circle cx="20" cy="215" r="9"/>
+            </g>
+            <g id="cityFacilities"></g>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h2>クラブ施設アップグレード</h2>
+        <div class="facility-list" id="facilityList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-match" class="tab-content">
+    <div class="card">
+      <div class="match-controls">
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted);">戦術: </label>
+          <select id="tacticSelect" style="background:var(--panel); color:#fff; border:1px solid var(--panel-light); border-radius:6px; padding:4px 8px; font-size:0.8rem;">
+            <option value="balanced">バランス (4-4-2)</option>
+            <option value="attack">攻撃重視 (4-3-3)</option>
+            <option value="counter">カウンター (5-3-2)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-sec btn-sm" id="speedBtn" onclick="toggleSpeed()">速度: 1x</button>
+          <button class="btn" id="kickoffBtn" onclick="startMatch()">⚽ キックオフ</button>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-team">
+          <div id="matchHomeEmblem"></div>
+          <span id="matchHomeName">Chikuma City FC</span>
+        </div>
+        <div>
+          <div class="score-num" id="matchScore">0 - 0</div>
+          <div style="text-align:center; font-size:0.74rem; color:var(--muted);" id="matchClock">0'</div>
+        </div>
+        <div class="score-team">
+          <span id="matchAwayName">Opponent FC</span>
+          <div id="matchAwayEmblem"></div>
+        </div>
+      </div>
+
+      <div class="pitch-box">
+        <canvas id="pitchCanvas" width="760" height="440"></canvas>
+      </div>
+      <div class="match-log" id="matchLog">
+        <div style="color:var(--muted);">「キックオフ」を押すと試合が始まります。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-league" class="tab-content">
+    <div class="card">
+      <h2>
+        全リーグ順位表（J1〜地域リーグ）
+        <span style="font-size:0.72rem; color:var(--muted);">緑: 昇格圏(上位2) / 赤: 降格圏(下位2)</span>
+      </h2>
+      <div class="league-switcher" id="leagueSwitcher"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>順位</th><th style="text-align:left;">クラブ</th>
+              <th>試</th><th>勝</th><th>分</th><th>敗</th><th>得失</th><th>勝点</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-squad" class="tab-content">
+    <div class="card">
+      <h2>所属選手一覧 <span style="font-size:0.72rem; color:var(--muted);">最低11人必要</span></h2>
+      <div class="player-grid" id="squadGrid"></div>
+    </div>
+  </section>
+
+  <section id="tab-transfer" class="tab-content">
+    <div class="card">
+      <h2>
+        移籍市場（選手獲得）
+        <button class="btn btn-sec btn-sm" onclick="refreshMarket()">市場を更新</button>
+      </h2>
+      <div class="player-grid" id="marketGrid"></div>
+    </div>
+  </section>
+
+  <section id="tab-edit" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>クラブ名・エンブレム編集</h2>
+        <div class="form-group">
+          <label>クラブ名</label>
+          <input type="text" id="editName" value="Chikuma City FC" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label>メインカラー</label>
+          <input type="color" id="editColor1" value="#f97316" style="width:100%; height:36px; border:none; border-radius:6px; cursor:pointer;" />
+        </div>
+        <div class="form-group">
+          <label>サブカラー</label>
+          <input type="color" id="editColor2" value="#1e3a8a" style="width:100%; height:36px; border:none; border-radius:6px; cursor:pointer;" />
+        </div>
+        <div class="form-group">
+          <label>エンブレム形状</label>
+          <select id="editShape">
+            <option value="shield">盾型（クラシック）</option>
+            <option value="circle">丸型（モダン）</option>
+            <option value="hex">六角形（スタイリッシュ）</option>
+          </select>
+        </div>
+        <button class="btn" onclick="saveClubSettings()">変更を保存して反映</button>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;">
+        <h2>エンブレム・プレビュー</h2>
+        <div id="editPreviewEmblem"></div>
+        <div id="editPreviewName" style="font-weight:700; font-size:1.1rem;">Chikuma City FC</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+  const LEAGUES = ['J1', 'J2', 'J3', 'JFL', '地域'];
+  const LEAGUE_NAMES = {
+    'J1': 'J1リーグ',
+    'J2': 'J2リーグ',
+    'J3': 'J3リーグ',
+    'JFL': 'JFL',
+    '地域': '地域リーグ'
+  };
+  const MAX_WEEKS = 7;
+
+  const initialClubs = {
+    'J1': [
+      { id: 'j1_1', name: '川崎フロンティア', color1: '#0284c7', color2: '#0f172a', shape: 'shield', rating: 84 },
+      { id: 'j1_2', name: '横浜マリナーズ', color1: '#1d4ed8', color2: '#dc2626', shape: 'shield', rating: 83 },
+      { id: 'j1_3', name: '神戸クリムゾン', color1: '#991b1b', color2: '#111827', shape: 'shield', rating: 83 },
+      { id: 'j1_4', name: '鹿島アントラー', color1: '#b91c1c', color2: '#1e3a8a', shape: 'shield', rating: 82 },
+      { id: 'j1_5', name: '浦和レッズスター', color1: '#dc2626', color2: '#f8fafc', shape: 'shield', rating: 81 },
+      { id: 'j1_6', name: '広島サンフレッチェ', color1: '#7e22ce', color2: '#3b0764', shape: 'shield', rating: 81 },
+      { id: 'j1_7', name: 'G大阪ブルー', color1: '#1e40af', color2: '#000000', shape: 'shield', rating: 80 },
+      { id: 'j1_8', name: 'FC東京メトロ', color1: '#1d4ed8', color2: '#ef4444', shape: 'circle', rating: 79 }
+    ],
+    'J2': [
+      { id: 'j2_1', name: '清水オレンジ', color1: '#f97316', color2: '#1e3a8a', shape: 'shield', rating: 77 },
+      { id: 'j2_2', name: '横浜FCライト', color1: '#38bdf8', color2: '#1e3a8a', shape: 'shield', rating: 76 },
+      { id: 'j2_3', name: '千葉ジェフグリーン', color1: '#facc15', color2: '#16a34a', shape: 'shield', rating: 75 },
+      { id: 'j2_4', name: '仙台ゴールド', color1: '#eab308', color2: '#1e40af', shape: 'shield', rating: 75 },
+      { id: 'j2_5', name: '長崎ピースブルー', color1: '#0ea5e9', color2: '#f97316', shape: 'shield', rating: 74 },
+      { id: 'j2_6', name: '山形モンテ', color1: '#1d4ed8', color2: '#facc15', shape: 'hex', rating: 73 },
+      { id: 'j2_7', name: '岡山ファジアーノ', color1: '#9f1239', color2: '#1e293b', shape: 'shield', rating: 73 },
+      { id: 'j2_8', name: '徳島ヴォルティス', color1: '#1e3a8a', color2: '#16a34a', shape: 'shield', rating: 72 }
+    ],
+    'J3': [
+      { id: 'j3_1', name: '松本アルプスFC', color1: '#16a34a', color2: '#052e16', shape: 'shield', rating: 71 },
+      { id: 'j3_2', name: '大宮アルディージャ', color1: '#f97316', color2: '#0f172a', shape: 'shield', rating: 72 },
+      { id: 'j3_3', name: '富山ユナイテッド', color1: '#2563eb', color2: '#1e3a8a', shape: 'circle', rating: 70 },
+      { id: 'j3_4', name: '岐阜グリーンズ', color1: '#15803d', color2: '#facc15', shape: 'shield', rating: 69 },
+      { id: 'j3_5', name: '沼津オーシャン', color1: '#0284c7', color2: '#0f172a', shape: 'shield', rating: 68 },
+      { id: 'j3_6', name: '八戸ウルフス', color1: '#22c55e', color2: '#111827', shape: 'shield', rating: 67 },
+      { id: 'j3_7', name: '讃岐ブレイブ', color1: '#38bdf8', color2: '#1e293b', shape: 'hex', rating: 66 },
+      { id: 'j3_8', name: 'FC今治ブルー', color1: '#1d4ed8', color2: '#facc15', shape: 'shield', rating: 68 }
+    ],
+    'JFL': [
+      { id: 'jfl_1', name: '高知ユナイテッド', color1: '#dc2626', color2: '#16a34a', shape: 'shield', rating: 65 },
+      { id: 'jfl_2', name: '栃木シティFC', color1: '#1e293b', color2: '#f8fafc', shape: 'hex', rating: 64 },
+      { id: 'jfl_3', name: 'HondaFC静岡', color1: '#dc2626', color2: '#991b1b', shape: 'circle', rating: 64 },
+      { id: 'jfl_4', name: '鈴鹿ポイントゲッター', color1: '#ea580c', color2: '#1e293b', shape: 'shield', rating: 63 },
+      { id: 'jfl_5', name: '浦安ブリオベッカ', color1: '#0284c7', color2: '#f8fafc', shape: 'shield', rating: 63 },
+      { id: 'jfl_6', name: '武蔵野ユナイテッド', color1: '#2563eb', color2: '#facc15', shape: 'shield', rating: 62 },
+      { id: 'jfl_7', name: '枚方ティアモ', color1: '#38bdf8', color2: '#1e3a8a', shape: 'shield', rating: 62 },
+      { id: 'jfl_8', name: '沖縄SVレッド', color1: '#b91c1c', color2: '#facc15', shape: 'circle', rating: 61 }
+    ],
+    '地域': [
+      { id: 'user', name: 'Chikuma City FC', color1: '#f97316', color2: '#1e3a8a', shape: 'shield', rating: 62 },
+      { id: 'reg_1', name: '福井ユナイテッド', color1: '#1d4ed8', color2: '#f8fafc', shape: 'shield', rating: 60 },
+      { id: 'reg_2', name: '上田レジェンズ', color1: '#dc2626', color2: '#7f1d1d', shape: 'shield', rating: 59 },
+      { id: 'reg_3', name: '新潟医療福祉FC', color1: '#f97316', color2: '#16a34a', shape: 'circle', rating: 58 },
+      { id: 'reg_4', name: '金沢星稜FC', color1: '#16a34a', color2: '#facc15', shape: 'shield', rating: 57 },
+      { id: 'reg_5', name: '富山新庄クラブ', color1: '#0ea5e9', color2: '#0f172a', shape: 'hex', rating: 56 },
+      { id: 'reg_6', name: 'アンテロープ塩尻', color1: '#15803d', color2: '#1e293b', shape: 'shield', rating: 55 },
+      { id: 'reg_7', name: 'アルティスタ浅間', color1: '#dc2626', color2: '#0f172a', shape: 'shield', rating: 57 }
+    ]
+  };
+
+  function resetClubStats(c) {
+    return { ...c, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+  }
+
+  const state = {
+    season: 1,
+    week: 1,
+    seasonFinished: false,
+    userLeague: '地域',
+    viewingLeague: '地域',
+    budget: 120000000,
+    fans: 4500,
+    rating: 62,
+    facilities: [
+      { id: "stadium", name: "スタジアム", level: 1, max: 5, baseCost: 50000000, desc: "観客収入と収容人数がアップ" },
+      { id: "training", name: "練習場", level: 1, max: 5, baseCost: 35000000, desc: "チーム評価・成長がアップ" },
+      { id: "clubhouse", name: "クラブハウス", level: 1, max: 5, baseCost: 30000000, desc: "コンディション維持" },
+      { id: "youth", name: "ユース施設", level: 1, max: 5, baseCost: 40000000, desc: "有望な若手を発掘" },
+      { id: "shop", name: "公式ショップ", level: 1, max: 5, baseCost: 25000000, desc: "毎節のグッズ売上アップ" }
+    ],
+    leagues: {},
+    players: [
+      { id: 1, name: "高橋 健太", pos: "GK", ovr: 62, spd: 56, sho: 40, pas: 60 },
+      { id: 2, name: "佐藤 大地", pos: "DF", ovr: 61, spd: 64, sho: 46, pas: 58 },
+      { id: 3, name: "鈴木 悠斗", pos: "DF", ovr: 63, spd: 62, sho: 44, pas: 60 },
+      { id: 4, name: "田中 蓮", pos: "DF", ovr: 60, spd: 68, sho: 48, pas: 59 },
+      { id: 5, name: "伊藤 颯", pos: "DF", ovr: 59, spd: 70, sho: 50, pas: 57 },
+      { id: 6, name: "渡辺 蒼", pos: "MF", ovr: 64, spd: 69, sho: 62, pas: 68 },
+      { id: 7, name: "山本 翔", pos: "MF", ovr: 62, spd: 67, sho: 60, pas: 65 },
+      { id: 8, name: "中村 陸", pos: "MF", ovr: 61, spd: 72, sho: 58, pas: 64 },
+      { id: 9, name: "小林 駿", pos: "MF", ovr: 60, spd: 70, sho: 61, pas: 62 },
+      { id: 10, name: "加藤 翼", pos: "FW", ovr: 65, spd: 75, sho: 68, pas: 58 },
+      { id: 11, name: "吉田 陽斗", pos: "FW", ovr: 63, spd: 72, sho: 66, pas: 57 }
+    ],
+    market: []
+  };
+
+  LEAGUES.forEach(lg => {
+    state.leagues[lg] = initialClubs[lg].map(resetClubStats);
+  });
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBox');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+
+  function getUserClub() {
+    for (const lg of LEAGUES) {
+      const found = state.leagues[lg].find(c => c.id === 'user');
+      if (found) return found;
+    }
+    return state.leagues['地域'][0];
+  }
+
+  function recalcRating() {
+    const avg = state.players.reduce((s, p) => s + p.ovr, 0) / state.players.length;
+    const tLv = state.facilities.find(f => f.id === 'training').level;
+    state.rating = Math.round(avg + (tLv - 1) * 1.5);
+    getUserClub().rating = state.rating;
+  }
+
+  function formatYen(val) {
+    if (val >= 100000000) return `¥${(val / 100000000).toFixed(2)}億`;
+    return `¥${Math.round(val / 10000)}万`;
+  }
+
+  function createEmblemSvg(club, size = 28) {
+    const shape = club.shape || 'shield';
+    if (shape === 'circle') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="${club.color1}" stroke="#f8fafc" stroke-width="2"/>
+        <path d="M20 2 A18 18 0 0 1 20 38 Z" fill="${club.color2}" opacity="0.85"/>
+        <circle cx="20" cy="20" r="5" fill="#f8fafc"/>
+      </svg>`;
+    }
+    if (shape === 'hex') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+        <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="${club.color1}" stroke="#f8fafc" stroke-width="2"/>
+        <polygon points="20,4 34,12 34,28 20,36" fill="${club.color2}" opacity="0.85"/>
+        <circle cx="20" cy="20" r="5" fill="#f8fafc"/>
+      </svg>`;
+    }
+    return `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+      <path d="M20 2 L35 8 L33 25 C31 32 25 36 20 38 C15 36 9 32 7 25 L5 8 Z" fill="${club.color1}" stroke="#f8fafc" stroke-width="2"/>
+      <path d="M20 4 L32 9 L30.5 24 C29 29.5 24.5 33 20 35 Z" fill="${club.color2}" opacity="0.85"/>
+      <circle cx="20" cy="18" r="5" fill="#f8fafc"/>
+    </svg>`;
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${tabId}`));
+    if (tabId === 'match' && !state.seasonFinished) {
+      prepareNextOpponent();
+      drawPitch();
+    }
+    if (tabId === 'edit') updateEditPreview();
+  }
+
+  function renderHeader() {
+    const userClub = getUserClub();
+    document.getElementById('headerEmblem').innerHTML = createEmblemSvg(userClub, 34);
+    document.getElementById('headerClubName').textContent = userClub.name;
+    document.getElementById('headerLeagueInfo').textContent = state.seasonFinished
+      ? `シーズン${state.season} 終了・${LEAGUE_NAMES[state.userLeague]}`
+      : `シーズン${state.season} / 第${state.week}節・${LEAGUE_NAMES[state.userLeague]}`;
+    document.getElementById('statBudget').textContent = formatYen(state.budget);
+    document.getElementById('statFans').textContent = state.fans.toLocaleString();
+    document.getElementById('statRating').textContent = state.rating;
+    document.getElementById('headerMatchBtn').style.display = state.seasonFinished ? 'none' : 'inline-block';
+    document.getElementById('nextSeasonBtn').style.display = state.seasonFinished ? 'inline-block' : 'none';
+    document.getElementById('seasonEndBanner').style.display = state.seasonFinished ? 'flex' : 'none';
+  }
+
+  function renderCity() {
+    const list = document.getElementById('facilityList');
+    list.innerHTML = '';
+    state.facilities.forEach(fac => {
+      const cost = Math.round(fac.baseCost * Math.pow(1.45, fac.level - 1));
+      const isMax = fac.level >= fac.max;
+      const div = document.createElement('div');
+      div.className = 'fac-item';
+      div.innerHTML = `
+        <div class="fac-info">
+          <h3>${fac.name} <span style="color:#fde047;">Lv.${fac.level}</span></h3>
+          <p>${fac.desc}</p>
+        </div>
+        <button class="btn btn-sm" ${isMax || state.budget < cost ? 'disabled' : ''} onclick="upgradeFacility('${fac.id}')">
+          ${isMax ? 'MAX' : formatYen(cost)}
+        </button>
+      `;
+      list.appendChild(div);
+    });
+
+    const sLv = state.facilities.find(f => f.id === 'stadium').level;
+    const tLv = state.facilities.find(f => f.id === 'training').level;
+    const cLv = state.facilities.find(f => f.id === 'clubhouse').level;
+    const yLv = state.facilities.find(f => f.id === 'youth').level;
+    const shLv = state.facilities.find(f => f.id === 'shop').level;
+
+    document.getElementById('cityFacilities').innerHTML = `
+      <g transform="translate(65, 42)">
+        <ellipse cx="75" cy="52" rx="${48 + sLv * 5}" ry="${30 + sLv * 3}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+        <ellipse cx="75" cy="52" rx="${34 + sLv * 2}" ry="${20 + sLv * 1.5}" fill="#16a34a" stroke="#f8fafc" stroke-width="1.5"/>
+        <text x="75" y="102" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">スタジアム Lv.${sLv}</text>
+      </g>
+      <g transform="translate(360, 222)">
+        <rect x="0" y="0" width="${80 + tLv * 6}" height="52" rx="4" fill="#22c55e" stroke="#f8fafc" stroke-width="2"/>
+        <line x1="${40 + tLv * 3}" y1="0" x2="${40 + tLv * 3}" y2="52" stroke="#f8fafc" stroke-width="1.5"/>
+        <text x="45" y="68" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">練習場 Lv.${tLv}</text>
+      </g>
+      <g transform="translate(475, 225)">
+        <rect x="0" y="${20 - cLv * 3}" width="64" height="${24 + cLv * 3}" rx="3" fill="#f97316" stroke="#fff" stroke-width="1.5"/>
+        <text x="32" y="62" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">クラブハウス Lv.${cLv}</text>
+      </g>
+      <g transform="translate(360, 108)">
+        <rect x="0" y="0" width="76" height="40" rx="4" fill="#3b82f6" stroke="#fff" stroke-width="1.5"/>
+        <text x="38" y="54" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">ユース Lv.${yLv}</text>
+      </g>
+      <g transform="translate(465, 108)">
+        <rect x="0" y="0" width="70" height="36" rx="4" fill="#eab308" stroke="#fff" stroke-width="1.5"/>
+        <text x="35" y="50" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">ショップ Lv.${shLv}</text>
+      </g>
+    `;
+  }
+
+  function upgradeFacility(id) {
+    const fac = state.facilities.find(f => f.id === id);
+    const cost = Math.round(fac.baseCost * Math.pow(1.45, fac.level - 1));
+    if (fac.level < fac.max && state.budget >= cost) {
+      state.budget -= cost;
+      fac.level++;
+      if (id === 'stadium') state.fans += 1200;
+      if (id === 'training') recalcRating();
+      renderHeader(); renderCity();
+      showToast(`${fac.name} が Lv.${fac.level} になりました`);
+    }
+  }
+
+  function renderLeagueSwitcher() {
+    document.getElementById('leagueSwitcher').innerHTML = LEAGUES.map(lg => {
+      const isUser = lg === state.userLeague;
+      const active = lg === state.viewingLeague;
+      return `<button class="btn btn-sm ${active ? '' : 'btn-sec'}" onclick="selectLeagueView('${lg}')">${lg}${isUser ? '★' : ''}</button>`;
+    }).join('');
+  }
+
+  function selectLeagueView(lg) {
+    state.viewingLeague = lg;
+    renderLeagueSwitcher(); renderStandings();
+  }
+
+  function renderStandings() {
+    const clubs = state.leagues[state.viewingLeague];
+    const sorted = [...clubs].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+    document.getElementById('standingsBody').innerHTML = sorted.map((c, idx) => {
+      const rank = idx + 1;
+      const canPromo = state.viewingLeague !== 'J1' && rank <= 2;
+      const canRel = state.viewingLeague !== '地域' && rank >= 7;
+      const cls = [c.id === 'user' ? 'user-row' : '', canPromo ? 'promo-zone' : (canRel ? 'rel-zone' : '')].join(' ');
+      return `<tr class="${cls}">
+        <td>${rank}</td>
+        <td class="team-cell">${createEmblemSvg(c, 20)} ${c.name}</td>
+        <td>${c.p}</td><td>${c.w}</td><td>${c.d}</td><td>${c.l}</td>
+        <td>${c.gf - c.ga}</td><td><strong>${c.pts}</strong></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const FIRST_NAMES = ["翔太", "大翔", "悠真", "陽向", "蒼空", "陸斗", "健一", "拓海", "翼", "颯太"];
+  const LAST_NAMES = ["森", "清水", "池田", "橋本", "山崎", "石川", "前田", "藤田", "小川", "岡田"];
+  const POSITIONS = ["GK", "DF", "MF", "FW"];
+
+  function refreshMarket() {
+    state.market = [];
+    for (let i = 0; i < 6; i++) {
+      const pos = POSITIONS[i % 4];
+      const baseOvr = Math.max(58, Math.min(86, state.rating + Math.floor(Math.random() * 14) - 4));
+      const price = Math.round(Math.pow(Math.max(10, baseOvr - 48), 2) * 180000);
+      state.market.push({
+        id: Date.now() + i + Math.random(),
+        name: `${LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)]} ${FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)]}`,
+        pos,
+        ovr: baseOvr,
+        spd: Math.max(50, baseOvr + Math.floor(Math.random() * 8) - 4),
+        sho: Math.max(40, baseOvr + Math.floor(Math.random() * 10) - 5),
+        pas: Math.max(50, baseOvr + Math.floor(Math.random() * 8) - 4),
+        price
+      });
+    }
+    renderMarket();
+  }
+
+  function renderSquad() {
+    document.getElementById('squadGrid').innerHTML = state.players.map(p => {
+      const sellPrice = Math.round(Math.pow(Math.max(10, p.ovr - 48), 2) * 120000);
+      return `<div class="player-card">
+        <div class="player-top">
+          <span class="pos-badge pos-${p.pos}">${p.pos}</span>
+          <span style="font-weight:700; color:#fde047;">OVR ${p.ovr}</span>
+        </div>
+        <div class="player-name">${p.name}</div>
+        <div class="player-stats"><span>SPD ${p.spd}</span><span>SHO ${p.sho}</span><span>PAS ${p.pas}</span></div>
+        <button class="btn btn-red btn-sm" style="width:100%;" ${state.players.length <= 11 ? 'disabled' : ''} onclick="sellPlayer(${p.id}, ${sellPrice})">
+          売却 (${formatYen(sellPrice)})
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderMarket() {
+    document.getElementById('marketGrid').innerHTML = state.market.map(p => `
+      <div class="player-card">
+        <div class="player-top">
+          <span class="pos-badge pos-${p.pos}">${p.pos}</span>
+          <span style="font-weight:700; color:#fde047;">OVR ${p.ovr}</span>
+        </div>
+        <div class="player-name">${p.name}</div>
+        <div class="player-stats"><span>SPD ${p.spd}</span><span>SHO ${p.sho}</span><span>PAS ${p.pas}</span></div>
+        <button class="btn btn-green btn-sm" style="width:100%;" ${state.budget < p.price ? 'disabled' : ''} onclick="buyPlayer(${p.id})">
+          獲得 (${formatYen(p.price)})
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function buyPlayer(id) {
+    const idx = state.market.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    const p = state.market[idx];
+    if (state.budget >= p.price) {
+      state.budget -= p.price;
+      state.players.push({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, spd: p.spd, sho: p.sho, pas: p.pas });
+      state.market.splice(idx, 1);
+      recalcRating();
+      renderHeader(); renderSquad(); renderMarket();
+      showToast(`${p.name} を獲得しました`);
+    }
+  }
+
+  function sellPlayer(id, price) {
+    if (state.players.length <= 11) return;
+    const target = state.players.find(p => p.id === id);
+    state.players = state.players.filter(p => p.id !== id);
+    state.budget += price;
+    recalcRating();
+    renderHeader(); renderSquad(); renderMarket();
+    if (target) showToast(`${target.name} を売却しました`);
+  }
+
+  function updateEditPreview() {
+    const u = getUserClub();
+    document.getElementById('editName').value = u.name;
+    document.getElementById('editColor1').value = u.color1;
+    document.getElementById('editColor2').value = u.color2;
+    document.getElementById('editShape').value = u.shape || 'shield';
+    document.getElementById('editPreviewEmblem').innerHTML = createEmblemSvg(u, 96);
+    document.getElementById('editPreviewName').textContent = u.name;
+  }
+
+  ['editName', 'editColor1', 'editColor2', 'editShape'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const club = {
+        name: document.getElementById('editName').value || 'My Club',
+        color1: document.getElementById('editColor1').value,
+        color2: document.getElementById('editColor2').value,
+        shape: document.getElementById('editShape').value
+      };
+      document.getElementById('editPreviewEmblem').innerHTML = createEmblemSvg(club, 96);
+      document.getElementById('editPreviewName').textContent = club.name;
+    });
+  });
+
+  function saveClubSettings() {
+    const userClub = getUserClub();
+    userClub.name = document.getElementById('editName').value.trim() || userClub.name;
+    userClub.color1 = document.getElementById('editColor1').value;
+    userClub.color2 = document.getElementById('editColor2').value;
+    userClub.shape = document.getElementById('editShape').value;
+    renderHeader(); renderStandings(); prepareNextOpponent(); drawPitch();
+    showToast('クラブ設定を保存しました');
+  }
+
+  const canvas = document.getElementById('pitchCanvas');
+  const ctx = canvas.getContext('2d');
+  let matchTimer = null, matchSpeed = 1, minute = 0, homeScore = 0, awayScore = 0;
+  let currentOpponent = null, ball = { x: 380, y: 220, vx: 2.2, vy: 1.4 }, entities = [];
+
+  function prepareNextOpponent() {
+    const userLeagueClubs = state.leagues[state.userLeague].filter(c => c.id !== 'user');
+    currentOpponent = userLeagueClubs[(state.week - 1) % userLeagueClubs.length];
+    const userClub = getUserClub();
+    document.getElementById('matchHomeEmblem').innerHTML = createEmblemSvg(userClub, 26);
+    document.getElementById('matchHomeName').textContent = userClub.name;
+    document.getElementById('matchAwayEmblem').innerHTML = createEmblemSvg(currentOpponent, 26);
+    document.getElementById('matchAwayName').textContent = currentOpponent.name;
+    initEntities();
+  }
+
+  function initEntities() {
+    entities = [];
+    const base = [
+      { x: 45, y: 220, role: 'GK' },
+      { x: 140, y: 90, role: 'DF' }, { x: 130, y: 180, role: 'DF' }, { x: 130, y: 260, role: 'DF' }, { x: 140, y: 350, role: 'DF' },
+      { x: 260, y: 100, role: 'MF' }, { x: 250, y: 190, role: 'MF' }, { x: 250, y: 250, role: 'MF' }, { x: 260, y: 340, role: 'MF' },
+      { x: 360, y: 165, role: 'FW' }, { x: 360, y: 275, role: 'FW' }
+    ];
+    const uColor = getUserClub().color1;
+    const oColor = currentOpponent ? currentOpponent.color1 : '#2563eb';
+    base.forEach((p, i) => entities.push({ team: 'home', baseX: p.x, baseY: p.y, x: p.x, y: p.y, role: p.role, color: uColor, phase: i * 0.7 }));
+    base.forEach((p, i) => entities.push({ team: 'away', baseX: 760 - p.x, baseY: p.y, x: 760 - p.x, y: p.y, role: p.role, color: oColor, phase: i * 0.9 + 1 }));
+    ball = { x: 380, y: 220, vx: 2.2, vy: 1.4 };
+  }
+
+  function toggleSpeed() {
+    matchSpeed = matchSpeed === 1 ? 2 : 1;
+    document.getElementById('speedBtn').textContent = `速度: ${matchSpeed}x`;
+  }
+
+  function drawPitch() {
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#166534';
+      ctx.fillRect(i * (760 / 12), 0, 760 / 12 + 1, 440);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, 720, 400);
+    ctx.beginPath(); ctx.moveTo(380, 20); ctx.lineTo(380, 420); ctx.stroke();
+    ctx.beginPath(); ctx.arc(380, 220, 52, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeRect(20, 110, 110, 220);
+    ctx.strokeRect(630, 110, 110, 220);
+    entities.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = p.color; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fef08a'; ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  function updateSimulation() {
+    const tactic = document.getElementById('tacticSelect').value;
+    const attackShift = tactic === 'attack' ? 55 : (tactic === 'counter' ? -35 : 0);
+    ball.x += ball.vx * matchSpeed; ball.y += ball.vy * matchSpeed;
+    if (ball.x < 35 || ball.x > 725) ball.vx *= -1;
+    if (ball.y < 35 || ball.y > 405) ball.vy *= -1;
+    entities.forEach(p => {
+      p.phase += 0.06 * matchSpeed;
+      const shift = p.team === 'home' && p.role !== 'GK' ? attackShift : 0;
+      let tx = p.baseX + shift + Math.sin(p.phase) * 14;
+      let ty = p.baseY + Math.cos(p.phase * 1.1) * 14;
+      if (Math.hypot(ball.x - p.x, ball.y - p.y) < 110 && p.role !== 'GK') {
+        tx = ball.x + (p.team === 'home' ? -10 : 10); ty = ball.y;
+      }
+      p.x += (tx - p.x) * 0.08 * matchSpeed;
+      p.y += (ty - p.y) * 0.08 * matchSpeed;
+    });
+  }
+
+  function appendLog(text, isGoal = false) {
+    const log = document.getElementById('matchLog');
+    const div = document.createElement('div');
+    if (isGoal) div.className = 'log-goal';
+    div.textContent = text;
+    log.prepend(div);
+  }
+
+  function startMatch() {
+    if (matchTimer || state.seasonFinished) return;
+    prepareNextOpponent();
+    minute = 0; homeScore = 0; awayScore = 0;
+    document.getElementById('matchScore').textContent = '0 - 0';
+    document.getElementById('matchLog').innerHTML = '';
+    document.getElementById('kickoffBtn').disabled = true;
+    appendLog(`0' キックオフ！ ${getUserClub().name} vs ${currentOpponent.name}`);
+
+    let ticks = 0;
+    matchTimer = setInterval(() => {
+      ticks++;
+      updateSimulation();
+      drawPitch();
+      const stepInterval = matchSpeed === 2 ? 3 : 6;
+      if (ticks % stepInterval === 0) {
+        minute++;
+        document.getElementById('matchClock').textContent = `${minute}'`;
+        const homePower = state.rating + (document.getElementById('tacticSelect').value === 'attack' ? 3 : 0);
+        const awayPower = currentOpponent.rating;
+        if (Math.random() < 0.028 * (homePower / 65)) {
+          homeScore++;
+          document.getElementById('matchScore').textContent = `${homeScore} - ${awayScore}`;
+          const scorer = state.players[Math.floor(Math.random() * state.players.length)].name;
+          appendLog(`${minute}' ⚽ GOAL!! ${getUserClub().name}（${scorer}）`, true);
+        } else if (Math.random() < 0.024 * (awayPower / 65)) {
+          awayScore++;
+          document.getElementById('matchScore').textContent = `${homeScore} - ${awayScore}`;
+          appendLog(`${minute}' ⚽ GOAL! ${currentOpponent.name}`, true);
+        }
+        if (minute >= 90) finishMatch();
+      }
+    }, 32);
+  }
+
+  function finishMatch() {
+    clearInterval(matchTimer);
+    matchTimer = null;
+    document.getElementById('kickoffBtn').disabled = false;
+    appendLog(`90' 試合終了！ ${homeScore} - ${awayScore}`);
+
+    const user = getUserClub();
+    const opp = currentOpponent;
+    user.p++; opp.p++;
+    user.gf += homeScore; user.ga += awayScore;
+    opp.gf += awayScore; opp.ga += homeScore;
+    if (homeScore > awayScore) { user.w++; user.pts += 3; opp.l++; state.fans += 220; }
+    else if (homeScore < awayScore) { user.l++; opp.w++; opp.pts += 3; }
+    else { user.d++; user.pts += 1; opp.d++; opp.pts += 1; state.fans += 60; }
+
+    LEAGUES.forEach(lg => {
+      state.leagues[lg].forEach(c => {
+        if (c.id === 'user' || (lg === state.userLeague && c.id === opp.id)) return;
+        const g1 = Math.floor(Math.random() * 3);
+        const g2 = Math.floor(Math.random() * 3);
+        c.p++; c.gf += g1; c.ga += g2;
+        if (g1 > g2) { c.w++; c.pts += 3; }
+        else if (g1 < g2) { c.l++; }
+        else { c.d++; c.pts += 1; }
+      });
+    });
+
+    const stLv = state.facilities.find(f => f.id === 'stadium').level;
+    const shLv = state.facilities.find(f => f.id === 'shop').level;
+    const income = (stLv * 8000000) + (shLv * 4500000) + (state.fans * 1200);
+    state.budget += income;
+    appendLog(`試合収入として ${formatYen(income)} を獲得しました！`);
+
+    if (state.week >= MAX_WEEKS) {
+      state.seasonFinished = true;
+      document.getElementById('kickoffBtn').disabled = true;
+      const myRank = [...state.leagues[state.userLeague]]
+        .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga))
+        .findIndex(c => c.id === 'user') + 1;
+      document.getElementById('seasonEndText').textContent =
+        `シーズン${state.season}終了！（${LEAGUE_NAMES[state.userLeague]} ${myRank}位）「次のシーズンへ進む」で昇格・降格が反映されます。`;
+    } else {
+      state.week++;
+    }
+    renderHeader(); renderCity(); renderStandings(); renderMarket();
+  }
+
+  function startNextSeason() {
+    if (!state.seasonFinished) return;
+    LEAGUES.forEach(lg => {
+      state.leagues[lg].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+    });
+    for (let i = 0; i < LEAGUES.length - 1; i++) {
+      const upper = LEAGUES[i];
+      const lower = LEAGUES[i + 1];
+      const relegated = state.leagues[upper].splice(6, 2);
+      const promoted = state.leagues[lower].splice(0, 2);
+      state.leagues[upper].push(...promoted);
+      state.leagues[lower].push(...relegated);
+    }
+    LEAGUES.forEach(lg => {
+      state.leagues[lg] = state.leagues[lg].map(resetClubStats);
+      if (state.leagues[lg].some(c => c.id === 'user')) {
+        state.userLeague = lg;
+        state.viewingLeague = lg;
+      }
+    });
+    state.season++;
+    state.week = 1;
+    state.seasonFinished = false;
+    document.getElementById('kickoffBtn').disabled = false;
+    refreshMarket(); renderHeader(); renderLeagueSwitcher(); renderStandings(); prepareNextOpponent(); drawPitch();
+    switchTab('league');
+    showToast(`シーズン${state.season}が開幕！`);
+  }
+
+  refreshMarket();
+  renderHeader();
+  renderCity();
+  renderLeagueSwitcher();
+  renderStandings();
+  renderSquad();
+  prepareNextOpponent();
+  drawPitch();
+</script>
+</body>
+</html>
