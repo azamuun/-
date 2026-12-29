@@ -35,7 +35,6 @@
       padding: 10px 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
     .brand h1 { font-size: 1rem; font-weight: 900; }
     .brand p { font-size: 0.7rem; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -158,7 +157,7 @@
     <div class="layout">
       <div class="card">
         <canvas id="viewerCanvas" width="960" height="520"></canvas>
-        <div class="ticker"><span class="tag">ON AIR</span><span id="tickerText">本体のデータと同期しました。「観戦開始」でシミュレーション観戦できます。</span></div>
+        <div class="ticker"><span class="tag">ON AIR</span><span id="tickerText">ホーム・アウェイ双方に固有ロールAI（オーバーラップ／裏抜け／サポート／連動プレス）を搭載。</span></div>
         <div class="stats-grid">
           <div class="stat-box"><div class="lbl">ポゼッション</div><div class="num" id="possText">50% - 50%</div></div>
           <div class="stat-box"><div class="lbl">シュート数</div><div class="num" id="shotsText">0 - 0</div></div>
@@ -215,26 +214,42 @@
     };
     let opponentInfo = { name: '松本山雅FC', color1: '#16a34a', rating: 71 };
 
+    // ロール別の基本配置（双方の選手に固有のロールとプレースタイルを付与）
     const BASE_SLOTS = [
-      { x: 90, y: 260, r: 'GK' },
-      { x: 235, y: 95, r: 'DF' }, { x: 215, y: 195, r: 'DF' }, { x: 215, y: 325, r: 'DF' }, { x: 235, y: 425, r: 'DF' },
-      { x: 420, y: 105, r: 'MF' }, { x: 395, y: 210, r: 'MF' }, { x: 395, y: 310, r: 'MF' }, { x: 420, y: 415, r: 'MF' },
-      { x: 660, y: 195, r: 'FW' }, { x: 660, y: 325, r: 'FW' }
+      { x: 86,  y: 260, r: 'GK', style: 'SWEEPER' },
+      { x: 235, y: 88,  r: 'SB', style: 'OVERLAP' },
+      { x: 210, y: 195, r: 'CB', style: 'STOPPER' },
+      { x: 210, y: 325, r: 'CB', style: 'COVER' },
+      { x: 235, y: 432, r: 'SB', style: 'INVERTED' },
+      { x: 420, y: 95,  r: 'WG', style: 'WINGER' },
+      { x: 385, y: 205, r: 'MF', style: 'ANCHOR' },
+      { x: 405, y: 315, r: 'MF', style: 'BOX2BOX' },
+      { x: 420, y: 425, r: 'WG', style: 'INSIDE' },
+      { x: 655, y: 190, r: 'CF', style: 'POACHER' },
+      { x: 635, y: 330, r: 'CF', style: 'TARGET' }
     ];
 
     let players = [];
-    let ball = { x: 480, y: 260, vx: 0, vy: 0, owner: null, hold: 0, cd: 0 };
+    let ball = { x: 480, y: 260, vx: 0, vy: 0, owner: null, hold: 0, cd: 0, lastTeam: 'home' };
 
     function initPlayers() {
       players = [];
       BASE_SLOTS.forEach((s, i) => {
         const pName = clubInfo.players[i]?.name || `H${i + 1}`;
-        players.push({ id: i, team: 'home', bx: s.x, by: s.y, x: s.x, y: s.y, r: s.r, label: pName.slice(0, 4), ph: i * 0.8 });
+        players.push({
+          id: i, team: 'home', bx: s.x, by: s.y, x: s.x, y: s.y,
+          vx: 0, vy: 0, r: s.r, style: s.style,
+          label: pName.slice(0, 4), ph: i * 0.9, speed: 0.9 + (i % 3) * 0.14
+        });
       });
       BASE_SLOTS.forEach((s, i) => {
-        players.push({ id: 11 + i, team: 'away', bx: 960 - s.x, by: s.y, x: 960 - s.x, y: s.y, r: s.r, label: `A${i + 1}`, ph: i * 0.9 });
+        players.push({
+          id: 11 + i, team: 'away', bx: 960 - s.x, by: s.y, x: 960 - s.x, y: s.y,
+          vx: 0, vy: 0, r: s.r, style: s.style,
+          label: `A${i + 1}`, ph: i * 1.1 + 0.5, speed: 0.9 + ((i + 1) % 3) * 0.14
+        });
       });
-      ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[6], hold: 0, cd: 0 };
+      ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[7], hold: 0, cd: 0, lastTeam: 'home' };
       trail = [];
       passLine = null;
     }
@@ -308,12 +323,112 @@
     function togglePlay() {
       running = !running;
       document.getElementById('playBtn').textContent = running ? '⏸ 一時停止' : '▶ 観戦開始';
-      if (running) {
-        loopId = setInterval(stepFrame, 36);
-      } else {
-        clearInterval(loopId);
-        loopId = null;
-      }
+      if (running) loopId = setInterval(stepFrame, 36);
+      else { clearInterval(loopId); loopId = null; }
+    }
+
+    function findPressers(defTeam) {
+      return players
+        .filter(p => p.team === defTeam && p.r !== 'GK')
+        .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y))
+        .slice(0, 2)
+        .map(p => p.id);
+    }
+
+    function updatePlayerAI() {
+      const possTeam = ball.owner ? ball.owner.team : ball.lastTeam;
+      const defTeam = possTeam === 'home' ? 'away' : 'home';
+      const pressers = findPressers(defTeam);
+
+      players.forEach(p => {
+        p.ph += 0.055 * p.speed;
+        const isHome = p.team === 'home';
+        const dir = isHome ? 1 : -1;
+        const attacking = p.team === possTeam;
+
+        // GKはボールの角度に合わせてゴール前でポジション調整
+        if (p.r === 'GK') {
+          const gx = isHome ? 76 : 884;
+          const gy = Math.max(206, Math.min(314, 260 + (ball.y - 260) * 0.28));
+          const stepOut = (isHome ? ball.x < 260 : ball.x > 700) ? 24 : 0;
+          const tx = gx + dir * stepOut;
+          p.vx = (tx - p.x) * 0.16;
+          p.vy = (gy - p.y) * 0.16;
+          p.x += p.vx; p.y += p.vy;
+          return;
+        }
+
+        // ボール保持者はドリブルでスペース・ゴール方向へ運ぶ
+        if (ball.owner && ball.owner.id === p.id) {
+          const targetY = 260 + Math.sin(tick * 0.09 + p.id) * 65;
+          p.vx = dir * (1.35 + (p.r === 'WG' ? 0.45 : 0));
+          p.vy = (targetY - p.y) * 0.03 + Math.sin(p.ph * 2) * 0.6;
+          p.x = Math.max(70, Math.min(890, p.x + p.vx));
+          p.y = Math.max(52, Math.min(468, p.y + p.vy));
+          return;
+        }
+
+        // 守備時：最も近い1〜2名がプレス
+        if (!attacking && pressers.includes(p.id)) {
+          const tx = ball.x - dir * 10;
+          const ty = ball.y + Math.sin(p.ph) * 4;
+          p.vx = (tx - p.x) * 0.10;
+          p.vy = (ty - p.y) * 0.10;
+          p.x += p.vx; p.y += p.vy;
+          return;
+        }
+
+        // 全体スライド量
+        const ballShiftX = (ball.x - 480) * 0.34;
+        const ballShiftY = (ball.y - 260) * 0.20;
+        let tx = p.bx + ballShiftX;
+        let ty = p.by + ballShiftY;
+
+        // ロール・スタイル別の固有オフザボール動作（ホーム・アウェイ共通）
+        if (p.r === 'CB') {
+          tx = p.bx + ballShiftX * 0.55;
+          ty = p.by + ballShiftY * 0.48 + (p.style === 'COVER' ? -dir * 4 : Math.sin(p.ph) * 4);
+        } else if (p.r === 'SB') {
+          if (attacking) {
+            const advance = p.style === 'OVERLAP' ? 145 : 75;
+            tx += dir * advance;
+            ty = p.style === 'INVERTED' ? (p.by < 260 ? p.by + 48 : p.by - 48) : (p.by < 260 ? 68 : 452);
+          } else {
+            tx -= dir * 45;
+          }
+        } else if (p.r === 'MF') {
+          // ボール保持者の斜め後ろ／横にパスコースを形成
+          const supportAngle = p.style === 'ANCHOR' ? -dir * 75 : dir * 45;
+          const supportSide = p.style === 'ANCHOR' ? 0 : Math.sin(p.ph) * 32;
+          tx = (attacking ? (ball.x + supportAngle) * 0.55 + p.bx * 0.45 : p.bx + ballShiftX * 0.72);
+          ty = p.by + ballShiftY * 0.55 + supportSide;
+        } else if (p.r === 'WG') {
+          if (attacking) {
+            tx += dir * (p.style === 'INSIDE' ? 110 : 125);
+            const onBallSide = Math.abs(p.by - ball.y) < 180;
+            if (onBallSide) ty = p.by < 260 ? 58 : 462;
+            else ty = p.by < 260 ? 185 : 335; // 逆サイドからファーポストへ絞り込み
+          } else {
+            tx -= dir * 35;
+          }
+        } else if (p.r === 'CF') {
+          if (attacking) {
+            // DFラインの裏を狙うプルアウェイ＆スプリント
+            const runWave = Math.sin(p.ph * 1.4);
+            tx = (isHome ? Math.max(tx, 580) : Math.min(tx, 380)) + dir * (p.style === 'POACHER' ? 95 + runWave * 28 : 40);
+            ty = p.style === 'TARGET' ? 260 + (ball.y - 260) * 0.35 : p.by + runWave * 36;
+          } else {
+            tx -= dir * 60;
+          }
+        }
+
+        tx = Math.max(105, Math.min(855, tx));
+        ty = Math.max(48, Math.min(472, ty));
+        p.vx = (tx - p.x) * 0.085 * p.speed;
+        p.vy = (ty - p.y) * 0.085 * p.speed;
+        p.x += p.vx;
+        p.y += p.vy;
+      });
     }
 
     function stepFrame() {
@@ -324,47 +439,52 @@
         if (passLine.alpha <= 0) passLine = null;
       }
 
+      updatePlayerAI();
+
       if (ball.owner) {
         const o = ball.owner;
+        ball.lastTeam = o.team;
         if (o.team === 'home') homeTicks++; else awayTicks++;
         const dir = o.team === 'home' ? 1 : -1;
-        o.x = Math.max(85, Math.min(875, o.x + dir * 1.25));
-        o.y = Math.max(60, Math.min(460, o.y + Math.sin(tick * 0.14 + o.id) * 0.9));
         ball.x = o.x + dir * 11;
         ball.y = o.y;
         ball.hold++;
 
-        if (ball.hold >= 38) {
-          const isShot = o.r !== 'GK' && (o.team === 'home' ? o.x > 670 : o.x < 290);
+        // 相手プレス接近による奪取・パス判断
+        const oppClose = players.find(p => p.team !== o.team && Math.hypot(p.x - o.x, p.y - o.y) < 19);
+        if (oppClose && ball.cd === 0 && Math.random() < 0.06) {
+          ball.owner = oppClose;
+          ball.hold = 0;
+          ball.cd = 14;
+        } else if (ball.hold >= 32 || (oppClose && ball.hold >= 16)) {
+          const isShot = o.r !== 'GK' && (o.team === 'home' ? o.x > 665 : o.x < 295);
           const mates = players.filter(m => m.team === o.team && m.id !== o.id && m.r !== 'GK');
-          const target = mates[Math.floor(Math.random() * mates.length)] || o;
-          const tx = isShot ? (o.team === 'home' ? 912 : 48) : target.x;
-          const ty = isShot ? (215 + Math.random() * 90) : target.y;
+          const forwardMates = mates.filter(m => o.team === 'home' ? m.x > o.x - 40 : m.x < o.x + 40);
+          const pool = forwardMates.length ? forwardMates : mates;
+          const target = pool[Math.floor(Math.random() * pool.length)] || o;
+
+          const tx = isShot ? (o.team === 'home' ? 912 : 48) : target.x + (o.team === 'home' ? 16 : -16);
+          const ty = isShot ? (212 + Math.random() * 96) : target.y;
           const ang = Math.atan2(ty - ball.y, tx - ball.x);
-          const spd = isShot ? 8.2 : 6.0;
+          const spd = isShot ? 8.6 : 6.4;
           ball.vx = Math.cos(ang) * spd;
           ball.vy = Math.sin(ang) * spd;
           passLine = { x1: ball.x, y1: ball.y, x2: tx, y2: ty, alpha: 0.85, shot: isShot };
 
           if (isShot) {
-            if (o.team === 'home') {
-              homeShots++;
-              homeXg = +(homeXg + 0.14).toFixed(2);
-            } else {
-              awayShots++;
-              awayXg = +(awayXg + 0.12).toFixed(2);
-            }
+            if (o.team === 'home') { homeShots++; homeXg = +(homeXg + 0.14).toFixed(2); }
+            else { awayShots++; awayXg = +(awayXg + 0.12).toFixed(2); }
             document.getElementById('tickerText').textContent = `${minute}' ⚡ ${o.team === 'home' ? clubInfo.name : opponentInfo.name} の強烈シュート！`;
           }
           ball.owner = null;
           ball.hold = 0;
-          ball.cd = 10;
+          ball.cd = 9;
         }
       } else {
         ball.x += ball.vx;
         ball.y += ball.vy;
-        ball.vx *= 0.94;
-        ball.vy *= 0.94;
+        ball.vx *= 0.945;
+        ball.vy *= 0.945;
         trail.push({ x: ball.x, y: ball.y });
         if (trail.length > 14) trail.shift();
 
@@ -374,41 +494,24 @@
             addLog(`${minute}' ⚽ GOAL! ${clubInfo.name} がネットを揺らす！`, true);
             document.getElementById('tickerText').textContent = `${minute}' 🎉 GOAL!! ${clubInfo.name} (${homeScore} - ${awayScore})`;
           }
-          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[16], hold: 0, cd: 16 };
+          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[18], hold: 0, cd: 16, lastTeam: 'away' };
         } else if (ball.x <= 56 && ball.y > 205 && ball.y < 315) {
           if (Math.random() < 0.30) {
             awayScore++;
             addLog(`${minute}' ⚽ ${opponentInfo.name} が得点`, true);
             document.getElementById('tickerText').textContent = `${minute}' ${opponentInfo.name} が追加点 (${homeScore} - ${awayScore})`;
           }
-          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[6], hold: 0, cd: 16 };
+          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[7], hold: 0, cd: 16, lastTeam: 'home' };
         }
 
         if (ball.x < 55 || ball.x > 905) ball.vx *= -0.6;
         if (ball.y < 42 || ball.y > 478) ball.vy *= -0.6;
 
-        if (ball.cd === 0 && Math.hypot(ball.vx, ball.vy) < 4.2) {
+        if (ball.cd === 0 && Math.hypot(ball.vx, ball.vy) < 4.5) {
           const near = players.find(p => Math.hypot(p.x - ball.x, p.y - ball.y) < 34);
           if (near) { ball.owner = near; ball.hold = 0; }
         }
       }
-
-      const shiftX = (ball.x - 480) * 0.22;
-      const shiftY = (ball.y - 260) * 0.14;
-      players.forEach(p => {
-        p.ph += 0.06;
-        if (p.r === 'GK') {
-          const gx = p.team === 'home' ? 88 : 872;
-          const gy = Math.max(212, Math.min(308, 260 + (ball.y - 260) * 0.22));
-          p.x += (gx - p.x) * 0.15;
-          p.y += (gy - p.y) * 0.15;
-          return;
-        }
-        const tx = Math.max(115, Math.min(845, p.bx + shiftX + Math.cos(p.ph) * 8));
-        const ty = Math.max(58, Math.min(462, p.by + shiftY + Math.sin(p.ph) * 7));
-        p.x += (tx - p.x) * 0.11;
-        p.y += (ty - p.y) * 0.11;
-      });
 
       if (tick % 16 === 0) {
         minute = Math.min(90, minute + 1);
@@ -473,6 +576,16 @@
 
       players.forEach(p => {
         const isOwner = ball.owner && ball.owner.id === p.id;
+        // 足元の向きインジケータ
+        const spd = Math.hypot(p.vx, p.vy);
+        if (spd > 0.35) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + (p.vx / spd) * 18, p.y + (p.vy / spd) * 18);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, 12.5, 0, Math.PI * 2);
         ctx.fillStyle = p.team === 'home' ? clubInfo.color1 : opponentInfo.color1;
@@ -481,7 +594,7 @@
         ctx.strokeStyle = isOwner ? '#fde047' : '#ffffff';
         ctx.stroke();
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 8.5px sans-serif';
+        ctx.font = 'bold 8px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(p.r, p.x, p.y + 3);
       });
@@ -500,7 +613,6 @@
       ctx.fillStyle = '#14532d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 千曲川
       ctx.beginPath();
       ctx.moveTo(0, 390);
       ctx.bezierCurveTo(260, 330, 560, 460, 960, 360);
@@ -510,12 +622,10 @@
       ctx.fillStyle = '#0284c7';
       ctx.fill();
 
-      // 道路
       ctx.fillStyle = '#334155';
       ctx.fillRect(0, 210, 960, 34);
       ctx.fillRect(460, 0, 36, 520);
 
-      // スタジアム
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(110, 62, 310, 125);
       ctx.strokeStyle = clubInfo.color1;
