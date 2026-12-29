@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Match Viewer & Hometown Broadcast - Soccer Manager</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --panel: rgba(13, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --cyan: #38bdf8;
+      --gold: #fde047;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+      background:
+        radial-gradient(ellipse 75% 45% at 20% 0%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 85% 5%, rgba(249, 115, 22, 0.2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+    .shell { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1rem; font-weight: 900; }
+    .brand p { font-size: 0.7rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button, select {
+      background: rgba(30, 41, 59, 0.95);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { background: linear-gradient(135deg, #f97316, #ea580c); border-color: transparent; }
+    button.cyan { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; }
+    button.active-mode { outline: 2px solid var(--gold); color: var(--gold); }
+
+    .scoreboard {
+      background: linear-gradient(90deg, rgba(2, 6, 23, 0.96), rgba(22, 37, 66, 0.96), rgba(2, 6, 23, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .team-side { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.95rem; }
+    .team-side.away { justify-content: flex-end; text-align: right; }
+    .badge-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
+    .score-box { text-align: center; }
+    .score-val { font-size: 1.85rem; font-weight: 900; color: var(--gold); letter-spacing: 0.06em; }
+    .clock-val { font-size: 0.75rem; color: var(--cyan); font-weight: 700; }
+
+    .layout { display: grid; grid-template-columns: 1.65fr 0.85fr; gap: 12px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #14532d;
+    }
+    .ticker {
+      margin-top: 8px;
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .ticker span.tag {
+      background: #ef4444; color: #fff; font-size: 0.66rem; font-weight: 900;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-box { background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); border-radius: 9px; padding: 8px; text-align: center; }
+    .stat-box .lbl { font-size: 0.66rem; color: var(--muted); }
+    .stat-box .num { font-size: 1rem; font-weight: 900; color: var(--gold); margin-top: 2px; }
+    .log {
+      margin-top: 8px; max-height: 220px; overflow-y: auto;
+      background: #020617; border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px; font-size: 0.75rem; display: flex; flex-direction: column; gap: 4px;
+    }
+    .log .goal { color: var(--gold); font-weight: 800; }
+    .sub-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 230px; overflow-y: auto; }
+    .sub-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 0.74rem;
+    }
+    .sync-note { font-size: 0.68rem; color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div>
+          <h1 id="viewerTitle">📺 Broadcast Match Viewer</h1>
+          <p id="viewerMeta">本体セーブデータと連携中（sms_save_v23_broadcast）</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="modePitchBtn" class="active-mode" onclick="setViewMode('pitch')">⚽ 試合カメラ</button>
+        <button id="modeTownBtn" onclick="setViewMode('town')">🏞️ 千曲川ホームタウン</button>
+        <select id="cameraSelect" onchange="cameraZoomMode = this.value">
+          <option value="broadcast">カメラ: ブロードキャスト追従</option>
+          <option value="wide">カメラ: 全体俯瞰</option>
+        </select>
+        <button class="primary" id="playBtn" onclick="togglePlay()">▶ 観戦開始</button>
+        <button class="cyan" onclick="syncFromMainSave(true)">🔄 本体同期</button>
+      </div>
+    </header>
+
+    <section class="scoreboard">
+      <div class="team-side">
+        <span class="badge-dot" id="homeDot"></span>
+        <span id="homeName">ホーム</span>
+      </div>
+      <div class="score-box">
+        <div class="score-val" id="scoreText">0 - 0</div>
+        <div class="clock-val" id="clockText">0' · PRE-MATCH</div>
+      </div>
+      <div class="team-side away">
+        <span id="awayName">アウェイ</span>
+        <span class="badge-dot" id="awayDot"></span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="card">
+        <canvas id="viewerCanvas" width="960" height="520"></canvas>
+        <div class="ticker"><span class="tag">ON AIR</span><span id="tickerText">本体のデータと同期しました。「観戦開始」でシミュレーション観戦できます。</span></div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="lbl">ポゼッション</div><div class="num" id="possText">50% - 50%</div></div>
+          <div class="stat-box"><div class="lbl">シュート数</div><div class="num" id="shotsText">0 - 0</div></div>
+          <div class="stat-box"><div class="lbl">予想xG</div><div class="num" id="xgText">0.00 - 0.00</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.86rem;">📋 試合ログ &amp; 交代反映</strong>
+          <span class="sync-note" id="syncStatus">同期済</span>
+        </div>
+        <div class="log" id="eventLog"></div>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.82rem;">🔄 選手ステータス（本体連動）</strong>
+          <span style="font-size:0.68rem; color:var(--muted);" id="budgetText">¥0</span>
+        </div>
+        <div class="sub-list" id="squadList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'sms_save_v23_broadcast';
+    const canvas = document.getElementById('viewerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let viewMode = 'pitch';
+    let cameraZoomMode = 'broadcast';
+    let running = false;
+    let loopId = null;
+    let tick = 0;
+    let minute = 0;
+    let homeScore = 0, awayScore = 0;
+    let homeShots = 0, awayShots = 0;
+    let homeXg = 0, awayXg = 0;
+    let homeTicks = 0, awayTicks = 0;
+    let trail = [];
+    let passLine = null;
+    let camX = 480, camY = 260, camZoom = 1;
+
+    let clubInfo = {
+      name: 'AC長野パルセイロ',
+      league: 'J3',
+      stadium: '長野Uスタジアム',
+      color1: '#f97316',
+      color2: '#1e3a8a',
+      rating: 71,
+      budget: 1000000000,
+      players: [],
+      stands: [],
+      cityFacs: []
+    };
+    let opponentInfo = { name: '松本山雅FC', color1: '#16a34a', rating: 71 };
+
+    const BASE_SLOTS = [
+      { x: 90, y: 260, r: 'GK' },
+      { x: 235, y: 95, r: 'DF' }, { x: 215, y: 195, r: 'DF' }, { x: 215, y: 325, r: 'DF' }, { x: 235, y: 425, r: 'DF' },
+      { x: 420, y: 105, r: 'MF' }, { x: 395, y: 210, r: 'MF' }, { x: 395, y: 310, r: 'MF' }, { x: 420, y: 415, r: 'MF' },
+      { x: 660, y: 195, r: 'FW' }, { x: 660, y: 325, r: 'FW' }
+    ];
+
+    let players = [];
+    let ball = { x: 480, y: 260, vx: 0, vy: 0, owner: null, hold: 0, cd: 0 };
+
+    function initPlayers() {
+      players = [];
+      BASE_SLOTS.forEach((s, i) => {
+        const pName = clubInfo.players[i]?.name || `H${i + 1}`;
+        players.push({ id: i, team: 'home', bx: s.x, by: s.y, x: s.x, y: s.y, r: s.r, label: pName.slice(0, 4), ph: i * 0.8 });
+      });
+      BASE_SLOTS.forEach((s, i) => {
+        players.push({ id: 11 + i, team: 'away', bx: 960 - s.x, by: s.y, x: 960 - s.x, y: s.y, r: s.r, label: `A${i + 1}`, ph: i * 0.9 });
+      });
+      ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[6], hold: 0, cd: 0 };
+      trail = [];
+      passLine = null;
+    }
+
+    function syncFromMainSave(showAlert = false) {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        document.getElementById('syncStatus').textContent = '本体データ未検出';
+        initPlayers();
+        return;
+      }
+      try {
+        const s = JSON.parse(raw);
+        clubInfo = {
+          name: s.club?.name || 'AC長野パルセイロ',
+          league: s.club?.league || 'J3',
+          stadium: s.club?.stadium || '長野Uスタジアム',
+          color1: s.club?.color1 || '#f97316',
+          color2: s.club?.color2 || '#1e3a8a',
+          rating: s.rating || s.club?.rating || 71,
+          budget: s.budget || 0,
+          players: Array.isArray(s.players) ? s.players : [],
+          stands: Array.isArray(s.stands) ? s.stands : [],
+          cityFacs: Array.isArray(s.cityFacs) ? s.cityFacs : []
+        };
+        const lastOpp = (s.recentOpponents || []).slice(-1)[0];
+        opponentInfo = {
+          name: lastOpp ? `対戦クラブ (${lastOpp})` : '松本山雅FC',
+          color1: '#2563eb',
+          rating: Math.max(60, (clubInfo.rating || 71) + Math.floor(Math.random() * 5) - 2)
+        };
+
+        document.getElementById('homeName').textContent = clubInfo.name;
+        document.getElementById('awayName').textContent = opponentInfo.name;
+        document.getElementById('homeDot').style.background = clubInfo.color1;
+        document.getElementById('awayDot').style.background = opponentInfo.color1;
+        document.getElementById('viewerMeta').textContent = `S${s.season || 1} Day ${s.day || 1} · ${clubInfo.league} · ${clubInfo.stadium}`;
+        document.getElementById('budgetText').textContent = `資金 ¥${((clubInfo.budget || 0) / 100000000).toFixed(2)}億`;
+        document.getElementById('syncStatus').textContent = '同期済';
+
+        const listEl = document.getElementById('squadList');
+        listEl.innerHTML = clubInfo.players.slice(0, 14).map(p => `
+          <div class="sub-row">
+            <span><strong>${p.name}</strong> <span style="color:#94a3b8;">(${p.pos})</span></span>
+            <span style="color:var(--gold); font-weight:800;">OVR ${p.ovr || 70}</span>
+          </div>
+        `).join('');
+
+        if (!players.length) initPlayers();
+        if (showAlert) addLog('🔄 本体のセーブデータと再同期しました。');
+      } catch (e) {
+        document.getElementById('syncStatus').textContent = '読込エラー';
+      }
+    }
+
+    function addLog(text, isGoal = false) {
+      const log = document.getElementById('eventLog');
+      const div = document.createElement('div');
+      if (isGoal) div.className = 'goal';
+      div.textContent = text;
+      log.prepend(div);
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('modePitchBtn').classList.toggle('active-mode', mode === 'pitch');
+      document.getElementById('modeTownBtn').classList.toggle('active-mode', mode === 'town');
+      renderFrame();
+    }
+
+    function togglePlay() {
+      running = !running;
+      document.getElementById('playBtn').textContent = running ? '⏸ 一時停止' : '▶ 観戦開始';
+      if (running) {
+        loopId = setInterval(stepFrame, 36);
+      } else {
+        clearInterval(loopId);
+        loopId = null;
+      }
+    }
+
+    function stepFrame() {
+      tick++;
+      if (ball.cd > 0) ball.cd--;
+      if (passLine) {
+        passLine.alpha -= 0.06;
+        if (passLine.alpha <= 0) passLine = null;
+      }
+
+      if (ball.owner) {
+        const o = ball.owner;
+        if (o.team === 'home') homeTicks++; else awayTicks++;
+        const dir = o.team === 'home' ? 1 : -1;
+        o.x = Math.max(85, Math.min(875, o.x + dir * 1.25));
+        o.y = Math.max(60, Math.min(460, o.y + Math.sin(tick * 0.14 + o.id) * 0.9));
+        ball.x = o.x + dir * 11;
+        ball.y = o.y;
+        ball.hold++;
+
+        if (ball.hold >= 38) {
+          const isShot = o.r !== 'GK' && (o.team === 'home' ? o.x > 670 : o.x < 290);
+          const mates = players.filter(m => m.team === o.team && m.id !== o.id && m.r !== 'GK');
+          const target = mates[Math.floor(Math.random() * mates.length)] || o;
+          const tx = isShot ? (o.team === 'home' ? 912 : 48) : target.x;
+          const ty = isShot ? (215 + Math.random() * 90) : target.y;
+          const ang = Math.atan2(ty - ball.y, tx - ball.x);
+          const spd = isShot ? 8.2 : 6.0;
+          ball.vx = Math.cos(ang) * spd;
+          ball.vy = Math.sin(ang) * spd;
+          passLine = { x1: ball.x, y1: ball.y, x2: tx, y2: ty, alpha: 0.85, shot: isShot };
+
+          if (isShot) {
+            if (o.team === 'home') {
+              homeShots++;
+              homeXg = +(homeXg + 0.14).toFixed(2);
+            } else {
+              awayShots++;
+              awayXg = +(awayXg + 0.12).toFixed(2);
+            }
+            document.getElementById('tickerText').textContent = `${minute}' ⚡ ${o.team === 'home' ? clubInfo.name : opponentInfo.name} の強烈シュート！`;
+          }
+          ball.owner = null;
+          ball.hold = 0;
+          ball.cd = 10;
+        }
+      } else {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+        ball.vx *= 0.94;
+        ball.vy *= 0.94;
+        trail.push({ x: ball.x, y: ball.y });
+        if (trail.length > 14) trail.shift();
+
+        if (ball.x >= 904 && ball.y > 205 && ball.y < 315) {
+          if (Math.random() < 0.36) {
+            homeScore++;
+            addLog(`${minute}' ⚽ GOAL! ${clubInfo.name} がネットを揺らす！`, true);
+            document.getElementById('tickerText').textContent = `${minute}' 🎉 GOAL!! ${clubInfo.name} (${homeScore} - ${awayScore})`;
+          }
+          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[16], hold: 0, cd: 16 };
+        } else if (ball.x <= 56 && ball.y > 205 && ball.y < 315) {
+          if (Math.random() < 0.30) {
+            awayScore++;
+            addLog(`${minute}' ⚽ ${opponentInfo.name} が得点`, true);
+            document.getElementById('tickerText').textContent = `${minute}' ${opponentInfo.name} が追加点 (${homeScore} - ${awayScore})`;
+          }
+          ball = { x: 480, y: 260, vx: 0, vy: 0, owner: players[6], hold: 0, cd: 16 };
+        }
+
+        if (ball.x < 55 || ball.x > 905) ball.vx *= -0.6;
+        if (ball.y < 42 || ball.y > 478) ball.vy *= -0.6;
+
+        if (ball.cd === 0 && Math.hypot(ball.vx, ball.vy) < 4.2) {
+          const near = players.find(p => Math.hypot(p.x - ball.x, p.y - ball.y) < 34);
+          if (near) { ball.owner = near; ball.hold = 0; }
+        }
+      }
+
+      const shiftX = (ball.x - 480) * 0.22;
+      const shiftY = (ball.y - 260) * 0.14;
+      players.forEach(p => {
+        p.ph += 0.06;
+        if (p.r === 'GK') {
+          const gx = p.team === 'home' ? 88 : 872;
+          const gy = Math.max(212, Math.min(308, 260 + (ball.y - 260) * 0.22));
+          p.x += (gx - p.x) * 0.15;
+          p.y += (gy - p.y) * 0.15;
+          return;
+        }
+        const tx = Math.max(115, Math.min(845, p.bx + shiftX + Math.cos(p.ph) * 8));
+        const ty = Math.max(58, Math.min(462, p.by + shiftY + Math.sin(p.ph) * 7));
+        p.x += (tx - p.x) * 0.11;
+        p.y += (ty - p.y) * 0.11;
+      });
+
+      if (tick % 16 === 0) {
+        minute = Math.min(90, minute + 1);
+        document.getElementById('clockText').textContent = `${minute}' · ${minute < 45 ? '1ST HALF' : '2ND HALF'}`;
+        if (minute >= 90) togglePlay();
+      }
+
+      const totalT = Math.max(1, homeTicks + awayTicks);
+      const hp = Math.round((homeTicks / totalT) * 100);
+      document.getElementById('scoreText').textContent = `${homeScore} - ${awayScore}`;
+      document.getElementById('possText').textContent = `${hp}% - ${100 - hp}%`;
+      document.getElementById('shotsText').textContent = `${homeShots} - ${awayShots}`;
+      document.getElementById('xgText').textContent = `${homeXg.toFixed(2)} - ${awayXg.toFixed(2)}`;
+
+      renderFrame();
+    }
+
+    function drawPitchView() {
+      ctx.save();
+      const targetZoom = cameraZoomMode === 'broadcast' ? 1.12 : 1.0;
+      const targetX = cameraZoomMode === 'broadcast' ? Math.max(360, Math.min(600, ball.x)) : 480;
+      const targetY = cameraZoomMode === 'broadcast' ? Math.max(200, Math.min(320, ball.y)) : 260;
+      camZoom += (targetZoom - camZoom) * 0.08;
+      camX += (targetX - camX) * 0.08;
+      camY += (targetY - camY) * 0.08;
+
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-camX, -camY);
+
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#166534';
+        ctx.fillRect(40 + i * (880 / 12), 32, 880 / 12 + 1, 456);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(40, 32, 880, 456);
+      ctx.beginPath();
+      ctx.moveTo(480, 32); ctx.lineTo(480, 488);
+      ctx.arc(480, 260, 68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeRect(40, 146, 130, 228);
+      ctx.strokeRect(790, 146, 130, 228);
+
+      if (passLine) {
+        ctx.beginPath();
+        ctx.moveTo(passLine.x1, passLine.y1);
+        ctx.lineTo(passLine.x2, passLine.y2);
+        ctx.strokeStyle = passLine.shot ? `rgba(253,224,71,${passLine.alpha})` : `rgba(56,189,248,${passLine.alpha})`;
+        ctx.lineWidth = passLine.shot ? 3.2 : 2;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      trail.forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2 + idx * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(253,224,71,${(idx + 1) / 26})`;
+        ctx.fill();
+      });
+
+      players.forEach(p => {
+        const isOwner = ball.owner && ball.owner.id === p.id;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 12.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.team === 'home' ? clubInfo.color1 : opponentInfo.color1;
+        ctx.fill();
+        ctx.lineWidth = isOwner ? 3.4 : 2;
+        ctx.strokeStyle = isOwner ? '#fde047' : '#ffffff';
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 8.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.r, p.x, p.y + 3);
+      });
+
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTownView() {
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 千曲川
+      ctx.beginPath();
+      ctx.moveTo(0, 390);
+      ctx.bezierCurveTo(260, 330, 560, 460, 960, 360);
+      ctx.lineTo(960, 520);
+      ctx.lineTo(0, 520);
+      ctx.closePath();
+      ctx.fillStyle = '#0284c7';
+      ctx.fill();
+
+      // 道路
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 210, 960, 34);
+      ctx.fillRect(460, 0, 36, 520);
+
+      // スタジアム
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(110, 62, 310, 125);
+      ctx.strokeStyle = clubInfo.color1;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(110, 62, 310, 125);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(150, 92, 230, 65);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(clubInfo.stadium || 'ホームスタジアム', 165, 130);
+
+      const facColors = ['#f59e0b', '#38bdf8', '#a855f7', '#ef4444', '#eab308'];
+      (clubInfo.cityFacs || []).slice(0, 5).forEach((f, idx) => {
+        const bx = 540 + (idx % 3) * 130;
+        const by = 56 + Math.floor(idx / 3) * 95;
+        ctx.fillStyle = facColors[idx % facColors.length];
+        ctx.fillRect(bx, by, 108, 62);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`${f.name.slice(0, 8)} Lv.${f.level}`, bx + 8, by + 35);
+      });
+    }
+
+    function renderFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (viewMode === 'town') drawTownView();
+      else drawPitchView();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SAVE_KEY) syncFromMainSave(false);
+    });
+
+    syncFromMainSave(false);
+    renderFrame();
+  </script>
+</body>
+</html>
