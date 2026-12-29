@@ -50,6 +50,11 @@
       border: 1px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 36px rgba(56, 189, 248, 0.14);
       border-radius: 18px; padding: 24px; max-height: 92vh; overflow-y: auto;
+      animation: alertPop 0.24s cubic-bezier(0.18, 0.9, 0.32, 1.18);
+    }
+    @keyframes alertPop {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .overlay-title {
       font-size: 1.38rem; font-weight: 900;
@@ -246,7 +251,7 @@
     <div class="fullscreen-overlay" id="startOverlay">
       <div class="overlay-card">
         <div class="overlay-title">⚽ Soccer Manager Simulation - Broadcast Edition</div>
-        <div class="overlay-sub">J1〜地域2部フル収録・両軍PA侵入AI・PA付近シュート限定・スキップ結果完全一致・ACL 8×4ブロック抽選</div>
+        <div class="overlay-sub">J1〜地域2部フル収録・両軍PA侵入AI・PA付近シュート限定・スキップ結果完全一致・SNS拡充・全画面アラート</div>
         <div class="creator-box">
           <strong>➕ オリジナルチームを作成</strong>
           <div class="creator-grid">
@@ -609,7 +614,7 @@
   </script>
 
   <script>
-    const SAVE_KEY = 'sms_save_v23_broadcast_attack4';
+    const SAVE_KEY = 'sms_save_v24_broadcast_alerts_sns';
     const CALENDAR_MONTHS = [
       { name: '8月', days: 31 }, { name: '9月', days: 30 }, { name: '10月', days: 31 },
       { name: '11月', days: 30 }, { name: '12月', days: 31 }, { name: '1月', days: 31 },
@@ -866,8 +871,37 @@
       '水曜カップ戦も週末リーグも全力応援！連戦でも足が止まらない。',
       'グッズもグルメも最高。サポーターの熱量が止まらない！',
       '次節のスタメン予想がTLで盛り上がりすぎてる！',
-      'ゴール裏の声量、今日は過去イチだったかも。'
+      'ゴール裏の声量、今日は過去イチだったかも。',
+      '{opp}戦、PA付近まで押し込んでからのシュート意識がすごく良かった！',
+      '信州の空気を背負って戦う{club}、やっぱり現地で見るのが一番。',
+      'アウェイ遠征組のみなさんお疲れ様！帰り道まで気をつけて。',
+      'ユース上がりの若手が躍動すると未来が明るくなるよな。',
+      '契約更新のニュースに一安心。来季もこのメンバーで見たい！',
+      '雨の日のナイター照明、ピッチが光っててめちゃくちゃカッコいい。',
+      'スコア{score}の重み。勝点3を積み上げた事実がデカい。',
+      '監督の交代策がドンピシャだった。ベンチワーク含めて勝利！',
+      'スタグルの列が伸びてるけど、限定メニューははどうしても食べたい。',
+      '{player}のファーストタッチで空気が変わった。完全に流れを掴んだな。',
+      '最終ラインの集中力が切れないのが今季の強み。クリーンシート最高！',
+      '駅前から歩いてくるサポーターの列がもう祭り状態。',
+      '次節は{opp}か。相手のストロングを消しつつ自分たちの形を出したい。',
+      '遠征帰りのSAで祝杯！{club}サポでよかったと心から思う。'
     ];
+    function buildSnsPost(context = {}) {
+      const tpl = SNS_TEMPLATES[Math.floor(Math.random() * SNS_TEMPLATES.length)];
+      const clubName = context.club || state.club.name;
+      const oppName = context.opp || (typeof currentOpp !== 'undefined' && currentOpp?.name) || '相手チーム';
+      const scoreText = context.score || `${homeG ?? 0}-${awayG ?? 0}`;
+      const playerName = context.player || state.players[0]?.name || 'エース';
+      const tags = ['#Jリーグ', '#サッカー', '#勝利祈願', '#現地観戦', '#ゴール裏', '#信州'];
+      const tag = tags[Math.floor(Math.random() * tags.length)];
+      return tpl
+        .replaceAll('{club}', clubName)
+        .replaceAll('{opp}', oppName)
+        .replaceAll('{score}', scoreText)
+        .replaceAll('{player}', playerName) + ` ${tag}`;
+    }
+
     const NAME_POOL = [
       { name: '高橋 健太', nat: 'JPN' }, { name: '佐藤 大地', nat: 'JPN' }, { name: '鈴木 悠斗', nat: 'JPN' },
       { name: '田中 蓮', nat: 'JPN' }, { name: '伊藤 颯', nat: 'JPN' }, { name: '渡辺 蒼', nat: 'JPN' },
@@ -958,8 +992,8 @@
       ],
       unlockedGoods: ['g1'],
       sns: [
-        '開幕戦に向けてサポーターの熱量が上昇中！',
-        '今節の注目は中盤のプレス強度。勝利を掴み取ろう！'
+        '開幕戦に向けてサポーターの熱量が上昇中！ #Jリーグ',
+        '今節の注目は中盤のプレス強度。勝利を掴み取ろう！ #勝利祈願'
       ],
       otherScores: [],
       news: [], _lastNewsKey: '', _lastNewsAt: 0,
@@ -1045,11 +1079,9 @@
       state._lastNewsKey = dedupKey; state._lastNewsAt = now;
       state.news.unshift(text); if (state.news.length > 60) state.news.length = 60;
     }
-    function boostSnsActivity(count = 4) {
+    function boostSnsActivity(count = 4, context = {}) {
       for (let i = 0; i < count; i++) {
-        const tpl = SNS_TEMPLATES[Math.floor(Math.random() * SNS_TEMPLATES.length)];
-        const tag = ['#パルセイロ','#Jリーグ','#サッカー','#千曲川','#勝利祈願'][Math.floor(Math.random() * 5)];
-        state.sns.unshift(`${tpl} ${tag}`);
+        state.sns.unshift(buildSnsPost(context));
       }
       if (state.sns.length > 80) state.sns.length = 80;
     }
@@ -1198,7 +1230,7 @@
       document.getElementById('drawConfirmBtn').style.display = 'inline-block';
     }
     function closeDrawOverlay(){ document.getElementById('drawOverlay').style.display='none'; renderAll(); }
-    function openTutorialModal(){ showEventModal('📖 プレイガイド（チュートリアル）','1. <strong>試合ボード</strong>：両軍が敵陣深くへ侵入し、PA付近からシュートを放ちます。<br>2. <strong>試合スキップ</strong>：現在の試合進行をそのまま90分まで進めるため、勝敗・スタッツが変わりません。<br>3. <strong>契約更新</strong>：残契約年数が1年の選手は赤枠で警告されます。'); }
+    function openTutorialModal(){ showFullscreenAlert('good', '📖 プレイガイド（チュートリアル）', '1. <strong>試合ボード</strong>：両軍が敵陣深くへ侵入し、PA付近からシュートを放ちます。<br>2. <strong>試合スキップ</strong>：現在の試合進行をそのまま90分まで進めるため、勝敗・スタッツが変わりません。<br>3. <strong>契約更新</strong>：残契約年数が1年の選手は赤枠で警告されます。'); }
 
     let onEventCloseCallback = null;
     function showEventModal(title, body, choices=[], awardsHtml='', onClose=null) {
@@ -1213,7 +1245,38 @@
       } else { closeBtn.style.display='inline-block'; box.innerHTML=''; }
       document.getElementById('eventOverlay').style.display='flex';
     }
-    function closeEventModal(){ document.getElementById('eventOverlay').style.display='none'; if(onEventCloseCallback){const cb=onEventCloseCallback;onEventCloseCallback=null;cb();} }
+    function showFullscreenAlert(kind, title, bodyHtml, options = {}) {
+      const themes = {
+        champion: { border: '#fde047', glow: 'rgba(253,224,71,0.38)', badge: '🏆 CHAMPION' },
+        promo:    { border: '#4ade80', glow: 'rgba(74,222,128,0.32)', badge: '🎉 PROMOTION' },
+        releg:    { border: '#ef4444', glow: 'rgba(239,68,68,0.36)',  badge: '📉 RELEGATION' },
+        good:     { border: '#38bdf8', glow: 'rgba(56,189,248,0.32)', badge: '✨ GOOD EVENT' },
+        bad:      { border: '#f97316', glow: 'rgba(249,115,22,0.34)', badge: '⚠️ BAD EVENT' },
+        injury:   { border: '#f43f5e', glow: 'rgba(244,63,94,0.36)',  badge: '🤕 INJURY' }
+      };
+      const t = themes[kind] || themes.good;
+      const overlay = document.getElementById('eventOverlay');
+      const card = overlay?.querySelector('.overlay-card');
+      if (card) {
+        card.style.borderColor = t.border;
+        card.style.boxShadow = `0 28px 90px rgba(0,0,0,0.85), 0 0 48px ${t.glow}`;
+      }
+      showEventModal(title, bodyHtml, options.choices || [], options.awardsHtml || '', options.onClose || null);
+      const titleEl = document.getElementById('eventTitle');
+      if (titleEl) {
+        titleEl.innerHTML = `<span style="display:inline-block;font-size:0.72rem;padding:2px 8px;border-radius:999px;border:1px solid ${t.border};color:${t.border};margin-right:8px;vertical-align:middle;-webkit-text-fill-color:initial;">${t.badge}</span>${escapeHtml(title)}`;
+      }
+    }
+    function closeEventModal(){
+      const overlay = document.getElementById('eventOverlay');
+      const card = overlay?.querySelector('.overlay-card');
+      if (card) {
+        card.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+        card.style.boxShadow = '0 28px 80px rgba(0, 0, 0, 0.78), 0 0 36px rgba(56, 189, 248, 0.14)';
+      }
+      overlay.style.display='none';
+      if(onEventCloseCallback){const cb=onEventCloseCallback;onEventCloseCallback=null;cb();}
+    }
 
     function getDayEventType(day = state.day) {
       const dp = getDateParts(day);
@@ -1290,11 +1353,13 @@
     function goNextSeasonModal(){
       const expired = processSeasonContractExpiry();
       const expNote = expired.length ? `<br><span style="color:#fca5a5;">契約満了で退団: ${expired.map(p=>p.name).join('、')}</span>` : '';
-      showEventModal(`⏭ 第${state.season+1}シーズンへ`, `次シーズンの開幕抽選へ進みます。${expNote}`, [], '', ()=>{
-        state.season++; state.day=1; state.lastMonthIdx=0; state.wins=0; state.drawsCount=0; state.losses=0; state.gf=0; state.ga=0;
-        state.recentOpponents=[]; state.sponsorId=null; state.sponsorLocked=false; state.sponsorChoices=[]; state.campDoneThisSeason=false;
-        state.players.forEach(p=>{p.goals=0;p.assists=0;p.injuredDays=0;});
-        initLeagueStandings(); initLeaguePlayers(); recalcRating(); openSponsorModal(true, ()=>openDrawOverlay());
+      showFullscreenAlert('good', `⏭ 第${state.season+1}シーズンへ`, `次シーズンの開幕抽選へ進みます。${expNote}`, {
+        onClose: () => {
+          state.season++; state.day=1; state.lastMonthIdx=0; state.wins=0; state.drawsCount=0; state.losses=0; state.gf=0; state.ga=0;
+          state.recentOpponents=[]; state.sponsorId=null; state.sponsorLocked=false; state.sponsorChoices=[]; state.campDoneThisSeason=false;
+          state.players.forEach(p=>{p.goals=0;p.assists=0;p.injuredDays=0;});
+          initLeagueStandings(); initLeaguePlayers(); recalcRating(); openSponsorModal(true, ()=>openDrawOverlay());
+        }
       });
     }
     function updatePrevSeasonJ1Top3() {
@@ -1315,18 +1380,21 @@
       const tierOrder=['2部','地域1部','JFL','J3','J2','J1'], curIdx=tierOrder.indexOf(state.club.league);
       const awardsHtml = buildAwardsModalHtml(`S${state.season} 年間`);
       if(state.wins<state.losses){
-        showEventModal('❌ シーズン終了・解任通知', `成績不振（${state.wins}勝 ${state.losses}敗）のため解任されました。`, [...CLUB_CATALOG].sort(()=>Math.random()-0.5).slice(0,3), awardsHtml);
+        showFullscreenAlert('releg', '❌ シーズン終了・解任通知', `成績不振（${state.wins}勝 ${state.losses}敗）のため解任されました。`, {
+          choices: [...CLUB_CATALOG].sort(()=>Math.random()-0.5).slice(0,3),
+          awardsHtml
+        });
         return;
       }
       if(state.wins>=state.losses+6 && curIdx<tierOrder.length-1){
         const next=tierOrder[curIdx+1], hasLic=tierOrder.indexOf(state.licenseTier)>=curIdx+1;
-        if(!hasLic){ showEventModal('⚠️ 昇格ゲート未達', `成績は昇格圏ですが <strong>${next}ライセンス</strong> が未取得のため残留します。`, [], awardsHtml, ()=>goNextSeasonModal()); return; }
+        if(!hasLic){ showFullscreenAlert('bad', '⚠️ 昇格ゲート未達', `成績は昇格圏ですが <strong>${next}ライセンス</strong> が未取得のため残留します。`, { awardsHtml, onClose: ()=>goNextSeasonModal() }); return; }
         state.club.league=next; pushNews(`🎉 昇格決定！${state.club.name} が ${next} へ昇格`, `promo-s${state.season}`);
-        showEventModal('🎉 昇格決定！', `<strong>${state.club.name}</strong> が <strong>${next}</strong> へ昇格しました！`, [], awardsHtml, ()=>goNextSeasonModal());
+        showFullscreenAlert('promo', '🎉 昇格決定！', `<strong>${escapeHtml(state.club.name)}</strong> が <strong>${next}</strong> へ昇格しました！`, { awardsHtml, onClose: ()=>goNextSeasonModal() });
       } else if(state.wins+6<=state.losses && curIdx>0){
         const prev=tierOrder[curIdx-1]; state.club.league=prev; pushNews(`📉 降格決定…${state.club.name} は ${prev} へ`, `releg-s${state.season}`);
-        showEventModal('📉 降格決定', `<strong>${state.club.name}</strong> は <strong>${prev}</strong> へ降格となりました。`, [], awardsHtml, ()=>goNextSeasonModal());
-      } else { showEventModal(`🏁 シーズン${state.season} 終了表彰`, '今シーズンの全日程が終了しました。', [], awardsHtml, ()=>goNextSeasonModal()); }
+        showFullscreenAlert('releg', '📉 降格決定', `<strong>${escapeHtml(state.club.name)}</strong> は <strong>${prev}</strong> へ降格となりました。`, { awardsHtml, onClose: ()=>goNextSeasonModal() });
+      } else { showFullscreenAlert('champion', `🏁 シーズン${state.season} 終了表彰`, '今シーズンの全日程が終了しました。', { awardsHtml, onClose: ()=>goNextSeasonModal() }); }
     }
 
     function switchTab(id){
@@ -1438,7 +1506,7 @@
         state.players.forEach(p=>{Object.keys(p.attrs).forEach(k=>p.attrs[k]=clamp100(p.attrs[k]+3));Object.assign(p,computePlayerMetrics(p));});
         recalcRating(); document.getElementById('campResult').textContent=`S${state.season} 7月キャンプ開催済み！全選手+3`;
         pushNews(`⛺ 7月キャンプ開始！全選手+3（OVR ${state.rating}）`, `camp-s${state.season}`);
-        showEventModal('⛺ 7月キャンプ開催中！', `毎年7月の強化合宿がスタート！<strong>全選手の6能力が+3</strong>（平均OVR ${state.rating}）になりました。`);
+        showFullscreenAlert('good', '⛺ 7月キャンプ開催中！', `毎年7月の強化合宿がスタート！<strong>全選手の6能力が+3</strong>（平均OVR ${state.rating}）になりました。`);
       }
     }
     function checkMonthlyAwards(){
@@ -1446,23 +1514,23 @@
       if (dp.mIdx !== state.lastMonthIdx) {
         const prevMonthName = CALENDAR_MONTHS[state.lastMonthIdx]?.name || '前月';
         state.lastMonthIdx = dp.mIdx;
-        showEventModal(`🏆 ${prevMonthName} 月間表彰`, `${prevMonthName}のMVP・最優秀監督・ベストイレブンを発表します！`, [], buildAwardsModalHtml(`${prevMonthName} 月間`));
+        showFullscreenAlert('good', `🏆 ${prevMonthName} 月間表彰`, `${prevMonthName}のMVP・最優秀監督・ベストイレブンを発表します！`, { awardsHtml: buildAwardsModalHtml(`${prevMonthName} 月間`) });
       }
     }
     function triggerRandomDayEvent(){
       if(state.day%29!==0)return;
       if(Math.random()<0.5){
         state.budget+=30000000; state.fans+=400; pushNews('✨ 好イベント：地域タイアップで ¥3000万 獲得', `good-s${state.season}-${state.day}`);
-        showEventModal('✨ 好イベント発生！', 'スポンサー＆自治体との共同企画が大ヒット！<strong>¥3000万</strong> とファン+400を獲得しました。');
+        showFullscreenAlert('good', '✨ 好イベント発生！', 'スポンサー＆自治体との共同企画が大ヒット！<strong>¥3000万</strong> とファン+400を獲得しました。');
       } else {
         state.budget=Math.max(0,state.budget-20000000); pushNews('⚠️ 悪イベント：遠征トラブルで ¥2000万 出費', `bad-s${state.season}-${state.day}`);
-        showEventModal('⚠️ 悪イベント発生', '交通遅延と機材調整で <strong>¥2000万</strong> の臨時コストが発生しました。');
+        showFullscreenAlert('bad', '⚠️ 悪イベント発生', '交通遅延と機材調整で <strong>¥2000万</strong> の臨時コストが発生しました。');
       }
     }
     function advanceDay(){
       if(matchLoop)return;
       const ev = getDayEventType(state.day);
-      if(ev.isMatch){ showEventModal('⚽ 試合日です', '本日の試合を完了するまで翌日へ進めません。<strong>試合ボード</strong>からキックオフしてください。'); return; }
+      if(ev.isMatch){ showFullscreenAlert('good', '⚽ 試合日です', '本日の試合を完了するまで翌日へ進めません。<strong>試合ボード</strong>からキックオフしてください。'); return; }
       if(state.day>=TOTAL_DAYS){finishSeasonAndCheckDismissal();return;}
       state.players.forEach(p=>{if(p.injuredDays>0)p.injuredDays--;});
       state.day++; checkInvestMaturity(); checkMonthlyAwards(); checkInvestMaturity(); checkUpcomingTournamentDraws(); triggerCampIfScheduled(); triggerRandomDayEvent();
@@ -1635,9 +1703,9 @@
 
     function renderMedia(){
       if (!state.otherScores.length) state.otherScores = [`天皇杯: 鹿島アントラーズ ${samplePoisson(1.5)}-${samplePoisson(1.1)} 松本山雅FC`, `ACL: 蔚山HD ${samplePoisson(1.4)}-${samplePoisson(1.2)} 上海海港`];
-      document.getElementById('snsFeed').innerHTML=state.sns.slice(0,30).map(x=>`<div class="feed-item"><div class="feed-meta">@supporters</div>${x}</div>`).join('');
-      document.getElementById('otherScoresFeed').innerHTML=state.otherScores.map(x=>`<div class="feed-item"><div class="feed-meta">全会場速報</div>${x}</div>`).join('');
-      document.getElementById('newsFeed').innerHTML=(state.news.length?state.news:['ニュースなし']).map(x=>`<div class="feed-item"><div class="feed-meta">NEWS</div>${x}</div>`).join('');
+      document.getElementById('snsFeed').innerHTML=state.sns.slice(0,30).map(x=>`<div class="feed-item"><div class="feed-meta">@supporters</div>${escapeHtml(x)}</div>`).join('');
+      document.getElementById('otherScoresFeed').innerHTML=state.otherScores.map(x=>`<div class="feed-item"><div class="feed-meta">全会場速報</div>${escapeHtml(x)}</div>`).join('');
+      document.getElementById('newsFeed').innerHTML=(state.news.length?state.news:['ニュースなし']).map(x=>`<div class="feed-item"><div class="feed-meta">NEWS</div>${escapeHtml(x)}</div>`).join('');
     }
     function refreshManagers(){
       state.managerList = [...MANAGER_POOL].sort(() => Math.random() - 0.5).slice(0, 12);
@@ -1678,16 +1746,16 @@
       if (!info || !state.activeInvest) return;
       if (state.day < info.maturityDay) return;
       const r = Math.random();
-      let mult = 1.35, label = '成功';
-      if (r < 0.28) { mult = 2.15; label = '大成功'; }
-      else if (r > 0.72) { mult = 0.55; label = '失敗'; }
+      let mult = 1.35, label = '成功', kind = 'good';
+      if (r < 0.28) { mult = 2.15; label = '大成功'; kind = 'champion'; }
+      else if (r > 0.72) { mult = 0.55; label = '失敗'; kind = 'bad'; }
       const payout = Math.round(info.cost * mult);
       const diff = payout - info.cost;
       state.budget += payout;
       const msg = `📈【投資満期・${label}】${info.name} が満期精算されました！払戻 ${yen(payout)}（損益 ${diff >= 0 ? '+' : ''}${yen(diff)}）`;
       pushNews(msg, `inv-end-${state.season}-${state.day}`);
       state.sns.unshift(msg);
-      showEventModal(`📈 投資満期精算（${label}）`, `${escapeHtml(info.name)} の運用期間が終了しました。<br>投資額: ${yen(info.cost)} → 払戻: <strong>${yen(payout)}</strong>（損益 ${diff >= 0 ? '+' : ''}${yen(diff)}）`);
+      showFullscreenAlert(kind, `📈 投資満期精算（${label}）`, `${escapeHtml(info.name)} の運用期間が終了しました。<br>投資額: ${yen(info.cost)} → 払戻: <strong>${yen(payout)}</strong>（損益 ${diff >= 0 ? '+' : ''}${yen(diff)}）`);
       state.activeInvest = null;
       state.activeInvestInfo = null;
     }
@@ -1890,7 +1958,6 @@
         }
 
         ball.hold += sFactor;
-        // シュートはペナルティエリア付近（HOME: x > 550 / AWAY: x < 290）限定
         const inPenaltyAreaNear = o.r !== 'GK' && (o.team === 'home' ? o.x > 550 : o.x < 290);
         const shouldRelease = ball.hold >= (inPenaltyAreaNear ? 12 : 20);
         if(shouldRelease){
@@ -1973,7 +2040,6 @@
         }
       }
 
-      // 両チームとも敵陣深くへ押し上げる連動プレス＋ロール別オフザボール動作
       const pressHome = aiPlayers.filter(p=>p.team==='home'&&p.r!=='GK').sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)).slice(0,2).map(p=>p.id);
       const pressAway = aiPlayers.filter(p=>p.team==='away'&&p.r!=='GK').sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y)).slice(0,2).map(p=>p.id);
       const ballShiftX = (ball.x - 420) * 0.44 + (ball.owner?.team === 'home' ? 54 : (ball.owner?.team === 'away' ? -54 : 0));
@@ -2061,7 +2127,6 @@
         homePossTicks = matchTargetHomePoss; awayPossTicks = 100 - matchTargetHomePoss;
         syncFormation(); minute=0; homeG=0; awayG=0; homeShots=0; awayShots=0; tickCount=0;
       }
-      // 現在の試合状態を引き継いだまま90分まで進める（乱数再抽選なし）
       let guard = 0;
       while (minute < 90 && guard < 6000) {
         stepMatch(true);
@@ -2143,81 +2208,100 @@
       if (matchLoop) { clearInterval(matchLoop); matchLoop = null; }
       const finishedDay = state.day;
       const ev = getDayEventType(finishedDay);
-      let won = homeG > awayG;
-      let pkNote = '';
-      if (ev.isCup && homeG === awayG) {
-        const homePkBias = 0.52 + Math.max(-0.1, Math.min(0.1, (state.rating - (currentOpp.rating || 70)) * 0.01));
-        const pkHome = 4 + (Math.random() < homePkBias ? 1 : 0);
-        const pkAway = pkHome === 5 ? 3 + Math.floor(Math.random() * 2) : 5;
-        won = pkHome > pkAway;
-        pkNote = `（PK ${pkHome}-${pkAway}）`;
-        document.getElementById('matchLog').insertAdjacentHTML('afterbegin', `<div class="log-goal">⏱ PK戦決着: ${state.club.name} ${pkHome} - ${pkAway} ${escapeHtml(currentOpp.name)}</div>`);
-      }
-      assignMatchScorers(homeG, awayG, currentOpp?.name || '');
-      if (Math.random() < 0.05) {
-        const p = state.players[Math.floor(Math.random() * state.players.length)];
-        if (p) { p.injuredDays = 5; pushNews(`🤕 ${p.name} が負傷（離脱5日）`, `inj-${p.id}-${finishedDay}`); }
-      }
-      const playedIds = new Set([state.club.id]);
-      if (ev.isCup) {
-        if (ev.tourney === 'acl') {
-          updateAclBlockResult(currentOpp, homeG, awayG);
-          syncMyMatchToBracket('acl', currentOpp.name, homeG, awayG, won);
-        } else {
-          syncMyMatchToBracket(ev.tourney, currentOpp.name, homeG, awayG, won);
-        }
-        if (!won) {
-          state.knockedOut[ev.tourney] = true;
-          pushNews(`❌ Day ${finishedDay} ${ev.label} ${homeG}-${awayG}${pkNote} vs ${currentOpp.name} 敗退（以降の抽選停止）`, `ko-${ev.tourney}-s${state.season}`);
-        } else if (ev.round === 6) {
-          const prize = ev.code === 'ACL' ? 1000000000 : (ev.code === 'EC' ? 500000000 : 300000000);
-          state.budget += prize;
-          pushNews(`🏆 Day ${finishedDay} ${ev.label} 優勝！${yen(prize)} 獲得`, `win-${ev.code}-s${state.season}`);
-        }
-      } else {
+      let won = homeG > awayG, draw = homeG === awayG;
+      if (ev.isCup && draw) { won = Math.random() < 0.5; draw = false; }
+      const oppName = currentOpp?.name || '相手チーム';
+      const scoreText = `${homeG}-${awayG}`;
+      assignMatchScorers(homeG, awayG, oppName);
+
+      if (!ev.isCup) {
         state.gf += homeG; state.ga += awayG;
-        if (homeG > awayG) state.wins++;
-        else if (homeG < awayG) state.losses++;
-        else state.drawsCount++;
+        if (won) state.wins++; else if (draw) state.drawsCount++; else state.losses++;
         recordClubMatch(state.club.id, homeG, awayG);
-        if (currentOpp && currentOpp.id && currentOpp.id !== state.club.id) {
-          recordClubMatch(currentOpp.id, awayG, homeG);
-          playedIds.add(currentOpp.id);
-        }
-        simulateRoundForAllLeagues(playedIds);
+        if (currentOpp?.id) recordClubMatch(currentOpp.id, awayG, homeG);
+        simulateRoundForAllLeagues(new Set([state.club.id, currentOpp?.id].filter(Boolean)));
+        normalizeLeagueStandings();
+      } else {
+        simulateRoundForAllLeagues(new Set([state.club.id]));
+        if (ev.tourney === 'acl') updateAclBlockResult(currentOpp, homeG, awayG);
+        else syncMyMatchToBracket(ev.tourney, oppName, homeG, awayG, won);
       }
-      state.leaguePlayers.forEach(lp => {
-        if (Math.random() < 0.22) lp.goals = (lp.goals || 0) + 1;
-        if (Math.random() < 0.18) lp.assists = (lp.assists || 0) + 1;
-      });
       const sp = SPONSORS.find(s => s.id === state.sponsorId);
-      const mgr = MANAGER_POOL.find(m => m.id === state.managerId);
-      const goodsRev = GOODS_LIST.filter(g => state.unlockedGoods.includes(g.id)).reduce((a, b) => a + b.weekly, 0);
-      state.budget += (sp ? sp.weekly : 0) + goodsRev - Math.round((mgr ? mgr.wage : 0) / 4);
-      state.fans += won ? 250 : (homeG === awayG ? 80 : 40);
-      pushNews(`Day ${finishedDay} ${ev.label}: ${state.club.name} ${homeG}-${awayG}${pkNote} ${currentOpp.name}`, `match-s${state.season}-d${finishedDay}`);
-      boostSnsActivity(3);
-      triggerBanner('FULL TIME');
-      renderAll();
-      if (finishedDay >= TOTAL_DAYS) {
-        finishSeasonAndCheckDismissal();
-        return;
+      const goodsIncome = state.unlockedGoods.reduce((sum, gid) => sum + (GOODS_LIST.find(g => g.id === gid)?.weekly || 0), 0);
+      const matchIncome = (won ? 18000000 : (draw ? 8000000 : 4000000)) + state.fans * 1200 + (sp ? sp.weekly : 0) + goodsIncome;
+      state.budget += matchIncome;
+      state.fans += won ? 260 : (draw ? 90 : 30);
+
+      let injuredPlayer = null;
+      if (Math.random() < 0.05) {
+        const starters = getStartingEleven();
+        injuredPlayer = starters[Math.floor(Math.random() * starters.length)] || state.players[0];
+        if (injuredPlayer) {
+          injuredPlayer.injuredDays = 3 + Math.floor(Math.random() * 12);
+        }
       }
-      state.day++;
-      checkInvestMaturity();
-      checkMonthlyAwards();
-      checkInvestMaturity();
-      checkUpcomingTournamentDraws();
-      triggerCampIfScheduled();
-      renderAll();
-      switchTab('match');
+      const isTitleMatch = ev.isCup && ev.round === 6 && won;
+      let prize = 0;
+      if (isTitleMatch) {
+        prize = ev.tourney === 'acl' ? 1000000000 : 500000000;
+        state.budget += prize;
+      }
+
+      pushNews(`${ev.label}: ${state.club.name} ${scoreText} ${oppName}（${won?'勝利':(draw?'引分':'敗戦')}）`, `m-s${state.season}-d${finishedDay}`);
+      boostSnsActivity(4, { club: state.club.name, opp: oppName, score: scoreText, player: getStartingEleven()[0]?.name });
+
+      const advanceAfterMatchModal = () => {
+        if (state.day === finishedDay) {
+          if (state.day < TOTAL_DAYS) {
+            state.day++;
+            checkInvestMaturity();
+            checkMonthlyAwards();
+            checkInvestMaturity();
+            checkUpcomingTournamentDraws();
+            triggerCampIfScheduled();
+            triggerRandomDayEvent();
+          } else {
+            finishSeasonAndCheckDismissal();
+            return;
+          }
+        }
+        renderAll();
+      };
+
+      const afterTitleOrInjury = () => {
+        if (ev.isCup && !won) {
+          state.knockedOut[ev.tourney] = true;
+          showFullscreenAlert('bad', `✖ ${ev.label} 敗退`, `<strong>${escapeHtml(oppName)}</strong> に敗れ、今大会の抽選・試合は停止しました。`, { onClose: advanceAfterMatchModal });
+        } else {
+          showFullscreenAlert(won ? 'champion' : (draw ? 'good' : 'bad'), `試合終了: ${state.club.name} ${scoreText} ${oppName}`, `収入: <strong>${yen(matchIncome)}</strong> / ファン: ${state.fans.toLocaleString()}`, { onClose: advanceAfterMatchModal });
+        }
+      };
+
+      const afterInjury = () => {
+        if (isTitleMatch) {
+          showFullscreenAlert('champion', `🏆 ${ev.label} 優勝！`, `<strong>${escapeHtml(state.club.name)}</strong> が頂点に立ち、優勝賞金 <strong>${yen(prize)}</strong> を獲得しました！`, { onClose: afterTitleOrInjury });
+        } else {
+          afterTitleOrInjury();
+        }
+      };
+
+      if (injuredPlayer) {
+        showFullscreenAlert('injury', '🤕 負傷離脱のお知らせ', `<strong>${escapeHtml(injuredPlayer.name)}</strong>（${injuredPlayer.pos}）が負傷し、<strong>離脱${injuredPlayer.injuredDays}日</strong>となりました。`, { onClose: afterInjury });
+      } else {
+        afterInjury();
+      }
     }
 
     function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));document.getElementById('saveStatus').textContent='セーブ済';}catch(e){}}
-    function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);Object.assign(state,d);if(d.club)state.club={...CLUB_CATALOG[0],...d.club};normalizeLeagueStandings();ensureBracketsInitialized();document.getElementById('startOverlay').style.display='none';document.getElementById('saveStatus').textContent='ロード済';renderAll();}catch(e){}}
-    function renderAll(){renderHeader();renderDayStrip();renderMatchTabVisibility();renderTactics();renderStandings();renderRankings();renderAclBlocks();renderBracket(state.selectedBracketKey);renderDev();renderLicense();renderMedia();renderManagers();renderInvest();renderTransferAndSquad();}
+    function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;Object.assign(state,JSON.parse(raw));normalizeLeagueStandings();recalcRating();document.getElementById('saveStatus').textContent='ロード済';renderAll();}catch(e){}}
+    function renderAll(){
+      normalizeLeagueStandings();
+      renderHeader(); renderDayStrip(); renderMatchTabVisibility(); renderTactics();
+      renderStandings(); renderRankings(); renderAclBlocks(); renderBracket(state.selectedBracketKey);
+      renderDev(); renderLicense(); renderMedia(); renderManagers(); renderInvest(); renderTransferAndSquad();
+    }
 
-    initLeagueStandings(); initLeaguePlayers(); ensureBracketsInitialized(); renderStartScreen(); syncFormation(); refreshMarket(); renderAll();
+    initLeagueStandings(); initLeaguePlayers(); refreshMarket(); syncFormation(); renderStartScreen(); renderAll();
   </script>
 </body>
 </html>
