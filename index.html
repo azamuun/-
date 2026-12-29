@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Soccer Operation Simulator — Pro Edition</title>
+  <title>Soccer Operation Simulator — Pro Edition (Update 10)</title>
   <style>
     :root {
       --bg: #050a14;
@@ -233,6 +233,28 @@
     .comp-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: rgba(56, 189, 248, 0.16); color: var(--accent2); border: 1px solid rgba(56, 189, 248, 0.5); }
     .draw-list { font-size: 0.72rem; color: #cbd5e1; margin-top: 7px; display: flex; flex-direction: column; gap: 4px; }
     .draw-chip { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 7px; padding: 5px 8px; }
+
+    #bracketSvgBox{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;contain:inline-size;}
+    #bracketSvgBox .bracket-panels-track{display:flex;width:max-content;min-width:max-content;max-width:none;align-items:flex-start;}
+    #bracketSvgBox .bracket-rounds{display:flex;width:max-content!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;touch-action:pan-x;}
+        .bracket-box{overflow-x:auto!important;overflow-y:hidden!important;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;}
+    .bracket-panels-track{display:flex;gap:18px;width:max-content;min-width:max-content;align-items:flex-start;padding:2px 2px 12px;}
+    .bracket-panels-track>div{flex:0 0 auto;min-width:max-content;}
+    .bracket-rounds{width:max-content!important;min-width:max-content!important;max-width:none!important;}
+    .calendar-result{display:inline-block;color:#86efac;font-size:.62rem;line-height:1.2;background:#064e3b;border-radius:4px;padding:2px 3px;}
+    .calendar-match-tag{font-size:.55rem;color:#fbbf24;}
+    .stadium-scene{border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1e293b,#020617);border:1px solid #334155;padding:5px;}
+    .goods-summary{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-bottom:12px;border:1px solid #334155;border-radius:12px;background:linear-gradient(135deg,#111827,#172554);}
+    .goods-summary span{font-size:.68rem;color:#94a3b8;}
+    .goods-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .goods-preview-card{min-width:0;text-align:center;padding:8px;border:1px solid #334155;border-radius:12px;background:linear-gradient(160deg,#172033,#0b1220);}
+    .goods-preview-card>b{display:block;font-size:.72rem;}.goods-preview-card>small{font-size:.62rem;color:#86efac;}
+    .goods-art{display:flex;align-items:center;justify-content:center;min-width:86px;min-height:76px;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#334155,#0b1220 72%);overflow:hidden;}
+    .goods-art svg{width:100%;max-width:140px;height:auto;filter:drop-shadow(0 7px 7px #0008);}
+    .goods-thumb{width:86px;flex:0 0 86px;}.goods-thumb .goods-art{min-height:70px;}
+    .goods-fac-item{align-items:center;gap:10px;}
+    @media(max-width:520px){.goods-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.goods-fac-item{flex-wrap:wrap;}.goods-fac-item button{margin-left:auto;}}
+
     .bracket-box { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; background: linear-gradient(145deg,#050b18,#0b1425); border: 1px solid rgba(125,211,199,.24); border-radius: 14px; padding: 12px; max-width:100%; }
     .bracket-box > div { min-width: max-content; }
     .bracket-box .unit-card { box-shadow: 0 8px 24px rgba(0,0,0,.22); }
@@ -321,7 +343,7 @@
 
     <div class="fullscreen-overlay" id="sponsorOverlay" style="display:none;">
       <div class="overlay-card">
-        <div class="overlay-title">🤝 シーズン開幕スポンサー選択（地域連動38社から5社）</div>
+        <div class="overlay-title">🤝 シーズン開幕スポンサー選択（全国対応38社から5社）</div>
         <div class="overlay-sub">契約すると契約金が即座に入金され、毎節の支援金が加算されます。</div>
         <div class="card-grid" id="sponsorOverlayGrid"></div>
       </div>
@@ -595,7 +617,7 @@
             <h2>🏆 トーナメント表（全体表示・勝敗明記・全国大会は地域1部限定）</h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
               <button class="btn btn-sm" id="brBtn-emperor" onclick="selectBracket('emperor')">天皇杯 94</button><button class="btn btn-sec btn-sm" id="brBtn-leagueCup" onclick="selectBracket('leagueCup')">リーグカップ 60</button>
-              <button class="btn btn-sec btn-sm" id="brBtn-national" onclick="selectBracket('national')">全国大会（地域1部）</button>
+              <button class="btn btn-sec btn-sm" id="brBtn-national" onclick="selectBracket('national')">全国大会（18クラブ総当たり）</button>
               <button class="btn btn-sec btn-sm" id="brBtn-po" onclick="selectBracket('po')">昇格PO</button>
               <button class="btn btn-sec btn-sm" id="brBtn-acle" onclick="selectBracket('acle')">ACLE</button><button class="btn btn-sec btn-sm" id="brBtn-acl2" onclick="selectBracket('acl2')">ACL2</button>
             </div>
@@ -675,6 +697,7 @@
 
   <script>
     const SAVE_KEY = 'sms_save_v23_broadcast';
+    const APP_BUILD = 'update11-stable-regional-pyramid';
     const CALENDAR_MONTHS = [
       { name: '8月', days: 31 }, { name: '9月', days: 30 }, { name: '10月', days: 31 },
       { name: '11月', days: 30 }, { name: '12月', days: 31 }, { name: '1月', days: 31 },
@@ -735,12 +758,8 @@
       [325, { code: 'ACLE', label: '🌏 ACLE ファイナルズ 準々決勝', round: 2, tourney: 'acle' }],
       [332, { code: 'ACLE', label: '🌏 ACLE ファイナルズ 準決勝', round: 3, tourney: 'acle' }],
       [339, { code: 'ACLE', label: '🌏 ACLE ファイナルズ 決勝', round: 4, tourney: 'acle' }],
-      [346, { code: 'NAT', label: '🏅 全国大会 準々決勝', round: 1, tourney: 'national' }],
       [347, { code: 'PO', label: '🎟️ 昇格プレーオフ準決勝', round: 1, tourney: 'po' }],
-      [353, { code: 'NAT', label: '🏅 全国大会 準決勝', round: 2, tourney: 'national' }],
       [354, { code: 'PO', label: '🎟️ 昇格プレーオフ決勝', round: 2, tourney: 'po' }],
-      [360, { code: 'NAT', label: '🏅 全国大会 決勝', round: 3, tourney: 'national' }],
-      [361, { code: 'REL', label: '🔁 入れ替え戦', round: 1, tourney: 'relegation' }],
     ]);
 
     const ACL_OVERSEAS_CLUBS = [
@@ -880,45 +899,142 @@
       { id: 'r2_6', name: '富山新庄クラブ', league: '2部', city: '富山県富山市', stadium: '岩瀬スポーツ公園', color1: '#dc2626', color2: '#0f172a', shape: 'shield', crest: 'stripe', rating: 61 }
     ];
 
+    // Complete the requested 9-area x 2-division regional pyramid (8 clubs per group).
+    // Generated clubs are fictional fillers so every regional group has a playable size.
+    const REGIONAL_FILL_CITIES = {
+      '北海道':'北海道札幌市','東北':'宮城県仙台市','関東':'埼玉県さいたま市',
+      '北信越':'長野県上田市','東海':'愛知県名古屋市','関西':'大阪府大阪市',
+      '中国':'広島県広島市','四国':'愛媛県松山市','九州':'福岡県福岡市'
+    };
+    for (const division of ['地域1部','2部']) for (const region of ['北海道','東北','関東','北信越','東海','関西','中国','四国','九州']) {
+      const regionCount = CLUB_CATALOG.filter(c => c.league === division && (c.region || getRegionalAreaFromCity(c.city || '')) === region).length;
+      for (let n=regionCount; n<8; n++) {
+        const idx=n+1, id=`reg_${division==='地域1部'?'d1':'d2'}_${['hokkaido','tohoku','kanto','hokushin','tokai','kansai','chugoku','shikoku','kyushu'][['北海道','東北','関東','北信越','東海','関西','中国','四国','九州'].indexOf(region)]}_${idx}`;
+        if (CLUB_CATALOG.some(c=>c.id===id)) continue;
+        CLUB_CATALOG.push({id,name:`${region}${division==='地域1部'?'1部':'2部'}クラブ${String.fromCharCode(65+n)}`,league:division,region,city:REGIONAL_FILL_CITIES[region],stadium:`${region}総合運動場`,color1:['#2563eb','#16a34a','#dc2626','#f97316'][n%4],color2:'#0f172a',shape:'shield',crest:'stripe',rating:division==='地域1部'?63:60});
+      }
+    }
+
+    // Update7: regional structure + deterministic home/away fixture generator.
+    const REGIONAL_AREAS = ['北海道','東北','関東','北信越','東海','関西','中国','四国','九州'];
+    const REGIONAL_DIVISIONS = ['地域1部','2部'];
+    function getRegionalAreaFromCity(city='') {
+      if (/北海道/.test(city)) return '北海道';
+      if (/(青森|岩手|宮城|秋田|山形|福島)/.test(city)) return '東北';
+      if (/(茨城|栃木|群馬|埼玉|千葉|東京|神奈川)/.test(city)) return '関東';
+      if (/(新潟|富山|石川|福井|長野|山梨)/.test(city)) return '北信越';
+      if (/(岐阜|静岡|愛知|三重)/.test(city)) return '東海';
+      if (/(滋賀|京都|大阪|兵庫|奈良|和歌山)/.test(city)) return '関西';
+      if (/(鳥取|島根|岡山|広島|山口)/.test(city)) return '中国';
+      if (/(徳島|香川|愛媛|高知)/.test(city)) return '四国';
+      if (/(福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄)/.test(city)) return '九州';
+      return '関東';
+    }
+    CLUB_CATALOG.filter(c => REGIONAL_DIVISIONS.includes(c.league)).forEach(c => {
+      c.region = c.region || getRegionalAreaFromCity(c.city || '');
+    });
+    function getRegionalGroups(division) {
+      if (!REGIONAL_DIVISIONS.includes(division)) return [];
+      return REGIONAL_AREAS.map(region => ({
+        id: `${division}:${region}`, region, division,
+        clubs: CLUB_CATALOG.filter(c => c.league === division && (c.region || getRegionalAreaFromCity(c.city || '')) === region)
+      }));
+    }
+    function getClubCompetitionGroup(club) {
+      if (!club) return null;
+      if (REGIONAL_DIVISIONS.includes(club.league)) {
+        const region=club.region || getRegionalAreaFromCity(club.city||'');
+        return {id:`${club.league}:${region}`,league:club.league,region,clubs:CLUB_CATALOG.filter(c=>c.league===club.league&&(c.region||getRegionalAreaFromCity(c.city||''))===region)};
+      }
+      return {id:club.league,league:club.league,region:null,clubs:CLUB_CATALOG.filter(c=>c.league===club.league)};
+    }
+    function getClubFixtureRounds(club) {
+      const group=getClubCompetitionGroup(club);
+      return group ? buildRoundRobinFixtures(group.clubs.map(c=>c.id),true) : [];
+    }
+    // Berger rotation: each pair meets once; second half reverses home/away.
+    function buildRoundRobinFixtures(clubIds, doubleRound=true) {
+      const ids = [...new Set(clubIds)];
+      if (ids.length < 2) return [];
+      const bye = '__BYE__';
+      if (ids.length % 2) ids.push(bye);
+      const n = ids.length, firstHalf = [];
+      let ring = ids.slice();
+      for (let r=0; r<n-1; r++) {
+        const fixtures=[];
+        for (let i=0; i<n/2; i++) {
+          let home=ring[i], away=ring[n-1-i];
+          if (home===bye || away===bye) continue;
+          if ((r+i)%2) [home,away]=[away,home];
+          fixtures.push({round:r+1,home,away});
+        }
+        firstHalf.push(fixtures);
+        ring=[ring[0],ring[n-1],...ring.slice(1,n-1)];
+      }
+      if (!doubleRound) return firstHalf;
+      return firstHalf.concat(firstHalf.map((round,i)=>round.map(f=>({round:n-1+i+1,home:f.away,away:f.home}))));
+    }
+    function getCompetitionFixtureGroups() {
+      const groups=[];
+      for (const league of ['J1','J2','J3','JFL']) {
+        const clubs=CLUB_CATALOG.filter(c=>c.league===league);
+        if (clubs.length) groups.push({id:league,league,region:null,clubIds:clubs.map(c=>c.id),fixtures:buildRoundRobinFixtures(clubs.map(c=>c.id),true)});
+      }
+      for (const division of REGIONAL_DIVISIONS) for (const group of getRegionalGroups(division)) {
+        groups.push({id:group.id,league:division,region:group.region,clubIds:group.clubs.map(c=>c.id),fixtures:buildRoundRobinFixtures(group.clubs.map(c=>c.id),true)});
+      }
+      return groups;
+    }
+    function buildNationalRoundRobinEntrants() {
+      return REGIONAL_AREAS.flatMap(region => {
+        const clubs=CLUB_CATALOG.filter(c=>c.league==='地域1部' && (c.region||getRegionalAreaFromCity(c.city||''))===region);
+        return getClubRankedTable(clubs).slice(0,2).map(r=>r.club);
+      });
+    }
+
+    function buildNationalRoundRobinFixtures(entrants=buildNationalRoundRobinEntrants()) {
+      return buildRoundRobinFixtures(entrants.map(c=>c.id), false);
+    }
+
     const SPONSORS = [
-      { id: 'sp1', name: '信州トラスト銀行', bonus: 60000000, weekly: 5000000, desc: '堅実な契約金＋安定支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp2', name: 'アルプス電器', bonus: 90000000, weekly: 3500000, desc: '高額の初期契約金' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp3', name: '千曲フーズ', bonus: 40000000, weekly: 8000000, desc: '週次支援金がトップクラス' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp4', name: '北信越エアライン', bonus: 120000000, weekly: 5500000, desc: '大型スポンサー契約' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp5', name: '善光寺クラフト', bonus: 35000000, weekly: 6500000, desc: 'ファン増加+500' , regions: ['全国'] },
-      { id: 'sp6', name: '八ヶ岳エナジー', bonus: 75000000, weekly: 6000000, desc: 'クリーンエネルギー枠の大型支援' , regions: ['全国'] },
-      { id: 'sp7', name: '松本精密工業', bonus: 55000000, weekly: 7200000, desc: '技術系パートナー・安定増収' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp8', name: '上田ロジスティクス', bonus: 48000000, weekly: 5800000, desc: '遠征コスト軽減＆堅実支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp9', name: '日本海マリン', bonus: 105000000, weekly: 4800000, desc: '広域海運スポンサー' , regions: ['全国'] },
-      { id: 'sp10', name: '信濃メディアHD', bonus: 50000000, weekly: 8500000, desc: '露出拡大・週次報酬が高め' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp11', name: '白馬リゾート開発', bonus: 82000000, weekly: 5200000, desc: '観光タイアップ枠' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp12', name: '諏訪バイオファーマ', bonus: 135000000, weekly: 4200000, desc: '破格の初期契約金' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp13', name: '東信建設グループ', bonus: 68000000, weekly: 6400000, desc: '地域インフラ支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp14', name: '北アルプス通信', bonus: 95000000, weekly: 7000000, desc: '通信ネーミング枠・高水準' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp15', name: '信州グリーン電力', bonus: 72000000, weekly: 6100000, desc: '再生可能エネルギーパートナー' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp16', name: '千曲テクノロジーズ', bonus: 88000000, weekly: 6800000, desc: 'データ分析・技術支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp17', name: '信濃観光ネット', bonus: 52000000, weekly: 7600000, desc: '観光・アウェイ遠征連携' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp18', name: '東日本モビリティ', bonus: 110000000, weekly: 5400000, desc: '移動・交通インフラ支援' , regions: ['全国'] },
-      { id: 'sp19', name: 'アルプス食品工房', bonus: 46000000, weekly: 8300000, desc: 'スタジアムフード協賛' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp20', name: '信州クラウドサービス', bonus: 98000000, weekly: 6200000, desc: 'クラウド・DXパートナー' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp21', name: '日本山岳保険', bonus: 64000000, weekly: 5900000, desc: '地域スポーツ安心サポート' , regions: ['全国'] },
-      { id: 'sp22', name: '長野クリエイティブ', bonus: 43000000, weekly: 7900000, desc: '映像・デザイン協賛' , regions: ['全国'] },
-      { id: 'sp23', name: '信越デジタル銀行', bonus: 125000000, weekly: 5100000, desc: '大型金融パートナー' , regions: ['全国'] },
-      { id: 'sp24', name: '上信越カーゴ', bonus: 57000000, weekly: 7200000, desc: '物流・用具輸送支援' , regions: ['全国'] },
-      { id: 'sp25', name: '白馬マウンテンウォーター', bonus: 39000000, weekly: 6600000, desc: 'オフィシャルウォーター' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp26', name: '信州精密機器', bonus: 105000000, weekly: 6500000, desc: 'ものづくりパートナー' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp27', name: '北陸スポーツメディア', bonus: 61000000, weekly: 8800000, desc: '放送・配信連携' , regions: ['全国'] },
-      { id: 'sp28', name: '千曲リテールグループ', bonus: 68000000, weekly: 7400000, desc: '地域商業パートナー' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp29', name: '信州ヘルスケア', bonus: 83000000, weekly: 5700000, desc: 'コンディショニング支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp30', name: '東信モータース', bonus: 76000000, weekly: 6900000, desc: 'オフィシャルカー協賛' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp31', name: '日本アルプス通信社', bonus: 49000000, weekly: 9200000, desc: 'ニュース・情報発信支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp32', name: '信州ライフスタイル', bonus: 54000000, weekly: 8100000, desc: 'ファンコミュニティ支援' , regions: ['長野','新潟','富山','石川','福井'] },
-      { id: 'sp33', name: 'ノースゲート・エナジー', bonus: 76000000, weekly: 6900000, desc: '北海道の観光・再生エネルギー連携', regions: ['北海道'] },
-      { id: 'sp34', name: 'みちのくモビリティ', bonus: 63000000, weekly: 7200000, desc: '東北の交通・物流パートナー', regions: ['青森','岩手','宮城','秋田','山形','福島'] },
-      { id: 'sp35', name: '首都圏デジタルパートナーズ', bonus: 118000000, weekly: 8600000, desc: '首都圏のIT・メディア協賛', regions: ['茨城','栃木','群馬','埼玉','千葉','東京','神奈川'] },
-      { id: 'sp36', name: '関西みらい産業', bonus: 92000000, weekly: 7800000, desc: '関西のものづくり・商業支援', regions: ['三重','滋賀','京都','大阪','兵庫','奈良','和歌山'] },
-      { id: 'sp37', name: '瀬戸内観光グループ', bonus: 71000000, weekly: 7500000, desc: '中国・四国の観光と地域交流', regions: ['鳥取','島根','岡山','広島','山口','徳島','香川','愛媛','高知'] },
-      { id: 'sp38', name: '九州アジアリンク', bonus: 104000000, weekly: 8200000, desc: '九州・沖縄の国際物流協賛', regions: ['福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島','沖縄'] }
+      { id: 'sp1', name: 'ネクサス・フィナンシャルグループ', bonus: 60000000, weekly: 5000000, desc: '堅実な契約金＋安定支援' , regions: ['全国'] },
+      { id: 'sp2', name: 'オービット・エレクトロニクス', bonus: 90000000, weekly: 3500000, desc: '高額の初期契約金' , regions: ['全国'] },
+      { id: 'sp3', name: 'フードリンク・ジャパン', bonus: 40000000, weekly: 8000000, desc: '週次支援金がトップクラス' , regions: ['全国'] },
+      { id: 'sp4', name: 'スカイウェイ・エアラインズ', bonus: 120000000, weekly: 5500000, desc: '大型スポンサー契約' , regions: ['全国'] },
+      { id: 'sp5', name: 'クラフトビバレッジ', bonus: 35000000, weekly: 6500000, fanBonus: 500, desc: 'ファン増加+500' , regions: ['全国'] },
+      { id: 'sp6', name: 'グリーンフューチャー・エナジー', bonus: 75000000, weekly: 6000000, desc: 'クリーンエネルギー枠の大型支援' , regions: ['全国'] },
+      { id: 'sp7', name: 'テクノコア・インダストリーズ', bonus: 55000000, weekly: 7200000, desc: '技術系パートナー・安定増収' , regions: ['全国'] },
+      { id: 'sp8', name: 'ロジスティクス・ワン', bonus: 48000000, weekly: 5800000, desc: '遠征コスト軽減＆堅実支援' , regions: ['全国'] },
+      { id: 'sp9', name: 'オーシャン・グローバル', bonus: 105000000, weekly: 4800000, desc: '広域海運スポンサー' , regions: ['全国'] },
+      { id: 'sp10', name: 'メディアゲート・ネットワーク', bonus: 50000000, weekly: 8500000, desc: '露出拡大・週次報酬が高め' , regions: ['全国'] },
+      { id: 'sp11', name: 'ジャパン・リゾートパートナーズ', bonus: 82000000, weekly: 5200000, desc: '観光タイアップ枠' , regions: ['全国'] },
+      { id: 'sp12', name: 'バイオネクスト・ファーマ', bonus: 135000000, weekly: 4200000, desc: '破格の初期契約金' , regions: ['全国'] },
+      { id: 'sp13', name: 'インフラストラクチャー・ジャパン', bonus: 68000000, weekly: 6400000, desc: '地域インフラ支援' , regions: ['全国'] },
+      { id: 'sp14', name: 'ユニバーサル・コネクト', bonus: 95000000, weekly: 7000000, desc: '通信ネーミング枠・高水準' , regions: ['全国'] },
+      { id: 'sp15', name: 'クリーンパワー・ジャパン', bonus: 72000000, weekly: 6100000, desc: '再生可能エネルギーパートナー' , regions: ['全国'] },
+      { id: 'sp16', name: 'データドライブ・テクノロジーズ', bonus: 88000000, weekly: 6800000, desc: 'データ分析・技術支援' , regions: ['全国'] },
+      { id: 'sp17', name: 'トラベルリンク・ジャパン', bonus: 52000000, weekly: 7600000, desc: '観光・アウェイ遠征連携' , regions: ['全国'] },
+      { id: 'sp18', name: 'モビリティ・フロンティア', bonus: 110000000, weekly: 5400000, desc: '移動・交通インフラ支援' , regions: ['全国'] },
+      { id: 'sp19', name: 'フレッシュテーブル', bonus: 46000000, weekly: 8300000, desc: 'スタジアムフード協賛' , regions: ['全国'] },
+      { id: 'sp20', name: 'クラウドウェーブ', bonus: 98000000, weekly: 6200000, desc: 'クラウド・DXパートナー' , regions: ['全国'] },
+      { id: 'sp21', name: 'セーフティライフ保険', bonus: 64000000, weekly: 5900000, desc: '地域スポーツ安心サポート' , regions: ['全国'] },
+      { id: 'sp22', name: 'クリエイティブ・ユニオン', bonus: 43000000, weekly: 7900000, desc: '映像・デザイン協賛' , regions: ['全国'] },
+      { id: 'sp23', name: 'ジャパン・デジタルバンク', bonus: 125000000, weekly: 5100000, desc: '大型金融パートナー' , regions: ['全国'] },
+      { id: 'sp24', name: 'カーゴネットワーク', bonus: 57000000, weekly: 7200000, desc: '物流・用具輸送支援' , regions: ['全国'] },
+      { id: 'sp25', name: 'ピュアウォーター・ジャパン', bonus: 39000000, weekly: 6600000, desc: 'オフィシャルウォーター' , regions: ['全国'] },
+      { id: 'sp26', name: 'プレシジョン・マニュファクチャリング', bonus: 105000000, weekly: 6500000, desc: 'ものづくりパートナー' , regions: ['全国'] },
+      { id: 'sp27', name: 'スポーツメディア・パートナーズ', bonus: 61000000, weekly: 8800000, desc: '放送・配信連携' , regions: ['全国'] },
+      { id: 'sp28', name: 'リテール・イノベーション', bonus: 68000000, weekly: 7400000, desc: '地域商業パートナー' , regions: ['全国'] },
+      { id: 'sp29', name: 'ウェルネス・ソリューションズ', bonus: 83000000, weekly: 5700000, desc: 'コンディショニング支援' , regions: ['全国'] },
+      { id: 'sp30', name: 'オートモーティブ・ジャパン', bonus: 76000000, weekly: 6900000, desc: 'オフィシャルカー協賛' , regions: ['全国'] },
+      { id: 'sp31', name: 'ニュースブリッジ', bonus: 49000000, weekly: 9200000, desc: 'ニュース・情報発信支援' , regions: ['全国'] },
+      { id: 'sp32', name: 'ライフスタイル・コネクト', bonus: 54000000, weekly: 8100000, desc: 'ファンコミュニティ支援' , regions: ['全国'] },
+      { id: 'sp33', name: 'ノーススター・エナジー', bonus: 76000000, weekly: 6900000, desc: '北海道の観光・再生エネルギー連携', regions: ['全国'] },
+      { id: 'sp34', name: 'フロンティア・モビリティ', bonus: 63000000, weekly: 7200000, desc: '東北の交通・物流パートナー', regions: ['全国'] },
+      { id: 'sp35', name: 'メトロポリタン・デジタル', bonus: 118000000, weekly: 8600000, desc: '首都圏のIT・メディア協賛', regions: ['全国'] },
+      { id: 'sp36', name: 'ウエストゲート産業', bonus: 92000000, weekly: 7800000, desc: '関西のものづくり・商業支援', regions: ['全国'] },
+      { id: 'sp37', name: 'セトウチ・ツーリズム', bonus: 71000000, weekly: 7500000, desc: '中国・四国の観光と地域交流', regions: ['全国'] },
+      { id: 'sp38', name: 'アジア・リンク・ロジスティクス', bonus: 104000000, weekly: 8200000, desc: '九州・沖縄の国際物流協賛', regions: ['全国'] }
     ];
 
     const MANAGER_POOL = [
@@ -1095,6 +1211,15 @@
       return p;
     }
 
+    // 完全に同じメインカラーが重複するクラブだけ、色味を保って色相を微調整。
+    function separateDuplicateClubColors(list) {
+      const seen=new Set();
+      const toHsl=hex=>{const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0,l=(mx+mn)/2,ss=0;if(d){ss=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h/=6;if(h<0)h++;}return[h,ss,l];};
+      const toHex=(h,ss,l)=>{const f=n=>{const k=(n+h*12)%12;return l-ss*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,Math.min(9-k,1)));};return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');};
+      list.forEach(c=>{if(!c?.color1)return;const original=String(c.color1).toLowerCase();if(!/^#[0-9a-f]{6}$/.test(original))return;if(!seen.has(original)){seen.add(original);return;}const[h,ss,l]=toHsl(original);let candidate=original;for(let i=1;i<=30&&seen.has(candidate);i++){const shift=Math.ceil(i/2)*.01*(i%2?1:-1);candidate=toHex((h+shift+1)%1,ss,l);}c.color1=candidate;seen.add(candidate);});
+    }
+    separateDuplicateClubColors([...CLUB_CATALOG,...ACL_OVERSEAS_CLUBS]);
+
     const defaultClub = CLUB_CATALOG.find(c=>c.id==='nagano') || CLUB_CATALOG[0];
     const state = {
       selectedFilter: 'すべて',
@@ -1111,6 +1236,7 @@
       monthlyInvestPlans: INVEST_POOL.slice(0,6), lastInvestMonth: -1,
       campDoneThisSeason: false, campDoneMonths: [], automation:{autoRecruit:false,autoRenew:false}, missionClaims:[], trainingCount: 0, lastTrainingDay: 0, miniMode: 'timing', devMode: 'stadium',
       recentOpponents: [],
+      opponentSchedule: {},
       knockedOut: { leagueCup: false, emperor: false, national: false, po: false, acle: false, acl2: false, acl: false },
       drawnRounds: { leagueCup: [], emperor: [], national: [], po: [], acle: [], acl2: [], acl: [] },
       brackets: { emperor: [], national: [], po: [], acle: [], acl2: [], acl: [] },
@@ -1140,6 +1266,7 @@
         '今節の注目は中盤のプレス強度。勝利を掴み取ろう！'
       ],
       otherScores: [],
+      matchResults: [],
       news: [], _lastNewsKey: '', _lastNewsAt: 0,
       players: [
         makePlayer(0,'GK',69,defaultClub.name,defaultClub.league),makePlayer(1,'DF',68,defaultClub.name,defaultClub.league),makePlayer(2,'DF',70,defaultClub.name,defaultClub.league),makePlayer(3,'DF',67,defaultClub.name,defaultClub.league),makePlayer(4,'DF',68,defaultClub.name,defaultClub.league),
@@ -1157,43 +1284,25 @@
     }
     function normalizeLeagueStandings() {
       if (!state.leagueStandings || typeof state.leagueStandings !== 'object') { initLeagueStandings(); return; }
-      const myP = getMyLeaguePlayed();
       CLUB_CATALOG.forEach(c => {
-        const cur = state.leagueStandings[c.id];
-        if (!cur) state.leagueStandings[c.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
-        else {
-          cur.w = Math.max(0, Number(cur.w) || 0); cur.d = Math.max(0, Number(cur.d) || 0); cur.l = Math.max(0, Number(cur.l) || 0);
-          cur.p = cur.w + cur.d + cur.l; cur.gf = Math.max(0, Number(cur.gf) || 0); cur.ga = Math.max(0, Number(cur.ga) || 0);
-          cur.pts = cur.w * 3 + cur.d;
-        }
-      });
-      const myClubs = CLUB_CATALOG.filter(c => c.league === state.club.league);
-      myClubs.forEach(c => {
-        if (c.id === state.club.id) return;
-        const st = state.leagueStandings[c.id];
-        if (!st || st.p === myP) return;
-        if (st.p < myP) {
-          const diff = myP - st.p;
-          for (let k = 0; k < diff; k++) {
-            const res = Math.random();
-            if (res < 0.4) { st.w++; st.gf += 2; st.ga += 1; }
-            else if (res < 0.7) { st.d++; st.gf += 1; st.ga += 1; }
-            else { st.l++; st.gf += 1; st.ga += 2; }
-          }
-        } else {
-          const ratio = myP / st.p;
-          st.w = Math.round(st.w * ratio); st.d = Math.round(st.d * ratio); st.l = Math.max(0, myP - st.w - st.d);
-          st.gf = Math.round(st.gf * ratio); st.ga = Math.round(st.ga * ratio);
-        }
-        st.p = st.w + st.d + st.l; st.pts = st.w * 3 + st.d;
+        const cur = state.leagueStandings[c.id] || (state.leagueStandings[c.id] = { p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0 });
+        cur.w = Math.max(0, Number(cur.w) || 0);
+        cur.d = Math.max(0, Number(cur.d) || 0);
+        cur.l = Math.max(0, Number(cur.l) || 0);
+        cur.p = cur.w + cur.d + cur.l;
+        cur.gf = Math.max(0, Number(cur.gf) || 0);
+        cur.ga = Math.max(0, Number(cur.ga) || 0);
+        cur.pts = cur.w * 3 + cur.d;
       });
     }
+
     function recordClubMatch(clubId, gf, ga) {
       if (!clubId) return;
       if (!state.leagueStandings[clubId]) state.leagueStandings[clubId] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
       const st = state.leagueStandings[clubId];
       st.p++; st.gf += gf; st.ga += ga;
-      if (gf > ga) { st.w++; st.pts += 3; } else if (gf === ga) { st.d++; st.pts += 1; } else { st.l++; }
+      if (gf > ga) st.w++; else if (gf === ga) st.d++; else st.l++;
+      st.pts = st.w * 3 + st.d;
     }
     function initLeaguePlayers() {
       const posList = ['FW','FW','MF','MF','DF','GK'];
@@ -1213,6 +1322,39 @@
       return { mIdx, monthName: CALENDAR_MONTHS[mIdx].name, daysInMonth: CALENDAR_MONTHS[mIdx].days, dom: rem, dowIdx: (c-1)%7, dowName: DOW[(c-1)%7] };
     }
     const formatDayDate = d => { const p = getDateParts(d); return `${p.monthName}${p.dom}日(${p.dowName})`; };
+    function getLeagueRequiredMatches(league) {
+      const me=state.club?.league===league?state.club:null;
+      const n = REGIONAL_DIVISIONS.includes(league) && me ? getClubCompetitionGroup(me).clubs.length : CLUB_CATALOG.filter(c => c.league === league).length;
+      return n < 2 ? 0 : 2 * (n - 1);
+    }
+    function getAvailableLeagueDays() {
+      const days = [];
+      for (let d = 1; d <= TOTAL_DAYS; d++) {
+        const p = getDateParts(d);
+        const off = (p.mIdx === 4 && p.dom >= 16) || p.mIdx === 5 || (p.mIdx === 6 && p.dom <= 20) || p.mIdx === 11;
+        if ([1,3,5,6].includes(p.dowIdx) && p.mIdx <= 10 && !off && !CUP_SCHEDULE_DAYS.has(d)) days.push(d);
+      }
+      // Multi-tier H&A schedules use midweek and weekend matchdays; one reserve date is kept before the summer break.
+      if (!days.includes(333) && getDateParts(333).mIdx === 10 && !CUP_SCHEDULE_DAYS.has(333)) days.push(333);
+      return days.sort((a,b)=>a-b);
+    }
+    function getLeagueRoundCount(league) {
+      if (REGIONAL_DIVISIONS.includes(league)) {
+        const group=getClubCompetitionGroup(state.club?.league===league?state.club:{league,city:state.club?.city,region:state.club?.region});
+        return group ? buildRoundRobinFixtures(group.clubs.map(c=>c.id),true).length : 0;
+      }
+      const ids=CLUB_CATALOG.filter(c=>c.league===league).map(c=>c.id);
+      return buildRoundRobinFixtures(ids,true).length;
+    }
+    function getLeagueMatchDays(league) {
+      const rounds = getLeagueRoundCount(league);
+      const available = getAvailableLeagueDays();
+      if (!rounds || !available.length) return [];
+      if (rounds >= available.length) return available.slice(0, rounds);
+      return Array.from({length:rounds}, (_,i)=>available[Math.floor(i*available.length/rounds)]);
+    }
+    function getLeagueRoundIndexForDay(league,day) { return getLeagueMatchDays(league).indexOf(day); }
+
     const yen = v => v >= 100000000 ? `¥${(v/100000000).toFixed(2)}億` : `¥${Math.round(v/10000)}万`;
     function recalcRating(){ state.rating = Math.round(state.players.reduce((s,p)=>s+p.ovr,0)/state.players.length); }
 
@@ -1232,43 +1374,25 @@
       if (state.sns.length > 80) state.sns.length = 80;
     }
     function simulateRoundForAllLeagues(excludeIds = new Set()) {
-      const out = [];
-      for (const lg of ['J1','J2','J3','JFL','地域1部','2部']) {
-        const clubs = CLUB_CATALOG.filter(c => c.league === lg);
-        if (clubs.length < 2) continue;
-        if (lg === state.club.league) {
-          const others = clubs.filter(c => !excludeIds.has(c.id)).sort(() => Math.random() - 0.5);
-          for (let i = 0; i + 1 < others.length; i += 2) {
-            const a = others[i], b = others[i + 1];
-            const diff = (a.rating || 70) - (b.rating || 70);
-            const ga = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 + diff * 0.02)));
-            const gb = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 - diff * 0.02)));
-            recordClubMatch(a.id, ga, gb); recordClubMatch(b.id, gb, ga);
-            out.push(`${lg}: ${a.name} ${ga}-${gb} ${b.name}`);
-          }
-          if (others.length % 2 === 1) {
-            const odd = others[others.length - 1];
-            recordClubMatch(odd.id, samplePoisson(1.2), samplePoisson(1.1));
-          }
-          normalizeLeagueStandings();
-          continue;
-        }
-        const pool = clubs.filter(c => !excludeIds.has(c.id));
-        if (pool.length < 2) continue;
-        const minP = Math.min(...pool.map(c => state.leagueStandings[c.id]?.p ?? 0));
-        const eligible = pool.filter(c => (state.leagueStandings[c.id]?.p ?? 0) === minP).sort(() => Math.random() - 0.5);
-        for (let i = 0; i + 1 < eligible.length; i += 2) {
-          const a = eligible[i], b = eligible[i + 1];
-          const diff = (a.rating || 70) - (b.rating || 70);
-          const ga = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 + diff * 0.02)));
-          const gb = samplePoisson(Math.max(0.6, Math.min(2.2, 1.25 - diff * 0.02)));
-          recordClubMatch(a.id, ga, gb); recordClubMatch(b.id, gb, ga);
-          out.push(`${lg}: ${a.name} ${ga}-${gb} ${b.name}`);
+      const out=[];
+      for (const group of getCompetitionFixtureGroups()) {
+        const roundDays=getLeagueMatchDays(group.league);
+        const roundIndex=roundDays.indexOf(state.day);
+        if(roundIndex<0 || roundIndex>=group.fixtures.length)continue;
+        for(const fx of group.fixtures[roundIndex]){
+          if(excludeIds.has(fx.home)||excludeIds.has(fx.away))continue;
+          const a=CLUB_CATALOG.find(c=>c.id===fx.home),b=CLUB_CATALOG.find(c=>c.id===fx.away);
+          if(!a||!b)continue;
+          const sa=state.leagueStandings?.[a.id]||{p:0},sb=state.leagueStandings?.[b.id]||{p:0};
+          if((sa.p||0)>roundIndex||(sb.p||0)>roundIndex)continue;
+          const diff=(a.rating||65)-(b.rating||65);
+          const ga=samplePoisson(Math.max(.45,Math.min(2.5,1.2+diff*.025)));
+          const gb=samplePoisson(Math.max(.45,Math.min(2.5,1.2-diff*.025)));
+          recordClubMatch(a.id,ga,gb);recordClubMatch(b.id,gb,ga);
+          out.push(`${group.id}: ${a.name} ${ga}-${gb} ${b.name}`);
         }
       }
-      out.unshift(`ACL: 蔚山HD ${samplePoisson(1.4)}-${samplePoisson(1.2)} 上海海港`);
-      out.unshift(`天皇杯: 鹿島アントラーズ ${samplePoisson(1.5)}-${samplePoisson(1.1)} 松本山雅FC`);
-      state.otherScores = out;
+      normalizeLeagueStandings();state.otherScores=out;
     }
 
     function shapePath(shape) {
@@ -1324,7 +1448,7 @@
       if(!state.brackets.emperor || !state.brackets.emperor.rounds) state.brackets.emperor=createFullTournament('emperor',94,45);
       if(!state.brackets.leagueCup || !state.brackets.leagueCup.rounds) state.brackets.leagueCup=createFullTournament('leagueCup',60,24);
       state.brackets.acle=state.brackets.acle||null; state.brackets.acl2=state.brackets.acl2||null;
-      if(!state.brackets.national || !state.brackets.national.rounds) state.brackets.national=createFullTournament('national',8,327);
+      if(state.brackets.national?.rounds) delete state.brackets.national;
       if(state.brackets.po && (!state.brackets.po.league || state.brackets.po.size!==4)) delete state.brackets.po;
     }
     function runOpeningAclDraw(){
@@ -1374,7 +1498,6 @@
     }
     function checkUpcomingTournamentDraws(){
       if(state.day>=337 && !state.brackets.poJ2?.rounds) preparePromotionPlayoffs();
-      if(state.day>=344 && !state.brackets.relegationJ1?.rounds) prepareRelegationPlayoffs();
       for(const [d,info] of CUP_SCHEDULE_DAYS.entries()) if(info.code!=='ACL'&&info.tourney!=='po'&&!state.knockedOut[info.tourney]&&d-state.day===3)drawTournament(info.tourney,info.round,d);
       // ACLEは東西各リーグ上位8、ACL2は8組の上位2クラブが決勝Tへ
       const buildKnockout=(key,teams,days)=>{
@@ -1451,15 +1574,20 @@
       document.getElementById('drawOverlayTitle').textContent = `🎲 シーズン${state.season} 開幕 抽選会`;
       document.getElementById('drawOverlaySchedule').innerHTML =
         `<div class="draw-chip">🌏 ACLE：東西各16クラブのリーグステージ。J1上位3枠は直接出場、4〜5位は予選枠。</div><div class="draw-chip">🌏 ACL2：J1の次順位クラブを日本枠として選出。グループステージから決勝まで進出可能。</div>` + `<div class="draw-chip">🌏 ACL2：8組×4クラブ、ホーム＆アウェイ6試合。各組上位2クラブが決勝トーナメントへ。</div>` +
-        `<div class="draw-chip">🏆 天皇杯：94チームの全体トーナメント（開幕時に組み合わせ確定・結果は開催日まで非表示）</div>` +`<div class="draw-chip">🥤 リーグカップ：60チームの全体トーナメント（開幕時に組み合わせ確定）</div>` +`<div class="draw-chip">🏅 全国大会：8チームのトーナメント</div>` +
-        `<div class="draw-chip">🏅 全国大会：<strong>地域1部クラブのみ</strong>で水曜開催（3日前に抽選）</div>`;
+        `<div class="draw-chip">🏆 天皇杯：94チームの全体トーナメント（開幕時に組み合わせ確定・結果は開催日まで非表示）</div>` +`<div class="draw-chip">🥤 リーグカップ：60チームの全体トーナメント（開幕時に組み合わせ確定）</div>` +`<div class="draw-chip">🏅 全国大会：9地域の地域1部上位2クラブ、計18クラブによる1回戦総当たり（各17試合）</div>` +
+        `<div class="draw-chip">🏅 全国大会の上位2クラブがJFLへ自動昇格</div>` +
+        `<div class="draw-chip">🔁 地域2部は各地域1位が地域1部へ昇格、地域1部最下位は地域2部へ降格</div>` +
+        `<div class="draw-chip">🔁 JFL2位とJ3・19位はホーム＆アウェイ2試合の入れ替え戦</div>`;
       document.getElementById('drawExecuteBtn').style.display = 'inline-block';
       document.getElementById('drawConfirmBtn').style.display = 'none';
       document.getElementById('drawOverlay').style.display = 'flex';
     }
     function executeSeasonDraw() {
       runOpeningAclDraw();
-      document.getElementById('drawOverlaySchedule').innerHTML = [...state.aclBlocks,...state.acl2Blocks].map(b=>`<div class="draw-chip"><strong>${b.name}</strong>: ${b.teams.map(t=>t.name).join(' / ')}</div>`).join('');
+      const myAclGroups=[...state.aclBlocks,...state.acl2Blocks].filter(b=>b.teams.some(t=>t.isMe||t.id===state.club.id));
+      document.getElementById('drawOverlaySchedule').innerHTML=myAclGroups.length
+        ? myAclGroups.map(b=>`<div class="draw-chip"><strong>${b.name}（自クラブ所属グループ）</strong>: ${b.teams.map(t=>t.name).join(' / ')}</div>`).join('')
+        : '<div class="draw-chip">今シーズンは自クラブのACLE・ACL2グループ参加がないため、抽選結果の表示をスキップしました。</div>';
       document.getElementById('drawExecuteBtn').style.display = 'none';
       document.getElementById('drawConfirmBtn').style.display = 'inline-block';
     }
@@ -1501,7 +1629,12 @@
         const camp=dp.mIdx===5&&dp.dom>=2&&dp.dom<=31 || dp.mIdx===11&&dp.dom<=14;
         return {code:'OFF',label:camp?(dp.mIdx===5?'⛺ 冬季キャンプ期間':'⛺ 夏季キャンプ期間'):'❄️ オフシーズン',isMatch:false,isCup:false,isCamp:camp};
       }
-      if (dp.dowIdx === 6 && dp.mIdx <= 10) return { code: 'LEAGUE', label: `⚽ ${state.club.league}リーグ戦`, isMatch: true, isCup: false };
+      const roundIndex=getLeagueRoundIndexForDay(state.club.league,day);
+      if(roundIndex>=0){
+        const fixture=(getClubFixtureRounds(state.club)[roundIndex]||[]).find(f=>f.home===state.club.id||f.away===state.club.id);
+        if(fixture && getMyLeaguePlayed()<getLeagueRequiredMatches(state.club.league)) return { code:'LEAGUE', label:`⚽ ${state.club.league}リーグ戦`, isMatch:true, isCup:false };
+        if(!fixture) return { code:'LEAGUE_BYE', label:'⚽ リーグ戦（今節は試合なし）', isMatch:false, isCup:false };
+      }
       return { code: 'REST', label: '練習・移動日', isMatch: false, isCup: false };
     }
 
@@ -1531,7 +1664,7 @@
         crest:document.getElementById('newClubCrest').value, color1:document.getElementById('newClubColor1').value,
         color2:document.getElementById('newClubColor2').value, rating:clamp100(Number(document.getElementById('newClubRating').value)||70)
       };
-      CLUB_CATALOG.unshift(c); state.club={...c}; state.licenseTier=c.league; state.budget=LEAGUE_BUDGETS[c.league]||1000000000;
+      CLUB_CATALOG.unshift(c); separateDuplicateClubColors([...CLUB_CATALOG,...ACL_OVERSEAS_CLUBS]); state.club={...c}; state.licenseTier=c.league; state.budget=LEAGUE_BUDGETS[c.league]||1000000000;
       state.players=state.players.map((p,i)=>makePlayer(i+1,p.pos,c.rating+(i%3)-1,c.name,c.league));
       initLeagueStandings(); initLeaguePlayers(); recalcRating(); afterClubChosen();
     }
@@ -1545,31 +1678,32 @@
 
     let onSponsorDoneCallback = null;
     function pickRandomSponsors(count = 5) {
-      const city=String(state.club?.city||'');
-      const regionKey=city.match(/北海道|青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|東京|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|京都|大阪|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄/)?.[0]||'全国';
-      const regionMatches=SPONSORS.filter(x=>!x.regions||x.regions.includes('全国')||x.regions.includes(regionKey)||x.regions.some(r=>city.includes(r)));
-      const localMatches=SPONSORS.filter(x=>x.regions&&!x.regions.includes('全国')&&(x.regions.includes(regionKey)||x.regions.some(r=>city.includes(r))));
-      const localPicks=[...localMatches].sort(()=>Math.random()-0.5).slice(0,Math.min(2,count));
-      const rest=regionMatches.filter(x=>!localPicks.some(y=>y.id===x.id)).sort(()=>Math.random()-0.5).slice(0,count-localPicks.length);
-      const picked=[...localPicks,...rest];
+      // 全国対応スポンサー38社から重複なく選出。クラブ所在地による地域制限は設けない。
+      const pool = [...SPONSORS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = pool.slice(0, Math.min(count, pool.length));
       if (state.sponsorId && !picked.some(s => s.id === state.sponsorId)) {
-        const cur = SPONSORS.find(s => s.id === state.sponsorId);
-        if (cur) picked[picked.length - 1] = cur;
+        const current = SPONSORS.find(s => s.id === state.sponsorId);
+        if (current && picked.length) picked[picked.length - 1] = current;
       }
       return picked;
     }
+
     function openSponsorModal(allowSelect, onDone=null){
       onSponsorDoneCallback=onDone;
       if (allowSelect && !state.sponsorLocked) state.sponsorChoices = pickRandomSponsors(5);
       else if (!state.sponsorChoices || !state.sponsorChoices.length) state.sponsorChoices = pickRandomSponsors(5);
       document.getElementById('sponsorOverlayGrid').innerHTML = state.sponsorChoices.map(s=>{
         const isCur=state.sponsorId===s.id, dis=!allowSelect||state.sponsorLocked;
-        return `<div class="unit-card ${isCur?'active':''}"><strong>${s.name}</strong><div style="font-size:0.7rem;color:var(--muted);margin:3px 0;">${s.desc}<div style="font-size:.62rem;color:#7dd3c7;margin-top:3px;">対象地域：${(s.regions||['全国']).join('・')}</div></div><div style="font-size:0.74rem;color:var(--gold);">契約金 ${yen(s.bonus)} / 週次 ${yen(s.weekly)}</div><div class="btn-row"><button class="btn btn-sm" style="flex:1;" ${dis?'disabled':''} onclick="chooseSponsor('${s.id}')">${isCur?'契約中':'契約する'}</button></div></div>`;
+        return `<div class="unit-card ${isCur?'active':''}"><strong>${s.name}</strong><div style="font-size:0.7rem;color:var(--muted);margin:3px 0;">${s.desc}<div style="font-size:.62rem;color:#7dd3c7;margin-top:3px;">対応範囲：全国</div></div><div style="font-size:0.74rem;color:var(--gold);">契約金 ${yen(s.bonus)} / 週次 ${yen(s.weekly)}</div><div class="btn-row"><button class="btn btn-sm" style="flex:1;" ${dis?'disabled':''} onclick="chooseSponsor('${s.id}')">${isCur?'契約中':'契約する'}</button></div></div>`;
       }).join('') + (!allowSelect?`<div style="grid-column:1/-1;text-align:right;"><button class="btn btn-sec btn-sm" onclick="closeSponsorOverlay()">閉じる</button></div>`:'');
       document.getElementById('sponsorOverlay').style.display='flex';
     }
     function closeSponsorOverlay(){ document.getElementById('sponsorOverlay').style.display='none'; if(onSponsorDoneCallback){const cb=onSponsorDoneCallback;onSponsorDoneCallback=null;cb();} }
-    function chooseSponsor(id){ if(state.sponsorLocked)return; const s=SPONSORS.find(x=>x.id===id); if(!s)return; state.sponsorId=s.id; state.sponsorLocked=true; state.budget+=s.bonus; if(s.id==='sp5')state.fans+=500; closeSponsorOverlay(); renderAll(); }
+    function chooseSponsor(id){ if(state.sponsorLocked)return; const s=SPONSORS.find(x=>x.id===id); if(!s)return; state.sponsorId=s.id; state.sponsorLocked=true; state.budget+=s.bonus; if(s.fanBonus)state.fans+=s.fanBonus; closeSponsorOverlay(); renderAll(); }
 
     function acceptNewClub(id){ const c=CLUB_CATALOG.find(x=>x.id===id)||CLUB_CATALOG[0]; state.club={...c}; state.budget=LEAGUE_BUDGETS[c.league]||1000000000; document.getElementById('eventOverlay').style.display='none'; goNextSeasonModal(); }
     function processSeasonContractExpiry() {
@@ -1586,7 +1720,7 @@
       const expNote = expired.length ? `<br><span style="color:#fca5a5;">契約満了で退団: ${expired.map(p=>p.name).join('、')}</span>` : '';
       showEventModal(`⏭ 第${state.season+1}シーズンへ`, `次シーズンの開幕抽選へ進みます。${expNote}`, [], '', ()=>{
         state.season++; state.day=1; state.lastMonthIdx=0; state.wins=0; state.drawsCount=0; state.losses=0; state.gf=0; state.ga=0;
-        state.recentOpponents=[]; state.sponsorId=null; state.sponsorLocked=false; state.sponsorChoices=[]; state.campDoneThisSeason=false; state.campDoneMonths=[]; state.missionClaims=[]; state.trainingCount=0; state.lastAutoRecruitDay=0; state.relegationPlayoffResolved=false; state.brackets={}; state.knockedOut={leagueCup:false,emperor:false,national:false,po:false,acle:false,acl2:false,acl:false}; state.drawnRounds={leagueCup:[],emperor:[],national:[],po:[],acle:[],acl2:[],acl:[]};
+        state.recentOpponents=[]; state.opponentSchedule={}; state.nationalTable=[]; state.nationalChampionIds=[]; state.jflJ3PlayoffResult=null; state.currentLeagueVenue='NEUTRAL'; state.sponsorId=null; state.sponsorLocked=false; state.sponsorChoices=[]; state.campDoneThisSeason=false; state.campDoneMonths=[]; state.missionClaims=[]; state.trainingCount=0; state.lastAutoRecruitDay=0; state.relegationPlayoffResolved=false; state.brackets={}; state.knockedOut={leagueCup:false,emperor:false,national:false,po:false,acle:false,acl2:false,acl:false}; state.drawnRounds={leagueCup:[],emperor:[],national:[],po:[],acle:[],acl2:[],acl:[]};
         state.players.forEach(p=>{p.goals=0;p.assists=0;p.injuredDays=0;});
         initLeagueStandings(); initLeaguePlayers(); recalcRating(); openSponsorModal(true, ()=>openDrawOverlay());
       });
@@ -1635,28 +1769,175 @@
     }
     function getUserLeagueRank(){
       normalizeLeagueStandings();
-      const rows=CLUB_CATALOG.filter(c=>c.league===state.club.league).map(c=>{const st=state.leagueStandings[c.id]||{};const me=c.id===state.club.id;const w=me?state.wins:(st.w||0),d=me?state.drawsCount:(st.d||0),gd=me?state.gf-state.ga:(st.gf||0)-(st.ga||0);return{id:c.id,pts:w*3+d,gd,w};}).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.w-a.w);
+      const scope=getClubCompetitionGroup(state.club)?.clubs||CLUB_CATALOG.filter(c=>c.league===state.club.league); const rows=scope.map(c=>{const st=state.leagueStandings[c.id]||{};const me=c.id===state.club.id;const w=me?state.wins:(st.w||0),d=me?state.drawsCount:(st.d||0),gd=me?state.gf-state.ga:(st.gf||0)-(st.ga||0);return{id:c.id,pts:w*3+d,gd,w};}).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.w-a.w);
       return rows.findIndex(x=>x.id===state.club.id)+1;
     }
-    function finishSeasonAndCheckDismissal(){
-      updatePrevSeasonJ1Top3();
-      const leagueRank=getUserLeagueRank(); const leagueChampion=leagueRank===1;
-      if(state.relegationPlayoffResolved){showEventModal(`🏁 シーズン${state.season} 終了表彰`,'入れ替え戦の結果を反映してシーズンが終了しました。',[],buildAwardsModalHtml(`S${state.season} 年間`),()=>goNextSeasonModal());return;}
-      const tierOrder=['2部','地域1部','JFL','J3','J2','J1'], curIdx=tierOrder.indexOf(state.club.league);
-      const awardsHtml = buildAwardsModalHtml(`S${state.season} 年間`);
-      if(state.wins<state.losses){
-        showEventModal('❌ シーズン終了・解任通知', `成績不振（${state.wins}勝 ${state.losses}敗）のため解任されました。`, [...CLUB_CATALOG].sort(()=>Math.random()-0.5).slice(0,3), awardsHtml);
-        return;
+    function getClubRankedTable(clubs) {
+      normalizeLeagueStandings();
+      return (clubs||[]).map(c=>{
+        const st=state.leagueStandings?.[c.id]||{w:0,d:0,l:0,gf:0,ga:0};
+        return {club:c,pts:(st.w||0)*3+(st.d||0),gd:(st.gf||0)-(st.ga||0),w:st.w||0,d:st.d||0,l:st.l||0,gf:st.gf||0,ga:st.ga||0,p:st.p||0};
+      }).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.w-a.w||b.gf-a.gf||a.club.name.localeCompare(b.club.name,'ja'));
+    }
+    function completeAllLeagueSeasons() {
+      // Finish every club's scheduled home-and-away league fixtures, even if the player managed another tier.
+      for (const group of getCompetitionFixtureGroups()) {
+        for (let ri=0;ri<group.fixtures.length;ri++) for (const fx of group.fixtures[ri]) {
+          const a=state.leagueStandings?.[fx.home]||{p:0}, b=state.leagueStandings?.[fx.away]||{p:0};
+          if ((a.p||0)>ri || (b.p||0)>ri) continue;
+          const home=CLUB_CATALOG.find(c=>c.id===fx.home), away=CLUB_CATALOG.find(c=>c.id===fx.away);
+          if(!home||!away)continue;
+          const diff=(home.rating||65)-(away.rating||65);
+          const hg=samplePoisson(Math.max(.4,Math.min(2.6,1.25+diff*.025)));
+          const ag=samplePoisson(Math.max(.4,Math.min(2.6,1.25-diff*.025)));
+          recordClubMatch(home.id,hg,ag);recordClubMatch(away.id,ag,hg);
+        }
       }
-      if(state.wins>=state.losses+6 && curIdx<tierOrder.length-1){
-        const next=tierOrder[curIdx+1], hasLic=tierOrder.indexOf(state.licenseTier)>=curIdx+1;
-        if(!hasLic){ showEventModal('⚠️ 昇格ゲート未達', `成績は昇格圏ですが <strong>${next}ライセンス</strong> が未取得のため残留します。`, [], awardsHtml, ()=>goNextSeasonModal()); return; }
-        state.club.league=next; pushNews(`🎉 昇格決定！${state.club.name} が ${next} へ昇格`, `promo-s${state.season}`);
-        showEventModal(leagueChampion?'🏆 リーグ優勝・昇格決定！':'🎉 昇格決定！', `<strong>${state.club.name}</strong> が <strong>${next}</strong> へ昇格しました！${leagueChampion?' リーグ優勝も達成！':''}`, [], awardsHtml, ()=>goNextSeasonModal());
-      } else if(state.wins+6<=state.losses && curIdx>0){
-        const prev=tierOrder[curIdx-1]; state.club.league=prev; pushNews(`📉 降格決定…${state.club.name} は ${prev} へ`, `releg-s${state.season}`);
-        showEventModal('📉 降格決定', `<strong>${state.club.name}</strong> は <strong>${prev}</strong> へ降格となりました。`, [], awardsHtml, ()=>goNextSeasonModal());
-      } else if(leagueChampion){ showEventModal('🏆 リーグ優勝！', `<strong>${state.club.name}</strong> が ${state.club.league} を制覇しました！`, [], awardsHtml, ()=>goNextSeasonModal()); } else { showEventModal(`🟦 残留決定！`, `<strong>${state.club.name}</strong> は ${state.club.league} に残留しました。来季もこの舞台で戦います。`, [], awardsHtml, ()=>goNextSeasonModal()); }
+      normalizeLeagueStandings();
+    }
+    function simulateNationalRoundRobin() {
+      const entrants=buildNationalRoundRobinEntrants();
+      const table={};entrants.forEach(c=>table[c.id]={club:c,w:0,d:0,l:0,gf:0,ga:0,pts:0,p:0});
+      const fixtures=buildNationalRoundRobinFixtures(entrants);
+      for(const round of fixtures) for(const fx of round){
+        const a=table[fx.home],b=table[fx.away];if(!a||!b)continue;
+        const diff=(a.club.rating||63)-(b.club.rating||63);
+        const hg=samplePoisson(Math.max(.4,Math.min(2.5,1.2+diff*.025)));
+        const ag=samplePoisson(Math.max(.4,Math.min(2.5,1.2-diff*.025)));
+        a.p++;b.p++;a.gf+=hg;a.ga+=ag;b.gf+=ag;b.ga+=hg;
+        if(hg>ag){a.w++;b.l++;}else if(hg<ag){b.w++;a.l++;}else{a.d++;b.d++;}
+      }
+      const ranked=Object.values(table).map(x=>({...x,pts:x.w*3+x.d,gd:x.gf-x.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.w-a.w||b.gf-a.gf||a.club.name.localeCompare(b.club.name,'ja'));
+      state.nationalTable=ranked.map((r,i)=>({rank:i+1,id:r.club.id,name:r.club.name,pts:r.pts,w:r.w,d:r.d,l:r.l,gf:r.gf,ga:r.ga}));
+      state.nationalChampionIds=ranked.slice(0,2).map(r=>r.club.id);
+      return ranked;
+    }
+    function ensureRegionalGroupsEight() {
+      // Keep every playable regional group at exactly eight clubs.
+      // Excess Division 2 clubs move to the unmodeled prefectural leagues;
+      // vacancies are filled by fictional prefectural entrants.
+      const regionCodes=['hokkaido','tohoku','kanto','hokushin','tokai','kansai','chugoku','shikoku','kyushu'];
+      const changes=[];
+      for(const division of ['地域1部','2部']) for(const region of REGIONAL_AREAS){
+        let group=CLUB_CATALOG.filter(c=>c.league===division&&(c.region||getRegionalAreaFromCity(c.city||''))===region);
+        group.forEach(c=>{if(!c.region)c.region=region;});
+        if(group.length>8){
+          const ranked=getClubRankedTable(group);
+          const excess=ranked.slice(8).map(x=>x.club);
+          excess.forEach(c=>{c.league='県リーグ';c.region=region;});
+          if(excess.length)changes.push(`${region} ${division}: ${excess.length}クラブが県リーグへ`);
+          group=group.filter(c=>c.league===division);
+        }
+        let serial=1;
+        while(group.length<8){
+          const id=`reg_repl_${state.season}_${division==='地域1部'?'d1':'d2'}_${regionCodes[REGIONAL_AREAS.indexOf(region)]}_${serial++}`;
+          if(CLUB_CATALOG.some(c=>c.id===id))continue;
+          const club={id,name:`${region}${division==='地域1部'?'1部':'2部'}県リーグ昇格クラブ${serial-1}`,league:division,region,city:REGIONAL_FILL_CITIES[region],stadium:`${region}総合運動場`,color1:'#64748b',color2:'#0f172a',shape:'shield',crest:'stripe',rating:division==='地域1部'?61:58};
+          CLUB_CATALOG.push(club);group.push(club);
+          changes.push(`${region} ${division}: 県リーグから1クラブ補充`);
+        }
+      }
+      state.regionalPyramidLastAdjustment=changes;
+      return changes;
+    }
+    function simulateRegionalTierMovement(nationalPromotedIds=[],jflRelegated=[]) {
+      const movements=[],nationalSet=new Set(nationalPromotedIds);
+      for(const region of REGIONAL_AREAS){
+        const incoming=jflRelegated.filter(c=>(c.region||getRegionalAreaFromCity(c.city||''))===region);
+        // Rank only the clubs already in the regional pyramid; incoming JFL clubs
+        // must not be eligible for immediate relegation in the same season.
+        const d1=CLUB_CATALOG.filter(c=>c.league==='地域1部'&&(c.region||getRegionalAreaFromCity(c.city||''))===region&&!jflRelegated.some(x=>x.id===c.id));
+        const d2=CLUB_CATALOG.filter(c=>c.league==='2部'&&(c.region||getRegionalAreaFromCity(c.city||''))===region);
+        const r1=getClubRankedTable(d1),r2=getClubRankedTable(d2);
+        if(r1.length&&r2.length){
+          const nationalOut=r1.filter(r=>nationalSet.has(r.club.id)).length;
+          const relegationCount=Math.min(r1.length,1+incoming.length);
+          const relegated=r1.slice(-relegationCount).map(r=>r.club);
+          const promotionSlots=Math.min(r2.length,1+nationalOut);
+          relegated.forEach(c=>c.league='2部');
+          const promoted=r2.slice(0,promotionSlots).map(r=>r.club);
+          promoted.forEach(c=>c.league='地域1部');
+          incoming.forEach(c=>{c.region=region;c.league='地域1部';});
+          movements.push(`${region}: JFL降格 ${incoming.map(c=>c.name).join('・')||'なし'} / 地域2部昇格 ${promoted.map(c=>c.name).join('・')||'なし'} / 地域1部降格 ${relegated.map(c=>c.name).join('・')||'なし'}`);
+        } else {
+          incoming.forEach(c=>{c.region=region;c.league='地域1部';});
+        }
+      }
+      ensureRegionalGroupsEight();
+      return movements;
+    }
+    function simulateJflJ3Playoff(jfl=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='JFL')),j3=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='J3'))) {
+      if(jfl.length<2||j3.length<19)return null;
+      const incumbent=jfl[1].club, challenger=j3[18].club;
+      let aggA=0,aggB=0;
+      for(let leg=0;leg<2;leg++){
+        const home=leg===0?incumbent:challenger,away=leg===0?challenger:incumbent;
+        const diff=(home.rating||65)-(away.rating||65);
+        const hg=samplePoisson(Math.max(.4,Math.min(2.5,1.2+diff*.025)));
+        const ag=samplePoisson(Math.max(.4,Math.min(2.5,1.2-diff*.025)));
+        if(home.id===incumbent.id){aggA+=hg;aggB+=ag;}else{aggB+=hg;aggA+=ag;}
+      }
+      const winner=aggA===aggB?(Math.random()<.5?incumbent:challenger):(aggA>aggB?incumbent:challenger);
+      if(winner.id===challenger.id){incumbent.league='J3';challenger.league='JFL';}
+      state.jflJ3PlayoffResult={incumbent:incumbent.name,challenger:challenger.name,aggregate:`${aggA}-${aggB}`,winner:winner.name};
+      return state.jflJ3PlayoffResult;
+    }
+    function simulatePromotionPlayoffWinner(league,ranked=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league===league))) {
+      const existingWinner=state.brackets?.[`po${league}`]?.champion;
+      if(existingWinner){const found=CLUB_CATALOG.find(c=>c.name===existingWinner);if(found)return found;}
+      const seeds=ranked.slice(2,6).map(x=>x.club);
+      if(seeds.length<4)return null;
+      const play=(a,b)=>{const d=(a.rating||65)-(b.rating||65);const x=samplePoisson(Math.max(.4,Math.min(2.5,1.2+d*.025))),y=samplePoisson(Math.max(.4,Math.min(2.5,1.2-d*.025)));return x===y?(Math.random()<.5?a:b):(x>y?a:b);};
+      const f1=play(seeds[0],seeds[3]),f2=play(seeds[1],seeds[2]);
+      return play(f1,f2);
+    }
+    function applyNationalAndProfessionalMovement() {
+      // All promotion/relegation decisions use the final tables before any club is moved.
+      const j1Table=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='J1'));
+      const j2Table=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='J2'));
+      const j3Table=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='J3'));
+      const jflTable=getClubRankedTable(CLUB_CATALOG.filter(c=>c.league==='JFL'));
+      const national=simulateNationalRoundRobin();
+      const nationalPromoted=(national||[]).slice(0,2).map(r=>r.club);
+      const jflRelegated=jflTable.slice(-3).map(r=>r.club);
+      const regionalMoves=simulateRegionalTierMovement(nationalPromoted.map(c=>c.id),jflRelegated);
+      // Existing professional-tier movement is simultaneous to avoid re-ranking altered divisions.
+      j1Table.slice(-3).forEach(r=>r.club.league='J2');
+      j2Table.slice(0,2).forEach(r=>r.club.league='J1');
+      const j2po=simulatePromotionPlayoffWinner('J2',j2Table);if(j2po)j2po.league='J1';
+      j2Table.slice(-3).forEach(r=>r.club.league='J3');
+      j3Table.slice(0,2).forEach(r=>r.club.league='J2');
+      const j3po=simulatePromotionPlayoffWinner('J3',j3Table);if(j3po)j3po.league='J2';
+      const j3Last=j3Table[j3Table.length-1]?.club;if(j3Last)j3Last.league='JFL';
+      // JFL最下位3クラブは地域1部へ降格。全国大会上位2クラブはJFLへ昇格。
+      // JFL2位対J3・19位の入れ替え戦は、元の最終順位を使って判定する。
+      const playoff=simulateJflJ3Playoff(jflTable,j3Table);
+      jflRelegated.forEach(c=>{c.league='地域1部';c.region=c.region||getRegionalAreaFromCity(c.city||'');});
+      nationalPromoted.forEach(c=>c.league='JFL');
+      const me=CLUB_CATALOG.find(c=>c.id===state.club.id);
+      if(me)state.club={...me};
+      return {regionalMoves,jflRelegated:jflRelegated.map(c=>c.name),nationalPromoted:nationalPromoted.map(c=>c.name),j2po:j2po?.name||null,j3po:j3po?.name||null,playoff};
+    }
+    function finishSeasonAndCheckDismissal(){
+      completeAllLeagueSeasons();
+      updatePrevSeasonJ1Top3();
+      const movement=applyNationalAndProfessionalMovement();
+      const awardsHtml=buildAwardsModalHtml(`S${state.season} 年間`);
+      const rankBefore=getUserLeagueRank();
+      const note=[
+        `全国大会（18クラブ総当たり）の上位2クラブ：${movement.nationalPromoted.join('、')||'該当なし'} → JFL昇格`,
+        `地域リーグの定員調整：各地域1部・2部を8クラブに統一。余剰クラブは県リーグへ、欠員は県リーグから補充。`,
+        `JFL最下位3クラブ：${movement.jflRelegated.join('、')||'該当なし'} → 各地域1部へ降格`,
+        `J2昇格プレーオフ優勝：${movement.j2po||'未確定'}`,
+        `J3昇格プレーオフ優勝：${movement.j3po||'未確定'}`,
+        movement.playoff?`JFL・J3入れ替え戦：${movement.playoff.incumbent} ${movement.playoff.aggregate} ${movement.playoff.challenger}（勝者：${movement.playoff.winner}）`:''
+      ].filter(Boolean).join('<br>');
+      const myClub=CLUB_CATALOG.find(c=>c.id===state.club.id);
+      const changed=myClub&&myClub.league!==state.club.league;
+      const currentLeague=myClub?.league||state.club.league;
+      state.club={...myClub};
+      pushNews(`🏁 第${state.season}シーズンの昇格・降格処理が完了`, `movement-s${state.season}`);
+      showEventModal('🏁 シーズン終了・昇格降格確定',`${state.club.name} の来季所属：<strong>${currentLeague}</strong><br><br>${note}`,[],awardsHtml,()=>goNextSeasonModal());
     }
 
     function switchTab(id){
@@ -1721,7 +2002,9 @@
       const cells=Array.from({length:dp.daysInMonth},(_,i)=>{
         const d=start+i, ev=getDayEventType(d);
         const cls=['day-cell', ev.isCup?'cup-day':'', ev.isCamp?'camp-day':'', (d-1)%7===6?'weekend':'', d<state.day?'done':(d===state.day?'now':'')].filter(Boolean).join(' ');
-        return `<div class="${cls}"><span>${i+1}</span><span>${ev.isCup?'CUP':(ev.isCamp?'CAMP':'')}</span></div>`;
+        const result=(state.matchResults||[]).find(r=>r.day===d);
+        const matchTag=result?`<b class="calendar-result" title="${escapeHtml(result.competition||'試合')}：${escapeHtml(result.opponent||'相手')}">${result.gf}-${result.ga}</b>`:(ev.isMatch?(d<state.day?'':'<small class="calendar-match-tag">MATCH</small>'):'');
+        return `<div class="${cls}"><span>${i+1}</span><span>${matchTag|| (ev.isCup?'CUP':(ev.isCamp?'CAMP':''))}</span></div>`;
       });
       document.getElementById('dayStrip').innerHTML=[...blanks,...cells].join('');
     }
@@ -1816,6 +2099,7 @@
       const playedDay=state.day;
       const ev=getDayEventType(playedDay);
       if(ev.isMatch){showEventModal('⚽ 試合日です','本日の試合を完了するまで翌日へ進めません。<strong>試合ボード</strong>からキックオフしてください。');return;}
+      if(ev.code==='LEAGUE_BYE')simulateRoundForAllLeagues(new Set([state.club.id]));
       if(playedDay>=TOTAL_DAYS){finishSeasonAndCheckDismissal();return;}
       state.players.forEach(p=>{if(p.injuredDays>0)p.injuredDays--;});
       ['emperor','leagueCup','national','acle','acl2','po','relegation'].forEach(k=>resolveTournamentRound(k,playedDay));
@@ -1830,6 +2114,7 @@
       let skipped = 0;
       while (state.day < TOTAL_DAYS) {
         const leavingDay=state.day;
+        if(getDayEventType(leavingDay).code==='LEAGUE_BYE')simulateRoundForAllLeagues(new Set([state.club.id]));
         state.players.forEach(p => { if (p.injuredDays > 0) p.injuredDays--; });
         ['emperor','leagueCup','national','acle','acl2','po','relegation'].forEach(k=>resolveTournamentRound(k,leavingDay));
         state.day++; skipped++;
@@ -1859,28 +2144,46 @@
       }
       return out.join('');
     }
+    function goodsIllustration(g,index){
+      const c1=state.club.color1||'#f97316', c2=state.club.color2||'#1d4ed8';
+      const art=[
+        `<path d="M28 40 Q70 18 112 40 L106 78 Q70 91 34 78Z" fill="${c1}"/><path d="M28 40 L15 32 M112 40 L125 32" stroke="#e2e8f0" stroke-width="7"/><text x="70" y="64" fill="white" font-size="12" text-anchor="middle" font-weight="bold">${escapeHtml(state.club.name.slice(0,7))}</text>`,
+        `<path d="M38 25 L54 35 L70 26 L86 35 L102 25 L116 42 L101 53 L96 88 L44 88 L39 53 L24 42Z" fill="${c1}" stroke="#e2e8f0" stroke-width="3"/><path d="M54 35 L70 52 L86 35" fill="none" stroke="${c2}" stroke-width="7"/><text x="70" y="76" fill="white" text-anchor="middle" font-size="17" font-weight="bold">10</text>`,
+        `<rect x="35" y="20" width="70" height="72" rx="9" fill="#0f172a" stroke="${c1}" stroke-width="5"/><rect x="44" y="29" width="52" height="54" rx="4" fill="${c2}"/><circle cx="70" cy="53" r="15" fill="${c1}"/><text x="70" y="58" fill="white" text-anchor="middle" font-size="12">★</text>`,
+        `<rect x="24" y="28" width="92" height="58" rx="8" fill="#7c2d12" stroke="#fbbf24" stroke-width="4"/><rect x="34" y="38" width="72" height="38" rx="4" fill="${c1}"/><text x="70" y="62" fill="white" text-anchor="middle" font-size="12" font-weight="bold">LIMITED</text>`,
+        `<path d="M28 36 Q70 10 112 36 L105 75 Q70 90 35 75Z" fill="${c2}"/><path d="M36 43 Q70 22 104 43" stroke="${c1}" stroke-width="8" fill="none"/><text x="70" y="64" fill="white" text-anchor="middle" font-size="11">CHIKUMA</text>`,
+        `<circle cx="70" cy="55" r="34" fill="${c1}" stroke="#e2e8f0" stroke-width="3"/><rect x="64" y="18" width="12" height="10" rx="3" fill="#cbd5e1"/><text x="70" y="61" fill="white" text-anchor="middle" font-size="20" font-weight="bold">${index+1}</text>`,
+        `<circle cx="70" cy="55" r="34" fill="#f8fafc" stroke="#111827" stroke-width="2"/><path d="M70 21 L82 39 L103 43 L88 59 L91 81 L70 70 L49 81 L52 59 L37 43 L58 39Z" fill="#111827"/><path d="M70 21 L82 39 L103 43 L88 59 L91 81 L70 70 L49 81 L52 59 L37 43 L58 39Z" fill="${c1}" transform="translate(0 0) scale(.52) translate(65 53)"/>`,
+        `<path d="M35 45 Q35 18 70 18 Q105 18 105 45 L100 54 L40 54Z" fill="${c1}"/><path d="M40 52 Q70 65 100 52 L113 68 Q70 92 27 68Z" fill="${c2}"/><text x="70" y="48" fill="white" text-anchor="middle" font-size="13" font-weight="bold">CLUB</text>`
+      ][index%8];
+      return `<div class="goods-art"><svg viewBox="0 0 140 110" role="img" aria-label="${escapeHtml(g.name)}のイメージ"><ellipse cx="70" cy="96" rx="48" ry="6" fill="#020617" opacity=".55"/>${art}</svg></div>`;
+    }
     function renderDev(){
       const box=document.getElementById('devMapBox'), list=document.getElementById('devMenuList');
       if(state.devMode==='stadium'){
         document.getElementById('devMenuTitle').textContent='スタジアム座席・内部拡張（レベル連動で増設）';
         const [main,back,homeEnd,awayEnd,pitch]=state.stands;
         const c1=state.club.color1||'#f97316', c2=state.club.color2||'#1d4ed8';
-        box.innerHTML=`<svg viewBox="0 0 700 380" width="100%" height="auto">
-          <rect width="700" height="380" fill="#0b1220"/>
-          ${buildSeatBlocks(90,24,520,44,4,34,c1,Math.min(0.96,0.42+main.level*0.011))}
-          ${buildSeatBlocks(90,312,520,44,4,34,c2,Math.min(0.96,0.38+back.level*0.011))}
-          ${buildSeatBlocks(30,88,46,204,22,4,c1,Math.min(0.98,0.5+homeEnd.level*0.01))}
-          ${buildSeatBlocks(624,88,46,204,22,4,c2,Math.min(0.92,0.28+awayEnd.level*0.01))}
-          <rect x="92" y="88" width="516" height="204" rx="4" fill="#15803d" stroke="#fff" stroke-width="2.2"/>
-          <text x="350" y="194" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">${state.club.stadium||state.club.name} · 芝Lv.${pitch.level}/50</text>
-        </svg>`;
+        box.innerHTML=`<div class="stadium-scene"><svg viewBox="0 0 760 470" width="100%" height="100%" role="img" aria-label="${escapeHtml(state.club.stadium||state.club.name)}のスタジアム内部">
+          <defs><linearGradient id="stadiumRoof" x2="0" y2="1"><stop stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></linearGradient><linearGradient id="stadiumGrass" x2="0" y2="1"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#14532d"/></linearGradient></defs>
+          <rect width="760" height="470" fill="#07111f"/><path d="M38 82 Q380 -10 722 82 L700 140 Q380 62 60 140Z" fill="url(#stadiumRoof)" stroke="#94a3b8" stroke-width="3"/><path d="M56 92 L95 40 M704 92 L665 40" stroke="#cbd5e1" stroke-width="8" opacity=".45"/>
+          <path d="M60 120 L700 120 L675 378 L85 378Z" fill="#172554" stroke="#64748b" stroke-width="5"/>
+          <path d="M80 145 L680 145 L655 360 L105 360Z" fill="#334155"/>
+          ${buildSeatBlocks(96,145,568,54,5,42,c1,Math.min(.98,.52+main.level*.009))}
+          ${buildSeatBlocks(112,300,536,55,5,40,c2,Math.min(.98,.45+back.level*.009))}
+          ${buildSeatBlocks(64,205,48,86,10,4,c1,Math.min(.98,.48+homeEnd.level*.01))}
+          ${buildSeatBlocks(648,205,48,86,10,4,c2,Math.min(.95,.32+awayEnd.level*.01))}
+          <rect x="126" y="205" width="508" height="88" rx="2" fill="url(#stadiumGrass)" stroke="#e2e8f0" stroke-width="2"/><path d="M380 205 V293 M380 249 m-19 0 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0" fill="none" stroke="#f8fafc" stroke-width="1.5"/><rect x="126" y="224" width="35" height="50" fill="none" stroke="white"/><rect x="599" y="224" width="35" height="50" fill="none" stroke="white"/><path d="M126 249 H634 M126 205 L161 224 M634 205 L599 224 M126 293 L161 274 M634 293 L599 274" stroke="#fff" stroke-width="1" opacity=".8"/>
+          <rect x="150" y="190" width="460" height="8" fill="#0f172a"/><text x="380" y="196" text-anchor="middle" fill="#f8fafc" font-size="8">${escapeHtml(state.club.name)} OFFICIAL STADIUM</text>
+          <path d="M42 120 L62 112 M718 120 L698 112" stroke="#fef08a" stroke-width="5"/><text x="380" y="425" fill="#e2e8f0" text-anchor="middle" font-size="17" font-weight="bold">${escapeHtml(state.club.stadium||state.club.name)} · ピッチ Lv.${pitch.level}/50</text><text x="380" y="448" fill="#94a3b8" text-anchor="middle" font-size="10">観客席・屋根・照明・タッチラインを立体的に再現</text>
+        </svg></div>`;
         list.innerHTML=state.stands.map((s,i)=>`<div class="fac-item"><div><h3>${s.name} Lv.${s.level}/${s.max}</h3><p>${s.desc}</p></div><button class="btn btn-sm" ${s.level>=s.max||state.budget<s.cost?'disabled':''} onclick="upgradeStand(${i})">${s.level>=s.max?'MAX':yen(s.cost)}</button></div>`).join('');
       } else if(state.devMode==='city'){
         document.getElementById('devMenuTitle').textContent='街・建造物メニュー（レベル連動で増設棟が出現）';
         const byId=id=>state.cityFacs.find(f=>f.id===id)||{level:1};
         const bldg=(x,y,w,h,rc,wc,lbl,lv)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${wc}" stroke="#cbd5e1"/><polygon points="${x},${y+10} ${x+w/2},${y} ${x+w},${y+10}" fill="${rc}"/><text x="${x+w/2}" y="${y+h/2+4}" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle">${lbl} Lv.${lv}</text></g>`;
-        box.innerHTML=`<svg viewBox="0 0 700 390" width="100%" height="auto">
-          <rect width="700" height="390" fill="#14532d"/><rect x="0" y="138" width="700" height="24" fill="#334155"/><rect x="295" y="0" width="24" height="390" fill="#334155"/>
+        box.innerHTML=`<svg viewBox="0 0 700 390" width="100%" height="100%">
+          <defs><pattern id="cityGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#86efac" stroke-opacity=".10"/></pattern></defs><rect width="700" height="390" fill="#166534"/><rect width="700" height="390" fill="url(#cityGrid)"/><rect x="0" y="130" width="700" height="42" fill="#334155"/><rect x="288" y="0" width="40" height="390" fill="#334155"/><path d="M0 151H700 M308 0V390" stroke="#fef3c7" stroke-width="2" stroke-dasharray="12 12"/><g fill="#14532d" stroke="#86efac" stroke-width="1"><circle cx="15" cy="65" r="13"/><circle cx="680" cy="75" r="16"/><circle cx="18" cy="250" r="14"/><circle cx="670" cy="250" r="15"/></g>
           <path d="M0 288 Q180 262, 360 286 T700 272 L700 342 Q490 356, 360 336 T0 350 Z" fill="#0284c7"/>
           ${bldg(24,24,128,68,'#f59e0b','#475569','駅前モール',byId('mall').level)}${bldg(166,24,114,68,'#38bdf8','#1e3a8a','直結駅',byId('station').level)}
           ${bldg(334,24,134,68,'#8b5cf6','#312e81','アカデミー',byId('academy').level)}${bldg(482,24,118,68,'#ef4444','#7f1d1d','クラブハウス',byId('clubhouse').level)}
@@ -1891,8 +2194,8 @@
         list.innerHTML=state.cityFacs.map((f,i)=>`<div class="fac-item"><div><h3>${f.name} Lv.${f.level}/${f.max}</h3><p>${f.desc}</p></div><button class="btn btn-sm" ${f.level>=f.max||state.budget<f.cost?'disabled':''} onclick="upgradeCityFac(${i})">${f.level>=f.max?'MAX':yen(f.cost)}</button></div>`).join('');
       } else {
         document.getElementById('devMenuTitle').textContent='グッズ開発ラインナップ（8種）';
-        box.innerHTML=`<div style="padding:28px;text-align:center;"><strong>開発済みグッズ: ${state.unlockedGoods.length} / ${GOODS_LIST.length}</strong></div>`;
-        list.innerHTML=GOODS_LIST.map(g=>{const ok=state.unlockedGoods.includes(g.id);return `<div class="fac-item"><div><h3>${g.name}</h3><p>週次売上 +${yen(g.weekly)}</p></div><button class="btn btn-green btn-sm" ${ok||state.budget<g.cost?'disabled':''} onclick="unlockGoods('${g.id}')">${ok?'済':yen(g.cost)}</button></div>`;}).join('');
+        box.innerHTML=`<div class="goods-summary"><strong>🛍️ 開発済みグッズ：${state.unlockedGoods.length} / ${GOODS_LIST.length}</strong><span>クラブカラーを使ったオリジナル商品イメージ</span></div><div class="goods-preview-grid">${GOODS_LIST.map((g,i)=>`<div class="goods-preview-card">${goodsIllustration(g,i)}<b>${escapeHtml(g.name)}</b><small>${state.unlockedGoods.includes(g.id)?'販売中':'未開発'}</small></div>`).join('')}</div>`;
+        list.innerHTML=GOODS_LIST.map((g,i)=>{const ok=state.unlockedGoods.includes(g.id);return `<div class="fac-item goods-fac-item"><div class="goods-thumb">${goodsIllustration(g,i)}</div><div style="flex:1;min-width:0;"><h3>${g.name}</h3><p>開発費 ${yen(g.cost)} / 週次売上 +${yen(g.weekly)}</p></div><button class="btn btn-green btn-sm" ${ok||state.budget<g.cost?'disabled':''} onclick="unlockGoods('${g.id}')">${ok?'販売中': '開発 '+yen(g.cost)}</button></div>`;}).join('');
       }
     }
     function upgradeStand(i){const s=state.stands[i];if(s.level>=s.max||state.budget<s.cost)return;state.budget-=s.cost;s.level++;s.cost=Math.round(s.cost*1.16);state.fans+=800;renderAll();}
@@ -1917,12 +2220,13 @@
         'J1':'<span><i class="dot" style="background:#16a34a;"></i>1〜3位 ACLE直接</span><span><i class="dot" style="background:#84cc16;"></i>4〜5位 ACLE予選</span><span><i class="dot" style="background:#38bdf8;"></i>6位 ACL2</span><span><i class="dot" style="background:#ef4444;"></i>18〜20位 降格</span>',
         'J2':'<span><i class="dot" style="background:#16a34a;"></i>1〜2位 昇格</span><span><i class="dot" style="background:#84cc16;"></i>3〜6位 昇格PO</span><span><i class="dot" style="background:#ef4444;"></i>18〜20位 降格</span>',
         'J3':'<span><i class="dot" style="background:#16a34a;"></i>1〜2位 昇格</span><span><i class="dot" style="background:#84cc16;"></i>3〜6位 昇格PO</span><span><i class="dot" style="background:#ef4444;"></i>20位 降格</span>',
-        'JFL':'<span><i class="dot" style="background:#16a34a;"></i>1位 昇格</span><span><i class="dot" style="background:#ef4444;"></i>19〜20位 降格</span>',
+        'JFL':'<span><i class="dot" style="background:#84cc16;"></i>2位 J3・19位と入れ替え戦</span><span><i class="dot" style="background:#ef4444;"></i>最下位3クラブ 地域1部へ降格</span>',
         '地域1部':'<span><i class="dot" style="background:#16a34a;"></i>1〜2位 全国大会</span><span><i class="dot" style="background:#ef4444;"></i>最下位 降格</span>',
         '2部':'<span><i class="dot" style="background:#16a34a;"></i>1位 昇格</span>'
       };
       document.getElementById('standingsLegend').innerHTML=legends[lg]||'';
-      const clubs=CLUB_CATALOG.filter(c=>c.league===lg);
+      const myRegion=state.club.region||getRegionalAreaFromCity(state.club.city||'');
+      const clubs=REGIONAL_DIVISIONS.includes(lg)?CLUB_CATALOG.filter(c=>c.league===lg&&(c.region||getRegionalAreaFromCity(c.city||''))===myRegion):CLUB_CATALOG.filter(c=>c.league===lg);
       const myP = getMyLeaguePlayed();
       const rows=clubs.map((c)=>{
         const isMe=c.id===state.club.id;
@@ -1989,20 +2293,26 @@
     }
     function renderBracket(key){
       ensureBracketsInitialized();const box=document.getElementById('bracketSvgBox');
+      if(key==='national'){
+        const rows=state.nationalTable||[];
+        box.innerHTML=`<div style="font-weight:900;color:var(--gold);margin:0 0 8px;">全国大会 18クラブ総当たり</div>${rows.length?`<div class="acl-table-scroll"><table class="standings"><tr><th>順位</th><th>クラブ</th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th>勝点</th></tr>${rows.map(r=>`<tr class="${r.rank<=2?'zone-green':''}"><td>${r.rank}</td><td>${escapeHtml(r.name)}</td><td>17</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td><strong>${r.pts}</strong></td></tr>`).join('')}</table></div><div class="feed-item">上位2クラブがJFLへ自動昇格。</div>`:'<div class="feed-item">各地域1部の上位2クラブ、計18クラブが出場。ホーム＆アウェイなしの1回戦総当たり（各17試合）をシーズン終了時に集計します。</div>'}`;
+        document.getElementById('cupScheduleNotes').innerHTML='<div class="draw-chip">🏅 全国大会：9地域×各上位2クラブ＝18クラブ</div><div class="draw-chip">📋 17試合の総当たり・上位2クラブがJFL昇格</div>';
+        return;
+      }
       const keys=key==='po'?['poJ2','poJ3','relegationJ1','relegationJ2']:key==='relegation'?['relegationJ1','relegationJ2']:[key];
-      const title={emperor:'天皇杯 94チーム',leagueCup:'リーグカップ 60チーム',national:'全国大会 8チーム',acle:'ACLE 16チーム',acl2:'ACL2 16チーム',po:'昇格プレーオフ（J2・J3 各3〜6位）'}[key]||key;
+      const title={emperor:'天皇杯 94チーム',leagueCup:'リーグカップ 60チーム',national:'全国大会 18クラブ総当たり',acle:'ACLE 16チーム',acl2:'ACL2 16チーム',po:'昇格プレーオフ（J2・J3 各3〜6位）'}[key]||key;
       const panels=keys.map(k=>{const br=state.brackets?.[k];if(!br?.rounds)return `<div class="unit-card">${k==='poJ2'?'J2':k==='poJ3'?'J3':k==='relegationJ1'?'J1/J2':'J2/J3'}：シーズン終盤に組み合わせ確定</div>`;
         const cols=br.rounds.map(r=>`<div class="unit-card" style="min-width:190px;max-width:220px;flex:0 0 190px;"><strong>${getBracketRoundLabel(k,br,r)}</strong><div style="font-size:.65rem;color:var(--muted);margin:3px 0 8px;">${(r.legDays||[]).length?`${formatDayDate(r.legDays[0])} / ${formatDayDate(r.legDays[1])}`:formatDayDate(r.day)} ${r.resolved?'・結果確定':'・結果は当日発表'}</div>${r.matches.map(m=>`<div style="border:1px solid #334155;border-radius:7px;padding:6px;margin:5px 0;background:#0b1220;"><div style="display:flex;justify-content:space-between;gap:6px;"><span>${escapeHtml(m.a||'未定')}</span><b>${m.played?m.scoreA:'—'}</b></div><div style="display:flex;justify-content:space-between;gap:6px;"><span>${escapeHtml(m.b||'未定')}</span><b>${m.played?(m.autoAdvance?'自動進出':m.scoreB):'—'}</b></div>${m.autoAdvance?'<div style="color:#7dd3c7;font-size:.68rem;margin-top:3px;">対戦相手なし・自動進出</div>':m.played?`<div style="color:#fde047;font-size:.68rem;margin-top:3px;">勝者：${escapeHtml(m.winner)}</div>`:'<div style="color:#94a3b8;font-size:.66rem;margin-top:3px;">未開催</div>'}</div>`).join('')}</div>`).join('');
         return `<div style="margin:8px 0;"><strong>${br.league||k.replace('po','')} ${k.startsWith('po')?'昇格プレーオフ':'トーナメント'}</strong><div class="bracket-rounds">${cols}</div>${br.champion?`<div class="unit-card">🏆 優勝：${escapeHtml(br.champion)}</div>`:''}</div>`;
       }).join('');
-      box.innerHTML=`<div style="font-weight:900;color:var(--gold);margin:0 0 8px;">${title}</div>${panels}`;
+      box.innerHTML=`<div style="font-weight:900;color:var(--gold);margin:0 0 8px;">${title}</div><div class="bracket-panels-track">${panels}</div>`;
       document.getElementById('cupScheduleNotes').innerHTML=(state.brackets.relegationJ1?`<div class="draw-chip">🔁 入れ替え戦：${escapeHtml(state.brackets.relegationJ1.rounds[0].matches[0].a)} vs ${escapeHtml(state.brackets.relegationJ1.rounds[0].matches[0].b)} / ${escapeHtml(state.brackets.relegationJ2.rounds[0].matches[0].a)} vs ${escapeHtml(state.brackets.relegationJ2.rounds[0].matches[0].b)}</div>`:'')+[...CUP_SCHEDULE_DAYS.entries()].map(([d,info])=>`<div class="draw-chip">${info.label}：<strong>${formatDayDate(d)}</strong> ${state.knockedOut[info.tourney]?'（敗退停止）':''}</div>`).join('');
     }
 
     function renderMedia(){
-      if (!state.otherScores.length) state.otherScores = [`天皇杯: 鹿島アントラーズ ${samplePoisson(1.5)}-${samplePoisson(1.1)} 松本山雅FC`, `ACLE: 蔚山HD ${samplePoisson(1.4)}-${samplePoisson(1.2)} 上海海港`, `ACL2: 全北現代 ${samplePoisson(1.3)}-${samplePoisson(1.0)} バンコクU`];
+      state.otherScores=(state.otherScores||[]).filter(x=>! /^(天皇杯|ACL:|ACLE:|ACL2:)/.test(String(x)));
       document.getElementById('snsFeed').innerHTML=state.sns.slice(0,30).map(x=>`<div class="feed-item"><div class="feed-meta">@supporters</div>${x}</div>`).join('');
-      document.getElementById('otherScoresFeed').innerHTML=state.otherScores.map(x=>`<div class="feed-item"><div class="feed-meta">全会場速報</div>${x}</div>`).join('');
+      document.getElementById('otherScoresFeed').innerHTML=state.otherScores.length?state.otherScores.map(x=>`<div class="feed-item"><div class="feed-meta">実施済み試合</div>${escapeHtml(x)}</div>`).join(''):'<div class="feed-item">まだ他会場の試合結果はありません。試合終了後に実際に行われた試合だけ表示します。</div>'; 
       document.getElementById('newsFeed').innerHTML=(state.news.length?state.news:['ニュースなし']).map(x=>`<div class="feed-item"><div class="feed-meta">NEWS</div>${x}</div>`).join('');
     }
     function refreshManagers(){
@@ -2175,7 +2485,8 @@
       const styleBonus = mgr?.style?.includes('ポゼッション') || mgr?.style?.includes('ティキタカ') ? 5.5 : (mgr?.style?.includes('カウンター') ? -1.5 : 1.5);
       const mentBonus = ment === 'attack' ? 6.0 : (ment === 'defense' ? -2.0 : 2.5);
       const gameNoise = (Math.random() - 0.5) * 14;
-      return Math.max(44, Math.min(72, Math.round(55 + ovrDiff * 1.25 + styleBonus + mentBonus + gameNoise)));
+      const venueBonus = state.currentLeagueVenue === 'AWAY' ? -4 : (state.currentLeagueVenue === 'HOME' ? 2 : 0);
+      return Math.max(40, Math.min(74, Math.round(55 + ovrDiff * 1.25 + styleBonus + mentBonus + venueBonus + gameNoise)));
     }
 
     function updatePossessionBar() {
@@ -2192,7 +2503,8 @@
       if (tg) tg.textContent = `今試合の支配率トレンド ${matchTargetHomePoss}% / ${100 - matchTargetHomePoss}%`;
     }
 
-    function pickNextOpponent(ev) {
+    function selectOpponentForDay(ev) {
+      state.currentLeagueVenue='NEUTRAL';
       if(ev.isCup && ev.tourney==='po'){
         const po=getTournamentOpponent('po',state.day); if(po)return po;
       }
@@ -2208,16 +2520,36 @@
         const max=ev.tourney==='acle'?8:6;
         if(own && own.p<max){const c=other[own.p%Math.max(1,other.length)];if(c)return ACL_OVERSEAS_CLUBS.find(x=>x.id===c.id)||CLUB_CATALOG.find(x=>x.id===c.id)||{id:c.id,name:c.name,rating:70};}
       }
-      let pool;
-      if (ev.code === 'NAT') pool = CLUB_CATALOG.filter(c => c.league === '地域1部' && c.id !== state.club.id);
-      else if (ev.code === 'ACL' || ev.code === 'ACLE' || ev.code === 'ACL2') pool = [...ACL_OVERSEAS_CLUBS, ...CLUB_CATALOG.filter(c => c.league === 'J1' && c.id !== state.club.id)];
-      else pool = CLUB_CATALOG.filter(c => c.league === state.club.league && c.id !== state.club.id);
-      if (!pool.length) pool = CLUB_CATALOG.filter(c => c.id !== state.club.id);
-      const recent = new Set(state.recentOpponents.slice(-5));
-      let candidates = pool.filter(c => !recent.has(c.id)); if (!candidates.length) candidates = pool;
-      if (!ev.isCup) { const minP=Math.min(...candidates.map(c=>state.leagueStandings[c.id]?.p??0)); const least=candidates.filter(c=>(state.leagueStandings[c.id]?.p??0)===minP);if(least.length)candidates=least; }
-      const picked=candidates[Math.floor(Math.random()*candidates.length)];
-      state.recentOpponents.push(picked.id);if(state.recentOpponents.length>15)state.recentOpponents.shift();return picked;
+      let picked=null;
+      if (ev.code==='LEAGUE') {
+        const rounds=getClubFixtureRounds(state.club);
+        const roundIndex=getLeagueRoundIndexForDay(state.club.league,state.day);
+        const fixture=(rounds[roundIndex]||[]).find(f=>f.home===state.club.id||f.away===state.club.id);
+        if(fixture){const id=fixture.home===state.club.id?fixture.away:fixture.home;picked=CLUB_CATALOG.find(c=>c.id===id)||null;state.currentLeagueVenue=fixture.home===state.club.id?'HOME':'AWAY';}
+      }
+      if(!picked){
+        let pool;
+        if (ev.code === 'NAT') pool = CLUB_CATALOG.filter(c => c.league === '地域1部' && c.id !== state.club.id);
+        else if (ev.code === 'ACL' || ev.code === 'ACLE' || ev.code === 'ACL2') pool = [...ACL_OVERSEAS_CLUBS, ...CLUB_CATALOG.filter(c => c.league === 'J1' && c.id !== state.club.id)];
+        else pool = CLUB_CATALOG.filter(c => c.league === state.club.league && c.id !== state.club.id);
+        if (!pool.length) pool = CLUB_CATALOG.filter(c => c.id !== state.club.id);
+        const recent = new Set(state.recentOpponents.slice(-5));
+        let candidates = pool.filter(c => !recent.has(c.id)); if (!candidates.length) candidates = pool;
+        const pickedPool=candidates;
+        picked=pickedPool[Math.floor(Math.random()*pickedPool.length)];
+      }
+      if(picked){state.recentOpponents.push(picked.id);if(state.recentOpponents.length>15)state.recentOpponents.shift();}
+      return picked;
+    }
+    // 同じ開催日の相手を保存し、開始・スキップ操作で再抽選されないようにする。
+    function pickNextOpponent(ev) {
+      state.opponentSchedule ||= {};
+      const key = `${state.season}:${state.day}:${state.club.id}`;
+      const saved = state.opponentSchedule[key];
+      if (saved) { state.currentLeagueVenue=saved.venue||'NEUTRAL'; return CLUB_CATALOG.find(c=>c.id===saved.id) || ACL_OVERSEAS_CLUBS.find(c=>c.id===saved.id) || saved; }
+      const selected = selectOpponentForDay(ev);
+      if (selected) state.opponentSchedule[key] = {id:selected.id,name:selected.name,league:selected.league||'',rating:selected.rating||70,color1:selected.color1||'#2563eb',color2:selected.color2||'#0f172a',shape:selected.shape||'shield',crest:selected.crest||'stripe',venue:state.currentLeagueVenue||'NEUTRAL'};
+      return selected;
     }
 
     function triggerBanner(label,dur=1600){const b=document.getElementById('glowBanner');document.getElementById('glowText').textContent=label;b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),dur);}
@@ -2456,9 +2788,10 @@
       homePossTicks = matchTargetHomePoss; awayPossTicks = 100 - matchTargetHomePoss;
       syncFormation();minute=0;homeG=0;awayG=0;tickCount=0;matchGoalEvents=[];
       document.getElementById('matchScore').textContent='0 - 0';document.getElementById('matchLog').innerHTML='';
-      document.getElementById('matchHomeEmblem').innerHTML=emblemSvg(state.club,26);document.getElementById('matchHomeName').textContent=state.club.name;
-      document.getElementById('matchAwayEmblem').innerHTML=emblemSvg(currentOpp,26);document.getElementById('matchAwayName').textContent=currentOpp.name;
-      document.getElementById('liveCommentary').textContent=`[${ev.label}] ${state.club.name} vs ${currentOpp.name}（予想支配率 ${matchTargetHomePoss}% - ${100 - matchTargetHomePoss}%）`;
+      document.getElementById('matchHomeEmblem').innerHTML=emblemSvg(state.club,26);document.getElementById('matchHomeName').textContent=state.club.name+(state.currentLeagueVenue==='AWAY'?'（アウェイ）':state.currentLeagueVenue==='HOME'?'（ホーム）':'');
+      document.getElementById('matchAwayEmblem').innerHTML=emblemSvg(currentOpp,26);document.getElementById('matchAwayName').textContent=currentOpp.name+(state.currentLeagueVenue==='AWAY'?'（ホーム）':state.currentLeagueVenue==='HOME'?'（アウェイ）':'');
+      const venueNote=ev.code==='LEAGUE'?(state.currentLeagueVenue==='AWAY'?'／アウェイ開催':'／ホーム開催'):'';
+      document.getElementById('liveCommentary').textContent=`[${ev.label}] ${state.club.name} vs ${currentOpp.name}${venueNote}（予想支配率 ${matchTargetHomePoss}% - ${100 - matchTargetHomePoss}%）`;
       updatePossessionBar();
       triggerBanner('KICK OFF!');
       renderHeader();
@@ -2483,9 +2816,9 @@
         document.getElementById('matchScore').textContent='0 - 0';
         document.getElementById('matchLog').innerHTML='';
         document.getElementById('matchHomeEmblem').innerHTML=emblemSvg(state.club,26);
-        document.getElementById('matchHomeName').textContent=state.club.name;
+        document.getElementById('matchHomeName').textContent=state.club.name+(state.currentLeagueVenue==='AWAY'?'（アウェイ）':state.currentLeagueVenue==='HOME'?'（ホーム）':'');
         document.getElementById('matchAwayEmblem').innerHTML=emblemSvg(currentOpp,26);
-        document.getElementById('matchAwayName').textContent=currentOpp.name;
+        document.getElementById('matchAwayName').textContent=currentOpp.name+(state.currentLeagueVenue==='AWAY'?'（ホーム）':state.currentLeagueVenue==='HOME'?'（アウェイ）':'');
       }
       matchState='playing';
       const diff=state.rating-(currentOpp.rating||70);
@@ -2555,6 +2888,10 @@
       if (matchLoop) { clearInterval(matchLoop); matchLoop = null; }
       const finishedDay = state.day;
       const ev = getDayEventType(finishedDay);
+      state.matchResults ||= [];
+      state.matchResults = state.matchResults.filter(r=>r.day!==finishedDay);
+      state.matchResults.push({day:finishedDay,gf:homeG,ga:awayG,opponent:currentOpp?.name||'対戦相手',competition:ev.label});
+      state.matchResults=state.matchResults.slice(-120);
       let won = homeG > awayG;
       let pkNote = '';
       const isAclGroupStage=ev.isCup && ['acle','acl2'].includes(ev.tourney) && !state.brackets?.[ev.tourney]?.rounds;
@@ -2624,6 +2961,9 @@
         }
         simulateRoundForAllLeagues(playedIds);
       }
+      state.otherScores ||= [];
+      state.otherScores.unshift(`${ev.label}: ${state.club.name} ${homeG}-${awayG} ${currentOpp.name}${pkNote}`);
+      state.otherScores=state.otherScores.slice(0,40);
       const sp = SPONSORS.find(s => s.id === state.sponsorId);
       const mgr = MANAGER_POOL.find(m => m.id === state.managerId);
       const goodsRev = GOODS_LIST.filter(g => state.unlockedGoods.includes(g.id)).reduce((a, b) => a + b.weekly, 0);
@@ -2689,7 +3029,7 @@
         state.brackets = (parsed.brackets && typeof parsed.brackets === 'object') ? parsed.brackets : { emperor: [], national: [], po: [], acle: [], acl2: [] };
         state.aclBlocks = arr(parsed.aclBlocks, []);
         state.acl2Blocks = arr(parsed.acl2Blocks, []);
-        state.recentOpponents = arr(parsed.recentOpponents, []);
+        state.recentOpponents = arr(parsed.recentOpponents, []); state.opponentSchedule = parsed.opponentSchedule && typeof parsed.opponentSchedule==='object' ? parsed.opponentSchedule : {};
         state.players = arr(parsed.players, state.players);
         state.leaguePlayers = arr(parsed.leaguePlayers, []);
         state.market = arr(parsed.market, []);
@@ -2698,6 +3038,7 @@
         state.unlockedGoods = arr(parsed.unlockedGoods, ['g1']);
         state.sns = arr(parsed.sns, []);
         state.otherScores = arr(parsed.otherScores, []);
+        state.matchResults = arr(parsed.matchResults, []);
         state.news = arr(parsed.news, []);
         state.leagueStandings = (parsed.leagueStandings && typeof parsed.leagueStandings === 'object') ? parsed.leagueStandings : {};
         normalizeLeagueStandings();
