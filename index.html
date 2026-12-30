@@ -1327,6 +1327,8 @@ nav {
       if (targetIdx < 0) return true;
       return curIdx >= targetIdx;
     }
+    const ACL_LICENSE={cost:1250000000,fansReq:12000};
+    function hasAclLicense(){return state.aclLicense ?? (state.club?.league==='J1');}
     function ensureRandomEventDays() {
       if (!Array.isArray(state.scheduledEventDays)) state.scheduledEventDays = [];
       const targetCount = 22 + Math.floor(Math.random() * 8);
@@ -2453,13 +2455,15 @@ nav {
       showEventModal(won?`🎉 ${m.cup}本戦出場決定！`:'🎯 インダイレクト予選敗退',won?`${m.cup}の本戦グループに入りました。`:m.cup==='ACLE'?'ACL2のグループステージに回ります。':'今季のACL出場はなくなりました。');
     }
     function runOpeningAclDraw(){
-      const j1=CLUB_CATALOG.filter(c=>c.league==='J1');
+      const ok=c=>c.id!==state.club?.id||hasAclLicense();
+      const j1=CLUB_CATALOG.filter(c=>c.league==='J1'&&ok(c));
       const ordered=j1.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
       const prevTop3=state.prevSeasonJ1Top3||[];
-      const direct=prevTop3.map(n=>CLUB_CATALOG.find(c=>c.name===n)).filter(Boolean);
+      const direct=prevTop3.map(n=>CLUB_CATALOG.find(c=>c.name===n)).filter(Boolean).filter(ok);
+      if(direct.length&&direct.length<prevTop3.length){const next=[...(state.prevSeasonJ1Rank||[]).slice(3).map(n=>j1.find(c=>c.name===n)),...ordered].find(c=>c&&!direct.some(x=>x.id===c.id));if(next)direct.push(next);}
       const rank=(state.prevSeasonJ1Rank||[]).map(n=>j1.find(c=>c.name===n)).filter(Boolean);
       const rest=[...rank,...ordered.filter(c=>!rank.includes(c))].filter(c=>!direct.some(x=>x.id===c.id));
-      const indirect=rest.slice(0,2), acl2Japan=rest[2]||state.club, acl2Indirect=rest[3];
+      const indirect=rest.slice(0,2), acl2Japan=rest[2], acl2Indirect=rest[3];
       const key=`${state.season}:${state.club?.id}`;
       if(state.aclPlayoffs?.key!==key){
         const foes=shuffled(ACL_OVERSEAS_CLUBS);
@@ -2904,6 +2908,7 @@ nav {
       // Ensure custom club is preserved and not overwritten
       state.club = {...c};
       state.licenseTier = c.league;
+      state.aclLicense = c.league==='J1';
       state.budget = LEAGUE_BUDGETS[c.league] || 1000000000;
       state.fans = LEAGUE_FANS[c.league] || 5000;
       state.players = state.players.map((p,i)=>makePlayer(i+1,p.pos,c.rating+(i%3)-1,c.name,c.league));
@@ -2916,7 +2921,7 @@ nav {
       if(!state.selectedStartingManagerId)return alert('先に監督を選択してください');
       const c=CLUB_CATALOG.find(x=>x.id===id);
       if(!c){alert('選択したクラブが見つかりません。リーグ一覧を再表示してください。');return;}
-      state.club={...c}; state.licenseTier=c.league; state.budget=LEAGUE_BUDGETS[c.league]||1000000000;
+      state.club={...c}; state.licenseTier=c.league; state.aclLicense=c.league==='J1'; state.budget=LEAGUE_BUDGETS[c.league]||1000000000;
       state.fans=LEAGUE_FANS[c.league]||5000;
       state.players=state.players.map((p,i)=>makePlayer(i+1,p.pos,c.rating+(i%3)-1,c.name,c.league));
       initLeagueStandings(); initLeaguePlayers(); recalcRating(); afterClubChosen();
@@ -3329,7 +3334,7 @@ nav {
       document.getElementById('headerCompPill').textContent=ev.label; document.getElementById('matchCompBadge').textContent=ev.label;
       document.getElementById('statBudget').textContent=yen(state.budget); document.getElementById('statFans').textContent=state.fans.toLocaleString();
       document.getElementById('statRating').textContent=state.rating; document.getElementById('statManager').textContent=mgr?mgr.name:'未契約';
-      document.getElementById('statLicense').textContent=`${state.licenseTier}ライセンス`;
+      document.getElementById('statLicense').textContent=`${state.licenseTier}ライセンス${hasAclLicense()?'・ACL':''}`;
       document.getElementById('offseasonBanner').style.display=dp.mIdx===11?'flex':'none';
       document.getElementById('calendarSummary').textContent=`📅 S${state.season} / ${dp.monthName} ${dp.dom}日 (${dp.dowName}) Day ${state.day}/${TOTAL_DAYS} [${state.wins}勝${state.drawsCount}分${state.losses}敗]`;
       const nextBtn = document.getElementById('nextDayBtn');
@@ -3662,9 +3667,14 @@ nav {
     function renderLicense(){
       const order=['2部','地域1部','JFL','J3','J2','J1'], curIdx=order.indexOf(state.licenseTier);
       document.getElementById('licenseGrid').innerHTML=LICENSE_TIERS.map((t,i)=>{
-        const owned=i<=curIdx, okFans=state.fans>=t.fansReq, okBudget=state.budget>=t.cost;
+        const owned=i<=LICENSE_ORDER.indexOf(state.licenseTier), okFans=state.fans>=t.fansReq, okBudget=state.budget>=t.cost;
         return `<div class="unit-card ${owned?'active':''}"><strong>${t.name}</strong><div style="font-size:0.72rem;color:var(--muted);margin:4px 0;">必要ファン: ${t.fansReq.toLocaleString()} / 費用: ${yen(t.cost)}</div><button class="btn btn-green btn-sm" style="width:100%;" ${owned||!okFans||!okBudget?'disabled':''} onclick="buyLicense('${t.id}')">${owned?'取得済':'取得する'}</button></div>`;
-      }).join('');
+      }).join('')+`<div class="unit-card ${hasAclLicense()?'active':''}"><strong>ACLライセンス</strong><div style="font-size:0.72rem;color:var(--muted);margin:4px 0;">必要ファン: ${ACL_LICENSE.fansReq.toLocaleString()} / 費用: ${yen(ACL_LICENSE.cost)}</div><button class="btn btn-green btn-sm" style="width:100%;" ${hasAclLicense()||state.fans<ACL_LICENSE.fansReq||state.budget<ACL_LICENSE.cost?'disabled':''} onclick="buyAclLicense()">${hasAclLicense()?'取得済み':'取得する'}</button></div>`;
+    }
+    function buyAclLicense(){
+      if(hasAclLicense()||state.budget<ACL_LICENSE.cost||state.fans<ACL_LICENSE.fansReq)return;
+      state.budget-=ACL_LICENSE.cost; state.aclLicense=true;
+      pushNews('🪪 ACLライセンスを取得！（次の開幕抽選から有効）','lic-acl'); renderAll();
     }
     function buyLicense(id){
       const t=LICENSE_TIERS.find(x=>x.id===id);
@@ -5933,6 +5943,7 @@ nav {
         state.fans = Math.max(0, num(parsed.fans, 4500));
         state.rating = clamp100(num(parsed.rating, state.club.rating || 70));
         state.licenseTier = parsed.licenseTier || state.club.league || 'J3';
+        state.aclLicense = parsed.aclLicense ?? (state.club.league==='J1');
         state.sponsorId = parsed.sponsorId || null;
         state.sponsorLocked = Boolean(parsed.sponsorLocked);
         state.sponsorChoices = arr(parsed.sponsorChoices, []);
@@ -6462,7 +6473,7 @@ function offerClubs(){const i=TIER.indexOf(state.club.league),others=CLUB_CATALO
   const five=[...pool].sort(()=>Math.random()-.5).slice(0,5);
   window.showEventModal('📉 オーナーから解任通告',`${escapeHtml(state.club.name)}は成績不振（${state.sacked}）により、あなたを解任しました。次に指揮するクラブを選んでください。<br>${five.map(c=>`${escapeHtml(c.name)}：${c.league}`).join('<br>')}`,five);}
 const accept=window.acceptNewClub;window.acceptNewClub=function(id){const c=CLUB_CATALOG.find(x=>x.id===id);if(!c)return;
-  state.sacked=null;state.club={...c};state.licenseTier=c.league;state.fans=LEAGUE_FANS[c.league]||5000;
+  state.sacked=null;state.club={...c};state.licenseTier=c.league;state.aclLicense=c.league==='J1';state.fans=LEAGUE_FANS[c.league]||5000;
   state.players=state.players.map((p,i)=>makePlayer(i+1,p.pos,c.rating+(i%3)-1,c.name,c.league));
   initLeaguePlayers();recalcRating();accept.apply(this,arguments);saveGame();renderHeader();};
 /* 代表戦の日は普段のキックオフ/スキップボタンで観戦 */
