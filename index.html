@@ -904,12 +904,12 @@ nav {
 
 
     
-    #tab-online .online-card{background:linear-gradient(145deg,rgba(18,34,59,.98),rgba(8,17,32,.98));border:1px solid rgba(125,211,199,.25);border-radius:16px;padding:16px;margin:12px 0}
-    #tab-online input{width:100%;padding:12px;border-radius:10px;border:1px solid #52647e;background:#081426;color:#fff;margin:6px 0 10px}
-    #tab-online .online-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-    #tab-online .online-actions button{flex:1;min-width:130px}
-    #tab-online .online-status{padding:10px;border-radius:10px;background:rgba(125,211,199,.09);color:#b9f3e8;margin-top:10px;white-space:pre-wrap}
-    #tab-online .online-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+    .online-tab-panel .online-card{background:linear-gradient(145deg,rgba(18,34,59,.98),rgba(8,17,32,.98));border:1px solid rgba(125,211,199,.25);border-radius:16px;padding:16px;margin:12px 0}
+    .online-tab-panel input{width:100%;padding:12px;border-radius:10px;border:1px solid #52647e;background:#081426;color:#fff;margin:6px 0 10px}
+    .online-tab-panel .online-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .online-tab-panel .online-actions button{flex:1;min-width:130px}
+    .online-tab-panel .online-status{padding:10px;border-radius:10px;background:rgba(125,211,199,.09);color:#b9f3e8;margin-top:10px;white-space:pre-wrap}
+    .online-tab-panel .online-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
     #tab-online .online-stat{padding:10px;background:rgba(255,255,255,.05);border-radius:10px}
 
   </style>
@@ -1042,6 +1042,8 @@ window.natName=(name,code)=>N[name]||C[code]||code||'日本';})();</script>
       <button class="tab-btn" data-tab="camp" onclick="switchTab('camp')">⛺ キャンプ日程</button>
       <button class="tab-btn" data-tab="missions" onclick="switchTab('missions')">🎯 ミッション</button>
           <button class="tab-btn" data-tab="online" onclick="switchTab('online')">🌐 ONLINE ARENA</button>
+          <button class="tab-btn" data-tab="online-rank" onclick="switchTab('online-rank')">🏆 ランクマッチ</button>
+          <button class="tab-btn" data-tab="online-friend" onclick="switchTab('online-friend')">👥 フレンドマッチ</button>
     </nav>
 
     <main>
@@ -8149,14 +8151,44 @@ later(700,()=>d.onclick=end)})};})();</script>
 }catch(e){} })();
 </script>
 
-  <section id="tab-online" class="tab-content">
+  <section id="tab-online" class="tab-content online-tab-panel">
     <div class="online-card"><h2>🌐 ONLINE ARENA</h2><p style="color:#a9b8cc;margin-top:6px">自分のクラブで全国のプレイヤーとリアルタイム対戦。</p>
       <div id="caOnlineStatus" class="online-status" role="status">サーバーに接続中…</div>
+      <label for="caNick">ニックネーム（対戦相手やフレンドに表示・12文字まで）</label><input id="caNick" maxlength="12" autocomplete="off" placeholder="未設定ならクラブ名">
+      <div class="online-actions"><button class="btn btn-blue" onclick="CAOnline.saveNick()">ニックネームを保存</button></div>
       <label for="caOnlineName">プレイヤーID（端末に保存・他人に教えないでください）</label><input id="caOnlineName" type="password" readonly>
       <div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.reconnect()">今すぐ再接続</button></div>
     </div>
-    <div class="online-card"><h3>🏆 ランク・レート</h3><div class="online-grid"><div class="online-stat">ランク<br><strong id="caOnlineRank">未接続</strong></div><div class="online-stat">レート<br><strong id="caOnlineRating">---</strong></div><div class="online-stat">戦績<br><strong id="caOnlineRecord">0勝 0敗 0分</strong></div></div></div>
-    <div class="online-card"><h3>⚔️ ランダムマッチ</h3><p style="color:#a9b8cc">レートが近い相手を自動検索します。</p><div class="online-actions"><button id="caOnlineQuick" class="btn btn-blue" style="font-size:1.05rem;padding:16px" onclick="CAOnline.quickMatch()">⚡ ワンタップで対戦</button></div></div>
+    <div class="online-card"><h3>📡 現在の対戦状況</h3><div id="caOnlineOpponent">対戦相手：未接続</div><div id="caOnlineRoomInfo" class="online-status">ランクマッチまたはフレンドマッチを開始すると、ここに対戦情報が表示されます。</div><div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.leaveRoom()">対戦を終了</button></div></div>
+    <div class="online-card" id="caLive" hidden><h3>⚽ オンライン試合</h3>
+      <div id="caLiveScore" style="text-align:center;font-weight:800;margin:8px 0;overflow-wrap:anywhere"></div>
+      <canvas id="caLiveCanvas" width="840" height="420" style="width:100%;height:auto;border-radius:10px"></canvas>
+      <div id="caLiveText" class="online-status"></div>
+    </div>
+  </section>
+
+  <section id="tab-online-rank" class="tab-content online-tab-panel">
+    <div class="online-card">
+      <h2>🏆 ランクマッチ</h2>
+      <p style="color:#a9b8cc">全国のプレイヤーと対戦してレートを上げよう。レートが近い相手を自動で検索します。</p>
+      <div class="online-grid" style="margin-top:12px">
+        <div class="online-stat">現在のランク<br><strong id="caOnlineRank">未接続</strong></div>
+        <div class="online-stat">レート<br><strong id="caOnlineRating">---</strong></div>
+        <div class="online-stat">通算成績<br><strong id="caOnlineRecord">0勝 0敗 0分</strong></div>
+      </div>
+      <div style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(37,99,235,.12);border:1px solid rgba(56,189,248,.25)">
+        <h3>⚔️ 対戦相手を検索</h3>
+        <p style="color:#a9b8cc;font-size:.78rem;margin-top:4px">レートが近いプレイヤーとマッチングします。</p>
+        <div class="online-actions"><button id="caOnlineQuick" class="btn btn-blue" style="font-size:1.05rem;padding:16px" onclick="CAOnline.quickMatch()">⚡ ランクマッチを開始</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-online-friend" class="tab-content online-tab-panel">
+    <div class="online-card">
+      <h2>👥 フレンドマッチ</h2>
+      <p style="color:#a9b8cc">フレンドを登録して、ルームコードやルーム一覧から対戦しよう。</p>
+    </div>
     <div class="online-card"><h3>👥 フレンド</h3>
       <div id="caFriendUnsupported" class="online-status">サーバーに接続すると利用できます。</div>
       <div id="caFriendBody" hidden>
@@ -8175,16 +8207,15 @@ later(700,()=>d.onclick=end)})};})();</script>
       <input id="caOnlineRoom" placeholder="ルームコード" autocapitalize="characters" autocomplete="off" style="margin-top:12px">
       <div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.joinRoom()">コードで参加</button></div>
     </div>
-    <div class="online-card"><h3>📡 対戦ルーム</h3><div id="caOnlineOpponent">対戦相手：未接続</div><div id="caOnlineRoomInfo" class="online-status">マッチング後にルーム情報が表示されます。</div><div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.leaveRoom()">ルームから退出</button></div><p style="color:#a9b8cc;margin-top:10px;font-size:.85rem">接続テスト用イベント（現段階では既存試合エンジンとは未連動）</p><div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.testEvent('READY')">準備完了を送信</button><button class="btn btn-sec" onclick="CAOnline.testEvent('GOAL')">ゴールイベントを送信</button><button class="btn btn-sec" onclick="CAOnline.report('draw')">引き分けで終了</button></div></div>
   </section>
 
 <style>
-#tab-online .online-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff14}
-#tab-online .online-row small{display:block;color:#a9b8cc}
-#tab-online .online-row .btn{padding:8px 12px;margin-left:4px}
-#tab-online .online-check{display:flex;align-items:center;gap:8px;margin-top:8px}
-#tab-online .online-check input{width:auto;margin:0}
-#tab-online .online-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#64748b}
+.online-tab-panel .online-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff14}
+.online-tab-panel .online-row small{display:block;color:#a9b8cc}
+.online-tab-panel .online-row .btn{padding:8px 12px;margin-left:4px}
+.online-tab-panel .online-check{display:flex;align-items:center;gap:8px;margin-top:8px}
+.online-tab-panel .online-check input{width:auto;margin:0}
+.online-tab-panel .online-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#64748b}
 .online-dot.is-online{background:#22c55e!important}.online-dot.is-searching,.online-dot.is-hosting{background:#facc15!important}.online-dot.is-playing{background:#f97316!important}
 #caOnlineToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;width:min(92vw,420px);padding:12px 14px;border-radius:14px;background:#0b1a33;border:1px solid #7dd3c7;color:#fff;box-shadow:0 12px 32px #0008;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #caOnlineToast[hidden]{display:none}
@@ -8204,10 +8235,16 @@ later(700,()=>d.onclick=end)})};})();</script>
  let ws=null,room=null,features=[],myCode='',ready=false,wantQueue=false,replaced=false;
  let retry=0,retryTimer=null,connectTimer=null,toastTimer=null,lastSeen=0,sentClub='',savedClub=null,pendingJoin=null;
  const has=f=>features.includes(f);
+ /* レート1000ごとのランク */
+ const RANKS=['ルーキー','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤモンド','マスター'];
+ const rankOf=r=>RANKS[Math.max(0,Math.min(RANKS.length-1,Math.floor((+r||0)/1000)))];
  const saveFriends=()=>{store.set('ca_online_friends',JSON.stringify(friends));store.set('ca_online_blocked',JSON.stringify(blocked));};
 
  /* クラブ名とOVRは読み取りのみ（セーブデータは変更しない） */
- function club(){
+ const cleanNick=v=>Array.from(String(v||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,12).join('');
+ let nick=cleanNick(store.get('ca_online_nickname',''));$('caNick').value=nick;
+ function club(){const c=baseClub()||{};return{name:nick||c.name,ovr:c.ovr};}
+ function baseClub(){
   try{const o=$('startOverlay');if(o&&getComputedStyle(o).display==='none')return{name:state.club.name,ovr:state.rating};}catch(e){}
   if(savedClub===null){savedClub={};try{const s=JSON.parse(store.get(typeof SAVE_KEY!=='undefined'?SAVE_KEY:'sms_save_v23_broadcast','null'));if(s&&s.club)savedClub={name:s.club.name,ovr:s.rating};}catch(e){}}
   return savedClub;
@@ -8229,8 +8266,8 @@ later(700,()=>d.onclick=end)})};})();</script>
   b.textContent=room?'対戦ルーム接続中':wantQueue?'✕ 検索をキャンセル':'⚡ ワンタップで対戦';
   b.disabled=!!room;
  }
- function profile(p){if(!p)return;$('caOnlineRank').textContent=p.rank;$('caOnlineRating').textContent=p.rating;$('caOnlineRecord').textContent=`${p.wins}勝 ${p.losses}敗 ${p.draws}分`;}
- function clearRoom(msg){room=null;$('caOnlineOpponent').textContent='対戦相手：未接続';roomInfo(msg||'マッチング後にルーム情報が表示されます。');quickLabel();}
+ function profile(p){if(!p)return;$('caOnlineRank').textContent=rankOf(p.rating);$('caOnlineRating').textContent=p.rating;$('caOnlineRecord').textContent=`${p.wins}勝 ${p.losses}敗 ${p.draws}分`;}
+ function clearRoom(msg){room=null;if(window.CAMatch)CAMatch.abort();$('caOnlineOpponent').textContent='対戦相手：未接続';roomInfo(msg||'マッチング後にルーム情報が表示されます。');quickLabel();}
  function send(o){if(!ws||ws.readyState!==1||!ready){status('接続を待っています。自動で再接続します…');connect();return false;}ws.send(JSON.stringify(o));return true;}
 
  /* 接続と自動再接続 */
@@ -8282,14 +8319,15 @@ later(700,()=>d.onclick=end)})};})();</script>
    case 'cancelled':wantQueue=false;quickLabel();status('マッチングをキャンセルしました。');break;
    case 'room-created':wantQueue=false;room=m.room;$('caOnlineRoom').value=m.room;roomInfo('ルームコード：'+m.room+'\nフレンドにコードを共有してください。');status('ルームを作成しました。相手の参加を待っています。');quickLabel();break;
    case 'matched':{wantQueue=false;room=m.room;const o=m.opponent||{};
-    $('caOnlineOpponent').textContent='対戦相手：'+(o.name||o.id)+'（'+o.rating+' / '+o.rank+'）';
-    roomInfo('接続完了！ ルーム '+room+'\n※試合エンジン同期は次段階です。');profile(m.self);status(m.resumed?'対戦ルームに復帰しました。':'マッチ成立！ 対戦ルームに接続しました。');quickLabel();
+    $('caOnlineOpponent').textContent='対戦相手：'+(o.name||o.id)+'（'+o.rating+' / '+rankOf(o.rating)+'）';
+    roomInfo('接続完了！ ルーム '+room+'\n試合は自動で始まります。');profile(m.self);status(m.resumed?'対戦ルームに復帰しました。':'マッチ成立！ 対戦ルームに接続しました。');quickLabel();
+    if(window.CAMatch)CAMatch.matched(m,{send,savedId,nick});
     if(!m.resumed)toast('マッチ成立：'+(o.name||o.id),[['開く',goOnlineTab]]);break;}
-   case 'relay':roomInfo('相手から受信：'+JSON.stringify(m.event));break;
-   case 'finish-pending':status(m.mine?'終了を申請しました。相手の確認を待っています。':'相手が終了を申請しました。同意する場合は「引き分けで終了」を押してください。');break;
+   case 'relay':if(window.CAMatch)CAMatch.relay(m.event);break;
+   case 'finish-pending':status(m.mine?'終了を申請しました。相手の確認を待っています。':'相手が試合結果を送信しました。');break;
    case 'result':{const d=(m.changes&&m.changes[savedId])||0;status('対戦終了：レート '+(d>=0?'+':'')+d);profile(m.profiles&&m.profiles[savedId]);clearRoom('対戦が終了しました。');break;}
-   case 'opponent-away':status('相手の接続が切れました。復帰を待っています…');break;
-   case 'opponent-back':status('相手が復帰しました。');break;
+   case 'opponent-away':status('相手の接続が切れました。復帰を待っています…');if(window.CAMatch)CAMatch.pause(true);break;
+   case 'opponent-back':status('相手が復帰しました。');if(window.CAMatch)CAMatch.pause(false);break;
    case 'opponent-left':status('相手が切断しました。');clearRoom();break;
    case 'rooms':renderRooms(m.rooms||[]);break;
    case 'friends':renderFriends(m);break;
@@ -8334,7 +8372,7 @@ later(700,()=>d.onclick=end)})};})();</script>
  }
  function renderRooms(rooms){
   const box=$('caRoomList');box.textContent='';
-  rooms.forEach(r=>box.appendChild(row('hosting',(r.friend?'👥 ':'')+r.name,`レート ${r.rating}（${r.rank}）${r.ovr?' ・ OVR '+r.ovr:''} ・ ${r.code}`,
+  rooms.forEach(r=>box.appendChild(row('hosting',(r.friend?'👥 ':'')+r.name,`レート ${r.rating}（${rankOf(r.rating)}）${r.ovr?' ・ OVR '+r.ovr:''} ・ ${r.code}`,
    r.mine?[el('small','あなたのルーム')]:[button('参加',()=>CAOnline.joinRoom(r.code),'btn-blue')])));
   if(!rooms.length)box.appendChild(el('div','募集中のルームはありません。','online-status'));
  }
@@ -8354,6 +8392,9 @@ later(700,()=>d.onclick=end)})};})();</script>
  function invite(code){if(room&&!confirm('現在のルームから退出して招待しますか？'))return;room=null;wantQueue=false;send({type:'friend-invite',code});}
 
  window.CAOnline={
+  saveNick(){nick=cleanNick($('caNick').value);$('caNick').value=nick;store.set('ca_online_nickname',nick);
+   const c=club();sentClub=JSON.stringify(c);if(ready)send({type:'update-profile',name:c.name,ovr:c.ovr});
+   toast(nick?'ニックネームを「'+nick+'」にしました。':'ニックネームを解除しました。'+(room?'':'クラブ名を表示します。'));},
   reconnect(){retry=0;replaced=false;drop();clearTimeout(retryTimer);retryTimer=null;connect();},
   quickMatch(){
    if(room)return;
@@ -8385,6 +8426,153 @@ later(700,()=>d.onclick=end)})};})();</script>
  },20000);
  setInterval(()=>{if(!ready||!has('friends'))return;const c=club(),j=JSON.stringify(c);if(j!==sentClub){sentClub=j;send({type:'update-profile',name:c.name,ovr:c.ovr});}},5000);
  connect();
+})();
+</script>
+<script>
+/* オンライン対戦：ホスト側で試合エンジンを動かし、状態を相手へ配信する */
+(function(){
+ const $=id=>document.getElementById(id);
+ let S=null; // 進行中の対戦
+ const nonce=Math.random().toString(36).slice(2,10);
+ const color=(v,d)=>/^#[0-9a-f]{3,8}$/i.test(v)?v:d;
+ const text=(v,n)=>String(v??'').slice(0,n);
+ const num=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
+ const loaded=()=>{const o=$('startOverlay');return !!(o&&getComputedStyle(o).display==='none'&&state.club);};
+ function myTeam(){
+  if(!loaded())return null;
+  return{nick:S.api.nick||'',club:state.club.name,ovr:state.rating,c1:state.club.color1,c2:state.club.color2,formation:getManagerFormation()};
+ }
+ const safeTeam=t=>t&&typeof t==='object'?{nick:text(t.nick,12),club:text(t.club,30)||'相手クラブ',ovr:num(t.ovr,1,99,70),c1:color(t.c1,'#2563eb'),c2:color(t.c2,'#0f172a'),formation:FORMATIONS[t.formation]?t.formation:'4-4-2'}:null;
+ const label=t=>t.nick?t.nick+'（'+t.club+'）':t.club;
+ const relay=e=>S&&S.api.send({type:'relay',event:e});
+ const say=t=>{$('caLiveText').textContent=t;};
+ function hello(){
+  if(!S||S.phase!=='wait')return;
+  const team=myTeam();
+  say(team?'相手の準備を待っています…':'対戦するにはゲームを開始（またはロード）してください。');
+  if(team)relay({k:'hi',n:nonce,team,host:S.host===true});
+ }
+ function newSession(api,room,oppId){return{api,room,oppId,phase:'wait',host:null,peer:null,me:null,opp:null,snap:null,view:null,q:0,last:0,paused:false,timers:[]};}
+
+ /* ---- ホスト：既存エンジンを起動 ---- */
+ function startHost(){
+  const me=myTeam();if(!me)return;
+  if(matchState!=='idle'&&matchState!=='finished'){say('シーズンの試合が終わると開始します。');return;}
+  S.me=me;S.phase='play';
+  S.backup={currentOpp,matchState,log:$('matchLog').innerHTML,score:$('matchScore').textContent,clock:$('matchClock').textContent,comment:$('liveCommentary').textContent};
+  currentOpp={id:'online',name:label(S.opp),rating:S.opp.ovr,color1:S.opp.c1,color2:S.opp.c2};
+  syncFormation();
+  const away=FORMATIONS[S.opp.formation];
+  aiPlayers.filter(p=>p.team==='away').forEach((p,i)=>{const f=away[i];Object.assign(p,{bx:840-f.x,by:f.y,x:840-f.x,y:f.y,r:f.r,role:f.role});});
+  matchState='playing';matchResultApplied=false;matchGoalEvents=[];penaltyShootout=null;setPiece=null;offsidePending=null;
+  minute=0;homeG=0;awayG=0;tickCount=0;
+  matchTargetHomePoss=computeMatchTargetPossession(currentOpp);homePossTicks=matchTargetHomePoss;awayPossTicks=100-matchTargetHomePoss;
+  $('matchLog').innerHTML='';$('matchScore').textContent='0 - 0';
+  $('liveCommentary').textContent='キックオフ！';
+  matchLoop=setInterval(stepMatch,40);
+  S.timers.push(setInterval(sendSnap,120));
+ }
+ function makeSnap(){
+  return{k:'snap',q:++S.q,p:aiPlayers.map(p=>[Math.round(p.x),Math.round(p.y)]),r:aiPlayers.map(p=>p.role),
+   b:[Math.round(ball.x),Math.round(ball.y)],o:ball.owner?ball.owner.id:-1,m:minute,g:[homeG,awayG],
+   ht:matchState==='halfTimeBreak',t:text($('liveCommentary').textContent,120)};
+ }
+ function sendSnap(){
+  if(!S||S.phase!=='play'||!S.host||S.paused)return;
+  const e=makeSnap();S.snap=e;render(e,S.me,S.opp);relay(e);
+ }
+ function restore(){
+  if(!S||!S.backup)return;
+  if(matchLoop){clearInterval(matchLoop);matchLoop=null;}
+  const b=S.backup;S.backup=null;
+  currentOpp=b.currentOpp;matchState='idle';setPiece=null;minute=0;homeG=0;awayG=0;
+  $('matchLog').innerHTML=b.log;$('matchScore').textContent=b.score;$('matchClock').textContent=b.clock;$('liveCommentary').textContent=b.comment;
+  $('matchPhasePanel').style.display='none';
+ }
+ function end(h,a){
+  S.phase='done';S.timers.forEach(clearInterval);
+  const mine=S.host?h:a,theirs=S.host?a:h;
+  say('試合終了！ '+(mine>theirs?'あなたの勝ち 🎉':mine<theirs?'あなたの負け':'引き分け'));
+  const winner=mine===theirs?'draw':mine>theirs?S.api.savedId:S.oppId;
+  if(winner)S.api.send({type:'finish',winner});
+ }
+
+ /* エンジンの関数を、オンライン中だけ差し替える（セーブデータの成績は変えない） */
+ const hosting=()=>!!(S&&S.host&&S.backup);
+ const wrap=(name,fn)=>{const orig=window[name];if(typeof orig!=='function')return;window[name]=function(){return hosting()?fn.apply(this,arguments):orig.apply(this,arguments);};};
+ wrap('recordMatchGoal',team=>{
+  if(team==='home')homeG++;else awayG++;
+  const who=label(team==='home'?S.me:S.opp);
+  $('liveCommentary').textContent=minute+"' ⚽ GOAL! "+who;
+  $('matchScore').textContent=homeG+' - '+awayG;triggerBanner('GOAL!!');
+ });
+ wrap('isUserKnockoutFixture',()=>false);
+ wrap('finishMatch',()=>{
+  const h=homeG,a=awayG,final={...makeSnap(),m:90,t:'試合終了'};
+  clearInterval(matchLoop);matchLoop=null;
+  render(final,S.me,S.opp);relay(final);relay({k:'end',h,a});
+  restore();end(h,a);
+ });
+ ['startMatch','skipMatch','advanceDay','skipToNextMatchDay','loadGame'].forEach(n=>wrap(n,()=>alert('オンライン対戦中は操作できません。')));
+
+ /* ---- 共通の描画 ---- */
+ function render(s,host,guest){
+  const cv=$('caLiveCanvas'),c=cv.getContext('2d');
+  drawPitchGeometry(c,cv.width,cv.height);
+  s.p.forEach(([x,y],i)=>{
+   const t=i<11?host:guest;
+   c.beginPath();c.arc(x,y,11.2,0,7);c.fillStyle=color(t.c1,i<11?'#f97316':'#2563eb');c.fill();
+   c.lineWidth=s.o===i?4:2;c.strokeStyle=s.o===i?'#fde047':color(t.c2,'#fff');c.stroke();
+   c.fillStyle='#fff';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText(s.r[i],x,y+3);
+  });
+  c.beginPath();c.arc(s.b[0],s.b[1],6,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=1.5;c.strokeStyle='#0f172a';c.stroke();
+  $('caLiveScore').textContent=label(host)+'  '+s.g[0]+' - '+s.g[1]+'  '+label(guest)+'　'+(s.ht?'HT':s.m+"'");
+  say(s.t);
+ }
+
+ window.CAMatch={
+  matched(m,api){
+   const room=m.room;
+   if(S&&S.room===room){S.api=api;return;} // 再接続
+   this.abort();
+   S=newSession(api,room,m.opponent&&m.opponent.id);
+   $('caLive').hidden=false;$('caLiveScore').textContent='';
+   const cv=$('caLiveCanvas');drawPitchGeometry(cv.getContext('2d'),cv.width,cv.height);
+   hello();S.timers.push(setInterval(()=>{hello();if(S.host&&S.phase==='wait'&&S.opp)startHost();},1500));
+  },
+  relay(e){
+   if(!S||!e||typeof e!=='object')return;
+   if(e.k==='hi'&&e.n!==nonce){
+    const t=safeTeam(e.team);if(!t)return;
+    if(S.host===false&&S.peer!==e.n){S.host=null;S.phase='wait';S.snap=null;} // ホストが再読み込みした
+    S.peer=e.n;S.opp=t;
+    if(S.host===null)S.host=e.host?false:nonce>e.n;
+    const team=myTeam();if(!team)return hello();
+    S.me=team;
+    if(!e.ack)relay({k:'hi',n:nonce,team,host:S.host,ack:true});
+    if(S.host&&S.phase==='wait')startHost();
+   }else if(e.k==='snap'&&S.host===false&&S.opp&&S.me&&S.phase!=='done'){
+    if(!Array.isArray(e.p)||e.p.length!==22||!Array.isArray(e.r)||!Array.isArray(e.b)||!Array.isArray(e.g))return;
+    if(S.snap&&e.q<=S.snap.q)return;
+    S.phase='play';S.snap=e;render(e,S.opp,S.me);
+   }else if(e.k==='end'&&S.host===false&&S.phase!=='done'){
+    end(num(e.h,0,99,0),num(e.a,0,99,0));
+   }
+  },
+  pause(on){
+   if(!S||!S.host||S.phase!=='play'||S.paused===on)return;
+   S.paused=on;
+   if(on){clearInterval(matchLoop);matchLoop=null;say('相手の復帰を待っています…');}
+   else if(matchState==='halfTimeBreak')startSecondHalf();
+   else matchLoop=setInterval(stepMatch,40);
+  },
+  abort(){
+   if(!S)return;
+   S.timers.forEach(clearInterval);restore();
+   if(S.phase!=='done')say('試合は中断されました。');
+   S=null;
+  }
+ };
 })();
 </script>
 </body>
