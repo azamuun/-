@@ -9495,7 +9495,7 @@ const ACT={
  fire(){const i=+val('own');if(state.players.length<=11)return alert('11人以下にはできません');if(confirm(state.players[i].name+'を削除しますか？')){state.players.splice(i,1);done();}}
 };
 function draw(){let d=document.getElementById('adminBoard');if(!d){d=document.createElement('div');d.id='adminBoard';d.className='ab-bg';document.body.append(d);}
- d.innerHTML=`<div class="ab"><h3>🔧 管理者パネル（新版5）</h3>${ok?`<div class="ab-tabs">${Object.entries(TABS).map(([k,t])=>`<button class="btn ${k===tab?'btn-green':'btn-sec'} btn-sm" data-t="${k}">${t}</button>`).join('')}</div>`:''}${view()}<button class="btn btn-sec" data-close>閉じる</button></div>`;
+ d.innerHTML=`<div class="ab"><h3>🔧 管理者パネル（新版6）</h3>${ok?`<div class="ab-tabs">${Object.entries(TABS).map(([k,t])=>`<button class="btn ${k===tab?'btn-green':'btn-sec'} btn-sm" data-t="${k}">${t}</button>`).join('')}</div>`:''}${view()}<button class="btn btn-sec" data-close>閉じる</button></div>`;
  d.querySelector('[data-close]').onclick=()=>{d.remove();ok=false;};
  d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await ACT[b.dataset.a](b);if(b.dataset.a==='login')draw();}catch(e){alert(e.message);}b.disabled=false;});
