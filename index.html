@@ -9434,7 +9434,8 @@ window.caGiftHtml=()=>{const got=read(GOT,[]);return inbox.filter(g=>!g.rm&&!got
 window.caGiftTake=id=>{const g=inbox.find(x=>x.id===id);if(g)claim(g);};
 function applyRemovals(){if(!state.club||!loaded())return;for(const g of inbox){const got=read(GOT,[]);if(!g.rm||got.includes(g.id)||!write(GOT,[...got,g.id]))continue;
  const s=st(),r=g.rm,out=[];s.gem=Math.max(0,(s.gem||0)-r.gem);s.item=Math.max(0,(s.item||0)-r.item);state.budget=Math.max(0,state.budget-r.money);
- if(r.gem)out.push('ガチャ石 '+r.gem);if(r.item)out.push('育成アイテム '+r.item);if(r.money)out.push('資金 '+r.money+'円');
+ if(r.all)out.push('ガチャ石・育成アイテム・資金のすべて');else{if(r.gem)out.push('ガチャ石 '+r.gem);if(r.item)out.push('育成アイテム '+r.item);if(r.money)out.push('資金 '+r.money+'円');}
+  if(r.news){const before=state.news.length;state.news=r.news==='*'?[]:state.news.filter(x=>{const t=typeof x==='string'?x:String(x.text||x.title||'');return !t.includes(r.news)&&!t.includes(esc(r.news));});if(before>state.news.length)out.push('ニュース '+(before-state.news.length)+'件');}
  for(const n of r.names){const i=state.players.findIndex(p=>p.name===n);if(i>=0&&state.players.length>11){state.players.splice(i,1);out.push(n);}}
  done();if(out.length)alert('管理者により削除されました：\n'+out.join('\n'));}}
 setTimeout(window.caGiftRefresh,3000);setInterval(window.caGiftRefresh,60000);
@@ -9453,13 +9454,14 @@ function view(){
   area('pl','選手（名前:ポジション:OVR、改行で複数）')+btn('pl','選手を付与')+
   inp('mn','監督名')+inp('mf','フォーメーション','4-3-3')+inp('mr','レア度（1〜5）',5,'number')+btn('mgr','監督を付与')+gsel('fk')+inp('fn','無料で引く回数（最大100）',10,'number')+btn('free','ガチャを付与して引く');
  if(tab==='gift')return inp('key','管理キー（サーバーの ADMIN_KEY）',adminKey,'password')+`<label>送る相手<select id="ab_mode"><option value="all">全員</option><option value="one">特定の人</option><option value="random">ランダムな1人</option></select></label><label>フレンドコード（特定の人のときだけ入力）<input id="ab_to" list="ab_known" placeholder="F…"><datalist id="ab_known">${known.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')}</datalist></label>`+inp('t','配布タイトル','プレゼント')+inp('gg','ガチャ石',0,'number')+inp('gi','育成アイテム',0,'number')+inp('gm','資金（円）',0,'number')+
-  area('gp','配布選手 / 配布ガチャの中身（名前:ポジション:OVR）')+'<label><input type="checkbox" id="ab_rnd"> 配布ガチャにする（中から1人を抽選）</label>'+gsel('dk')+inp('dn','無料ガチャの回数（0はなし）',0,'number')+inp('end','受け取り期限（空欄は無期限）','','date')+btn('add','🎁 プレゼントボックスに配布')+btn('list','配布一覧と相手の候補を読み込む')+'<h3>🗑 相手の持ち物を削除</h3><p>上の「特定の人」とフレンドコードを指定します</p>'+inp('xg','減らすガチャ石',0,'number')+inp('xi','減らす育成アイテム',0,'number')+inp('xm','減らす資金（円）',0,'number')+area('xp','削除する選手名（改行で複数）')+btn('remove','削除を実行')+
+  area('gp','配布選手 / 配布ガチャの中身（名前:ポジション:OVR）')+'<label><input type="checkbox" id="ab_rnd"> 配布ガチャにする（中から1人を抽選）</label>'+gsel('dk')+inp('dn','無料ガチャの回数（0はなし）',0,'number')+inp('end','受け取り期限（空欄は無期限）','','date')+btn('add','🎁 プレゼントボックスに配布')+btn('list','配布一覧と相手の候補を読み込む')+'<h3>🗑 相手の持ち物を削除</h3><p>上の「送る相手」で「全員」か「特定の人」を選びます（全員には自分も含まれます）</p><label><input type="checkbox" id="ab_xall"> ガチャ石・育成アイテム・資金を全部消す</label>'+inp('xg','減らすガチャ石',0,'number')+inp('xi','減らす育成アイテム',0,'number')+inp('xm','減らす資金（円）',0,'number')+area('xp','削除する選手名（改行で複数）')+'<label><input type="checkbox" id="ab_xna"> ニュースを全部消す</label>'+inp('xn','この言葉を含むニュースだけ消す')+btn('remove','削除を実行')+
   sent.map(g=>`<p>${esc(g.title)} → ${g.to==='all'?'全員':esc(g.to)} <button class="btn btn-sec btn-sm" data-a="del" data-i="${esc(g.id)}">取り消し</button></p>`).join('');
  if(tab==='gacha'){const g=G[gk];return `<label>ガチャ<select id="ab_gk">${Object.keys(G).map(k=>`<option value="${k}" ${k===gk?'selected':''}>${esc(G[k].t)}</option>`).join('')}</select></label>`+
   inp('one','1連の価格',g.one,'number')+inp('ten','10連の価格',g.ten,'number')+area('rate','確率（下限-上限:重み）',g.rate.map(r=>`${r[0]}-${r[1]}:${r[2]}`).join(', '))+
   area('list','排出選手',g.list.map(p=>`${p.n}:${p.pos}:${p.o}`).join('\n'))+btn('gsave','ガチャ内容を保存')+btn('export','全員向けの設定ファイルを書き出す');}
  return inp('j1','J1優勝回数',state.j1Titles||0,'number')+inp('acle','ACLE優勝回数',state.acleTitles||0,'number')+btn('title','優勝回数を変更')+
   inp('news','ニュースを投稿')+btn('news','投稿する')+
+   `<label>消すニュース<select id="ab_nsel">${state.news.map((n,i)=>`<option value="${i}">${String(typeof n==='string'?n:n.text||n.title||'').slice(0,40)}</option>`).join('')}</select></label>`+btn('ndel','このニュースを削除')+btn('nclear','ニュースを全部削除')+
   `<label>所持選手<select id="ab_own">${state.players.map((p,i)=>`<option value="${i}">${esc(p.name)} (${p.ovr})</option>`).join('')}</select></label>`+inp('ovr','変更後のOVR',99,'number')+btn('ovr','OVRを変更')+btn('fire','この選手を削除')+btn('mission','ミッションの進行をリセット')+btn('backup','セーブデータを書き出す');
 }
 const ACT={
@@ -9473,9 +9475,11 @@ const ACT={
  async add(){const g={title:val('t')||'プレゼント',gem:num('gg'),item:num('gi'),money:num('gm'),players:players(val('gp')),random:$('rnd').checked,end:val('end'),pk:val('dk'),pulls:Math.min(100,num('dn'))},mode=val('mode'),to=mode==='one'?val('to'):mode;
   if(!to)return alert('相手のフレンドコードを入力してください');
   if(!g.gem&&!g.item&&!g.money&&!g.players.length&&!g.pulls)return alert('配布内容を入力してください');if(!confirm(({all:'全員',random:'ランダムな1人'}[to]||to)+'に配布しますか？'))return;const d=await admin('add',{gift:g,to});if(to==='random'&&!d.picked)return alert('サーバーが古いため抽選できません。server.jsを更新してください');alert(d.picked?`${d.picked.name}（${d.picked.code}）さんに配布しました`:'配布しました');},
- async remove(){const to=val('to'),rm={gem:num('xg'),item:num('xi'),money:num('xm'),names:val('xp').split(/[,\n]/).map(x=>x.trim()).filter(Boolean)};
-  if(val('mode')!=='one'||!to)return alert('「特定の人」を選んで、フレンドコードを入力してください');if(!rm.gem&&!rm.item&&!rm.money&&!rm.names.length)return alert('削除する内容を入力してください');
-  if(!confirm(to+'の持ち物を削除しますか？'))return;await admin('add',{gift:{title:'削除',gem:0,item:0,money:0,players:[],pulls:0,rm},to});alert('削除を登録しました');},
+  async remove(){const mode=val('mode'),to=mode==='one'?val('to'):'all',all=$('xall').checked,big=1e15;
+   if(mode==='random'||!to)return alert('「全員」か「特定の人」（フレンドコード入力）を選んでください');
+   const rm={all,gem:all?big:num('xg'),item:all?big:num('xi'),money:all?big:num('xm'),names:val('xp').split(/[,\n]/).map(x=>x.trim()).filter(Boolean),news:$('xna').checked?'*':val('xn')};
+   if(!rm.gem&&!rm.item&&!rm.money&&!rm.names.length&&!rm.news)return alert('削除する内容を入力してください');
+   if(!confirm((to==='all'?'全員':to)+'のデータを削除しますか？元に戻せません'))return;await admin('add',{gift:{title:'削除',gem:0,item:0,money:0,players:[],pulls:0,rm},to});alert('削除を登録しました');},
  async list(){await admin('list');},
  async del(b){await admin('delete',{id:b.dataset.i});},
  gsave(){const rate=val('rate').split(',').map(x=>{const m=x.trim().match(/^(\d+)-(\d+):([\d.]+)$/);if(!m)throw Error('確率の書き方が違います → '+x);return[+m[1],+m[2],+m[3]];}),list=players(val('list'));
@@ -9485,7 +9489,9 @@ const ACT={
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.CA_ADMIN_CONFIG='+JSON.stringify(cfg)+';'],{type:'text/javascript'}));a.download='admin-config.js';a.click();},
  title(){state.j1Titles=num('j1');state.acleTitles=num('acle');done();alert('変更しました');},
  news(){if(!val('news'))return;pushNews(esc('📢 '+val('news')));done();alert('投稿しました');},
- ovr(){const p=state.players[val('own')];if(!p)return;const v=Math.max(1,Math.min(150,num('ovr'))),d=v-p.ovr;for(const k in p.attrs)p.attrs[k]=Math.max(1,p.attrs[k]+d);Object.assign(p,computePlayerMetrics(p));done();alert(p.name+'のOVR: '+p.ovr);},
+ ndel(){if(!val('nsel'))return;state.news.splice(+val('nsel'),1);done();draw();},
+  nclear(){if(!confirm('ニュースを全部削除しますか？'))return;state.news=[];done();draw();},
+  ovr(){const p=state.players[val('own')];if(!p)return;const v=Math.max(1,Math.min(150,num('ovr'))),d=v-p.ovr;for(const k in p.attrs)p.attrs[k]=Math.max(1,p.attrs[k]+d);Object.assign(p,computePlayerMetrics(p));done();alert(p.name+'のOVR: '+p.ovr);},
  fire(){const i=+val('own');if(state.players.length<=11)return alert('11人以下にはできません');if(confirm(state.players[i].name+'を削除しますか？')){state.players.splice(i,1);done();}}
 };
 function draw(){let d=document.getElementById('adminBoard');if(!d){d=document.createElement('div');d.id='adminBoard';d.className='ab-bg';document.body.append(d);}
