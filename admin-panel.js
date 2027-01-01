@@ -23,15 +23,26 @@ function pull(k,n){const g=G[k],out=[];for(let i=0;i<n;i++){const t=g.rate.filte
  let x=Math.random()*t.reduce((a,r)=>a+r[2],0);const r=t.find(r=>(x-=r[2])<0)||t[0],l=g.list.filter(p=>p.o>=r[0]&&p.o<=r[1]),c=l[Math.floor(Math.random()*l.length)];
  givePlayer(c);out.push(`${c.n}（OVR${c.o}）`);}return out.join('\n');}
 const gsel=id=>`<label>ガチャの種類<select id="ab_${id}">${Object.keys(G).map(k=>`<option value="${k}">${esc(G[k].t)}</option>`).join('')}</select></label>`;
+const desc=g=>[g.gem&&'ガチャ石 '+g.gem,g.item&&'育成アイテム '+g.item,g.money&&'資金 '+g.money+'円',g.pulls&&G[g.pk]&&esc(G[g.pk].t)+' 無料'+g.pulls+'回',g.players?.length&&(g.random?'選手ガチャ(1人)':g.players.map(p=>esc(p.n)).join('、'))].filter(Boolean).join('・');
+function claim(g){const got=read(GOT,[]);if(got.includes(g.id))return;if(!write(GOT,[...got,g.id]))return;const s=st();s.gem=(s.gem||0)+g.gem;s.item=(s.item||0)+g.item;state.budget+=g.money;
+  const list=g.random&&g.players.length?[g.players[Math.floor(Math.random()*g.players.length)]]:g.players;list.forEach(givePlayer);const res=g.pulls&&G[g.pk]?pull(g.pk,g.pulls):'';done();if(res)alert(res);
+ if(g.random&&list[0])alert(`${list[0].n}（OVR${list[0].o}）を獲得！`);}
 // 配布の受け取り(1端末につき配布ごとに1回)
 setInterval(()=>{if(!state.club||!loaded()||document.getElementById('adminBoard')||document.getElementById('adminGift'))return;
  const got=read(GOT,[]),g=cfg.gifts.find(g=>!got.includes(g.id)&&(!g.end||Date.now()<=Date.parse(g.end+'T23:59:59+09:00')));if(!g)return;
  const d=document.createElement('div');d.id='adminGift';d.className='ab-bg';
  d.innerHTML=`<div class="ab"><h3>🎁 ${esc(g.title)}</h3><p>${[g.gem&&'ガチャ石 '+g.gem,g.item&&'育成アイテム '+g.item,g.money&&'資金 '+g.money+'円',g.pulls&&G[g.pk]&&esc(G[g.pk].t)+' 無料'+g.pulls+'回',g.players.length&&(g.random?'選手ガチャ(1人)':g.players.map(p=>esc(p.n)).join('、'))].filter(Boolean).join('<br>')}</p><button class="btn btn-green">受け取る</button></div>`;
- d.querySelector('button').onclick=()=>{if(!write(GOT,[...got,g.id]))return;const s=st();s.gem=(s.gem||0)+g.gem;s.item=(s.item||0)+g.item;state.budget+=g.money;
-  const list=g.random&&g.players.length?[g.players[Math.floor(Math.random()*g.players.length)]]:g.players;list.forEach(givePlayer);const res=g.pulls&&G[g.pk]?pull(g.pk,g.pulls):'';done();d.remove();if(res)alert(res);
-  if(g.random&&list[0])alert(`${list[0].n}（OVR${list[0].o}）を獲得！`);};
+ d.querySelector('button').onclick=()=>{d.remove();claim(g);};
  document.body.append(d);},2000);
+// サーバー配布(プレゼントボックスに届く)
+const API=(window.CA_ONLINE_URL||'wss://club-ascend.onrender.com').replace(/^ws/,'http').replace(/\/$/,'');
+const call=async(path,body)=>{const r=await fetch(API+path,{method:'POST',body:JSON.stringify(body)}),d=await r.json();if(!r.ok||!d.gifts)throw Error(d.error||'サーバーが古いか、接続できません');return d;};
+let inbox=[],adminKey='',sent=[],known=[];
+window.caGiftRefresh=async after=>{try{const id=localStorage.getItem('ca_online_player_id');if(!id)return;const n=JSON.stringify(inbox);inbox=(await call('/gifts',{playerId:id,name:state.club?.name})).gifts;if(after&&n!==JSON.stringify(inbox))after();}catch(e){}};
+window.caGiftHtml=()=>{const got=read(GOT,[]);return inbox.filter(g=>!got.includes(g.id)).map(g=>`<div class="pb-item"><div class="pb-mark"><span>贈</span></div><div class="pb-body"><b>${esc(g.title)}</b><small>${desc(g)}${g.end?'・'+esc(g.end)+' まで':''}</small></div><button class="ev-btn ev-small" data-sg="${esc(g.id)}">受取</button></div>`);};
+window.caGiftTake=id=>{const g=inbox.find(x=>x.id===id);if(g)claim(g);};
+setTimeout(window.caGiftRefresh,3000);setInterval(window.caGiftRefresh,60000);
+async function admin(action,extra){const k=$('key')?val('key'):'';if(k)adminKey=k;const d=await call('/admin',{key:adminKey,action,...extra});sent=d.gifts;known=d.players;draw();window.caGiftRefresh();}
 let ok=false,tab='give';
 const TABS={give:'付与',gift:'配布',gacha:'ガチャ内容',other:'その他'};
 const inp=(id,label,v='',type='text')=>`<label>${label}<input id="ab_${id}" type="${type}" value="${esc(v)}"></label>`;
@@ -45,9 +56,9 @@ function view(){
  if(tab==='give')return inp('gem','ガチャ石を追加',0,'number')+inp('item','育成アイテムを追加',0,'number')+inp('money','資金を追加（円）',0,'number')+btn('res','付与する')+
   area('pl','選手（名前:ポジション:OVR、改行で複数）')+btn('pl','選手を付与')+
   inp('mn','監督名')+inp('mf','フォーメーション','4-3-3')+inp('mr','レア度（1〜5）',5,'number')+btn('mgr','監督を付与')+gsel('fk')+inp('fn','無料で引く回数（最大100）',10,'number')+btn('free','ガチャを付与して引く');
- if(tab==='gift')return inp('t','配布タイトル','プレゼント')+inp('gg','ガチャ石',0,'number')+inp('gi','育成アイテム',0,'number')+inp('gm','資金（円）',0,'number')+
-  area('gp','配布選手 / 配布ガチャの中身（名前:ポジション:OVR）')+'<label><input type="checkbox" id="ab_rnd"> 配布ガチャにする（中から1人を抽選）</label>'+gsel('dk')+inp('dn','無料ガチャの回数（0はなし）',0,'number')+inp('end','受け取り期限（空欄は無期限）','','date')+btn('add','配布を追加')+
-  cfg.gifts.map((g,i)=>`<p>${esc(g.title)}（${g.end||'無期限'}） <button class="btn btn-sec btn-sm" data-a="del" data-i="${i}">削除</button></p>`).join('')+btn('export','全員向けの設定ファイルを書き出す');
+ if(tab==='gift')return inp('key','管理キー（サーバーの ADMIN_KEY）',adminKey,'password')+`<label>送る相手（空欄は全員／個人はフレンドコード）<input id="ab_to" list="ab_known" placeholder="全員"><datalist id="ab_known">${known.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')}</datalist></label>`+inp('t','配布タイトル','プレゼント')+inp('gg','ガチャ石',0,'number')+inp('gi','育成アイテム',0,'number')+inp('gm','資金（円）',0,'number')+
+  area('gp','配布選手 / 配布ガチャの中身（名前:ポジション:OVR）')+'<label><input type="checkbox" id="ab_rnd"> 配布ガチャにする（中から1人を抽選）</label>'+gsel('dk')+inp('dn','無料ガチャの回数（0はなし）',0,'number')+inp('end','受け取り期限（空欄は無期限）','','date')+btn('add','🎁 プレゼントボックスに配布')+btn('list','配布一覧と相手の候補を読み込む')+
+  sent.map(g=>`<p>${esc(g.title)} → ${g.to==='all'?'全員':esc(g.to)} <button class="btn btn-sec btn-sm" data-a="del" data-i="${esc(g.id)}">取り消し</button></p>`).join('');
  if(tab==='gacha'){const g=G[gk];return `<label>ガチャ<select id="ab_gk">${Object.keys(G).map(k=>`<option value="${k}" ${k===gk?'selected':''}>${esc(G[k].t)}</option>`).join('')}</select></label>`+
   inp('one','1連の価格',g.one,'number')+inp('ten','10連の価格',g.ten,'number')+area('rate','確率（下限-上限:重み）',g.rate.map(r=>`${r[0]}-${r[1]}:${r[2]}`).join(', '))+
   area('list','排出選手',g.list.map(p=>`${p.n}:${p.pos}:${p.o}`).join('\n'))+btn('gsave','ガチャ内容を保存')+btn('export','全員向けの設定ファイルを書き出す');}
@@ -63,9 +74,10 @@ const ACT={
  res(){const s=st();s.gem=(s.gem||0)+num('gem');s.item=(s.item||0)+num('item');state.budget+=num('money');done();alert('付与しました');},
  pl(){const l=players(val('pl'));l.forEach(givePlayer);done();alert(l.length+'人を付与しました');},
  mgr(){if(!val('mn'))return alert('監督名を入力してください');giveManager(val('mn'),val('mf'),Math.min(5,Math.max(1,num('mr'))));done();alert('監督を付与しました');},
- add(){const g={id:'gift_'+Date.now(),title:val('t')||'プレゼント',gem:num('gg'),item:num('gi'),money:num('gm'),players:players(val('gp')),random:$('rnd').checked,end:val('end'),pk:val('dk'),pulls:Math.min(100,num('dn'))};
-  if(!g.gem&&!g.item&&!g.money&&!g.players.length&&!g.pulls)return alert('配布内容を入力してください');cfg.gifts.push(g);if(save())alert('追加しました。パネルを閉じると受け取り画面が出ます');},
- del(b){cfg.gifts.splice(+b.dataset.i,1);save();},
+ async add(){const g={title:val('t')||'プレゼント',gem:num('gg'),item:num('gi'),money:num('gm'),players:players(val('gp')),random:$('rnd').checked,end:val('end'),pk:val('dk'),pulls:Math.min(100,num('dn'))},to=val('to')||'all';
+  if(!g.gem&&!g.item&&!g.money&&!g.players.length&&!g.pulls)return alert('配布内容を入力してください');if(!confirm((to==='all'?'全員':to)+'に配布しますか？'))return;await admin('add',{gift:g,to});alert('配布しました');},
+ async list(){await admin('list');},
+ async del(b){await admin('delete',{id:b.dataset.i});},
  gsave(){const rate=val('rate').split(',').map(x=>{const m=x.trim().match(/^(\d+)-(\d+):([\d.]+)$/);if(!m)throw Error('確率の書き方が違います → '+x);return[+m[1],+m[2],+m[3]];}),list=players(val('list'));
   for(const r of rate)if(!(r[2]>0)||!list.some(p=>p.o>=r[0]&&p.o<=r[1]))throw Error(`OVR${r[0]}-${r[1]}の選手がいないか、重みが0です`);
   if(!rate.some(r=>r[1]>=85))throw Error('10連の確定枠用に、上限85以上の確率帯が必要です');
@@ -80,7 +92,7 @@ function draw(){let d=document.getElementById('adminBoard');if(!d){d=document.cr
  d.innerHTML=`<div class="ab"><h3>🔧 管理者パネル</h3>${ok?`<div class="ab-tabs">${Object.entries(TABS).map(([k,t])=>`<button class="btn ${k===tab?'btn-green':'btn-sec'} btn-sm" data-t="${k}">${t}</button>`).join('')}</div>`:''}${view()}<button class="btn btn-sec" data-close>閉じる</button></div>`;
  d.querySelector('[data-close]').onclick=()=>{d.remove();ok=false;};
  d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
- d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{try{ACT[b.dataset.a](b);if(['login','add','del'].includes(b.dataset.a))draw();}catch(e){alert(e.message);}});
+ d.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await ACT[b.dataset.a](b);if(b.dataset.a==='login')draw();}catch(e){alert(e.message);}b.disabled=false;});
  if($('gk'))$('gk').onchange=()=>{gk=val('gk');draw();};
 }
 const open=()=>{if(!loaded())return alert('先にクラブのデータを読み込んでください');draw();};
