@@ -3001,7 +3001,7 @@ function openTutorialModal(){ showEventModal('📖 はじめてのプレイガ�
     }
     function showPlayerDetail(id){
       const p=state.players.find(x=>x.id===id)||state.market.find(x=>x.id===id);if(!p)return;
-      const attrs=Object.entries(p.attrs||{}).map(([k,v])=>`<div class="player-attr">${k}<b class="${p.boost===k?'ca-b':''}">${p.boost===k?'🚀':''}${v}</b></div>`).join('');
+      const attrs=Object.entries(p.attrs||{}).map(([k,v])=>`<div class="player-attr">${k}<b class="${[p.boost,p.boost2].includes(k)?'ca-b':''}">${[p.boost,p.boost2].includes(k)?'🚀':''}${v}</b></div>`).join('');
       const modal=document.createElement('div');modal.className='fullscreen-overlay';modal.style.zIndex='100001';modal.onclick=e=>{if(e.target===modal)modal.remove();};
       modal.innerHTML=`<div class="overlay-card${window.caKind?.(p)?' ca-aura':''}" style="max-width:760px;"${window.caAttr?.(p)||''}>${window.caTag?.(p)||''}<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;"><div><div class="overlay-title">${p.name}<small style="opacity:.7">（${natName(p.name,p.nat)}）</small></div><div class="overlay-sub">${p.pos||'選手'} · OVR ${p.ovr||'-'}${p.skill?` · 🌟固有スキル「${p.skill.name}」(${p.skill.desc})`:''} · ${p.age||'年齢データなし'}歳</div></div><button class="btn btn-sec" onclick="this.closest('.fullscreen-overlay').remove()">閉じる</button></div><h3 style="margin:10px 0;">詳細能力</h3><div class="player-detail-grid">${attrs||'能力データなし'}</div><div class="chart-panel"><h3>シーズン成績</h3><p style="font-size:.8rem;margin-top:6px;">出場 ${p.appearances||0} · 得点 ${p.goals||0} · アシスト ${p.assists||0} · 評価 ${p.avgRating||p.rating||'-'}</p><p style="font-size:.72rem;color:var(--muted);margin-top:5px;">契約 ${p.contractYears||1}年 · 年俸 ${yen(p.wage||0)} · 市場価値 ${yen(p.price||0)}</p></div></div>`;
       document.body.appendChild(modal);
@@ -4091,7 +4091,7 @@ function openTutorialModal(){ showEventModal('📖 はじめてのプレイガ�
       state.activeInvestInfo = null;
     }
 
-    function renderAttrText(p){const a=p.attrs;return p.pos==='GK'?`<div class="attr-grid"><span>SV <strong class="${p.boost==='saving'?'ca-b':''}">${a.saving}</strong></span><span>CL <strong class="${p.boost==='collapsing'?'ca-b':''}">${a.collapsing}</strong></span><span>SN <strong class="${p.boost==='sense'?'ca-b':''}">${a.sense}</strong></span><span>RF <strong class="${p.boost==='reflex'?'ca-b':''}">${a.reflex}</strong></span><span>JD <strong class="${p.boost==='judgment'?'ca-b':''}">${a.judgment}</strong></span><span>CT <strong class="${p.boost==='catching'?'ca-b':''}">${a.catching}</strong></span></div>`:`<div class="attr-grid"><span>SPD <strong class="${p.boost==='speed'?'ca-b':''}">${a.speed}</strong></span><span>SHO <strong class="${p.boost==='shoot'?'ca-b':''}">${a.shoot}</strong></span><span>DEF <strong class="${p.boost==='defense'?'ca-b':''}">${a.defense}</strong></span><span>OFF <strong class="${p.boost==='offense'?'ca-b':''}">${a.offense}</strong></span><span>PHY <strong class="${p.boost==='physical'?'ca-b':''}">${a.physical}</strong></span><span>DRI <strong class="${p.boost==='dribble'?'ca-b':''}">${a.dribble}</strong></span></div>`;}
+    function renderAttrText(p){const a=p.attrs;return p.pos==='GK'?`<div class="attr-grid"><span>SV <strong class="${[p.boost,p.boost2].includes('saving')?'ca-b':''}">${a.saving}</strong></span><span>CL <strong class="${[p.boost,p.boost2].includes('collapsing')?'ca-b':''}">${a.collapsing}</strong></span><span>SN <strong class="${[p.boost,p.boost2].includes('sense')?'ca-b':''}">${a.sense}</strong></span><span>RF <strong class="${[p.boost,p.boost2].includes('reflex')?'ca-b':''}">${a.reflex}</strong></span><span>JD <strong class="${[p.boost,p.boost2].includes('judgment')?'ca-b':''}">${a.judgment}</strong></span><span>CT <strong class="${[p.boost,p.boost2].includes('catching')?'ca-b':''}">${a.catching}</strong></span></div>`:`<div class="attr-grid"><span>SPD <strong class="${[p.boost,p.boost2].includes('speed')?'ca-b':''}">${a.speed}</strong></span><span>SHO <strong class="${[p.boost,p.boost2].includes('shoot')?'ca-b':''}">${a.shoot}</strong></span><span>DEF <strong class="${[p.boost,p.boost2].includes('defense')?'ca-b':''}">${a.defense}</strong></span><span>OFF <strong class="${[p.boost,p.boost2].includes('offense')?'ca-b':''}">${a.offense}</strong></span><span>PHY <strong class="${[p.boost,p.boost2].includes('physical')?'ca-b':''}">${a.physical}</strong></span><span>DRI <strong class="${[p.boost,p.boost2].includes('dribble')?'ca-b':''}">${a.dribble}</strong></span></div>`;}
     function refreshMarket(){state.market=Array.from({length:18},(_,i)=>makePlayer(200+Math.floor(Math.random()*700)+i,['GK','DF','MF','FW'][i%4],clamp100(state.rating+Math.floor(Math.random()*20)-8),'FA',state.club.league));renderTransferAndSquad();}
     function buyPlayer(id){const i=state.market.findIndex(p=>p.id===id);if(i===-1)return;const p=state.market[i];if(state.budget<p.price)return;state.budget-=p.price;p.clubName=state.club.name;p.league=state.club.league;state.players.push(p);state.market.splice(i,1);recalcRating();renderAll();}
     function renewContract(id, years = 2){
@@ -6113,6 +6113,8 @@ function openTutorialModal(){ showEventModal('📖 はじめてのプレイガ�
       try {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') state.st = parsed.st;
+        // 受取済み・使用済みの印は最初に復元する(復元しないと「続きから」でもう一度もらえてしまう)
+        if (parsed && typeof parsed === 'object') ['itemGift1','sorryGem','bxSkillUsed','yeNews2','nyNews','cupNews','lateNews'].forEach(k => state[k] = parsed[k]);
         if (!parsed || typeof parsed !== 'object') throw new Error('Invalid save format');
         const num = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
         const arr = (v, d) => Array.isArray(v) ? v : d;
@@ -7737,7 +7739,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave();
       if(o.premium||top){d.classList.add('ev-premium');d.insertAdjacentHTML('afterbegin','<div class="ev-rays"></div>');}
       const bits=top?`<div class="bits">${Array.from({length:70},()=>`<b style="left:${Math.random()*100}%;background:${pick1(['#ff4d8d','#ffd23f','#3ee6c4','#6aa8ff','#fff'])};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s"></b>`).join('')}</div>`:'';
       paint(d,`<div class="ev-kicker">${top?'PREMIUM PLAYER':o.kicker}</div><div class="gc-card"${window.caAttr?.(p)||''}><div class="gc-face">${window.caTag?.(p)||''}<div class="gc-ovr">${p.ovr}</div><div class="gc-pos">${p.role||p.pos} / ${natName(p.name,p.nat)}</div><div class="gc-name">${p.name}</div>
-        <div class="gc-stats">${Object.entries(p.attrs).map(([k,v])=>`<div>${LABEL[k]}<b class="${p.boost===k?'ca-b':''}">${p.boost===k?'🚀':''}${v}</b><em style="--v:${Math.min(v,100)}%"></em></div>`).join('')}</div>
+        <div class="gc-stats">${Object.entries(p.attrs).map(([k,v])=>`<div>${LABEL[k]}<b class="${[p.boost,p.boost2].includes(k)?'ca-b':''}">${[p.boost,p.boost2].includes(k)?'🚀':''}${v}</b><em style="--v:${Math.min(v,100)}%"></em></div>`).join('')}</div>
         <div class="gc-skill">${o.detail}</div></div></div><button class="ev-btn" data-ok>チームに加える</button>${bits}`);
       d.insertAdjacentHTML('beforeend','<div class="ev-flash"></div>');
       if(top)tone([523,659,784,1047,1319],.8,'triangle',.11);else tone([523,784],.5,'triangle',.1);
@@ -7854,7 +7856,7 @@ const n=Math.floor(Math.random()*J1P.length);
 write(YP,n);if(read(YP)===null)return alert('ブラウザの保存が使えないため受け取れません');
 const [name,o,pos,club]=J1P[n],ovr=+o;
 const p={id:920000+n,name,clubName:state.club.name,league:state.club.league,nat:name==='ブローダーセン'?'GER':name==='朴一圭'?'KOR':BR.includes(name)?'BRA':'JPN',pos,role:{GK:'GK',DF:'CB',MF:'CM',FW:'CF'}[pos],attrs:Object.fromEntries((pos==='GK'?GK_KEYS:KEYS).map((k,i)=>[k,ovr+OFFSET[pos][i]])),contractYears:3,injuredDays:0,goals:0,assists:0};
-Object.assign(p,computePlayerMetrics(p));window.caBoost?.(p);state.players.push(p);recalcRating();renderAll();saveGame();
+Object.assign(p,computePlayerMetrics(p));window.caBoost?.(p);window.caTake(p);recalcRating();renderAll();saveGame();
 playDraw(d,p,{kicker:'THANK YOU 2026',detail:`<b>${club}</b>から加入${p.skill?`<br><b>${p.skill.name}</b>${p.skill.desc}`:''}`});
 };
 }
@@ -7922,9 +7924,7 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
       // Keep a compact, independent reward receipt so a failed main save can be repaired after restart.
       write('clubAscendLegendReceipt_v3', {...(read('clubAscendLegendReceipt_v3')||{}), [g.key]:{index:n,playerId:g.base+n,claimedAt:Date.now()}});
       const p=makeLegend(g,n);
-      if(!state.players.some(x=>x.id===p.id|| (x.legend && x.name===p.name))){
-        state.players.push(p);
-      }
+      window.caTake(p);
       state[g.key]=true;recalcRating();renderAll();
       try{saveGame();}catch(e){console.error('save failed',e);alert('保存に失敗しました。容量を確認してください');}
       playDraw(d,p,{kicker:g.kicker,premium:g.list[p.id-g.base][1]===Math.max(...g.list.map(x=>x[1])),detail:`<b>${p.skill.name}</b>${p.skill.desc}`});
@@ -7971,19 +7971,14 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
     if(!evDay(e)){alert('受け取り期間は終了しました');return null;}
     if(read(evKey(e))!==null)return null;
     const p=makeLegend(e,n);
-    // 同じ名前の選手を持っている場合は、特別版に強化する
-    const old=state.players.find(x=>String(x.name).replace(/\s/g,'')===p.name);
-    if(old){
-      for(const k in p.attrs)old.attrs[k]=Math.max(old.attrs[k]||0,p.attrs[k]);
-      Object.assign(old,computePlayerMetrics(old),{skill:p.skill,legend:true,permanent:true,contractYears:999});window.caBoost?.(old);
-    }else state.players.push(p);
+    const got=window.caTake(p);
     const st=state.st||(state.st={gem:0,item:0,titles:state.j1Titles||0,ms:{}});
     st.gem=(st.gem||0)+e.gem;
     write(evKey(e),n);
     recalcRating();renderAll();
     try{saveGame();}catch(x){alert('保存に失敗しました。容量を確認してください');}
     pushNews(`🎁 ${p.name}（${p.skill.name}）とガチャ石${e.gem}個を受け取りました！`);
-    return old||p;
+    return got;
   }
   function evScreen(e){
     const d=screen(`<div class="ev-kicker">${e.date} LIMITED</div><h1 class="ev-title">${e.title}</h1><div class="ev-sub">${e.note}<br>ガチャ石${e.gem}個も同時に配布</div><div class="ev-rule"></div>
@@ -8011,19 +8006,13 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
   function kaGive(n){
     const c=KA[n],top=c.ovr>=91;
     const attrs=Object.fromEntries((c.pos==='GK'?GK_KEYS:KEYS).map(k=>[k,c.ovr]));
-    let p=state.players.find(x=>String(x.name).replace(/\s/g,'')===c.name);
-    if(p){
-      for(const k in attrs)p.attrs[k]=Math.max(p.attrs[k]||0,attrs[k]);
-      Object.assign(p,{permanent:true,contractYears:999},top?{booster:true}:{});
-    }else{
-      p=makePlayer(KA_BASE+n,c.pos,c.ovr,state.club.name,state.club.league);
-      // OVR90以下はブースター対象外
-      Object.assign(p,{id:KA_BASE+n,name:c.name,nat:c.nat,role:c.role,attrs,legend:true,permanent:true,contractYears:999},top?{booster:true}:{noBoost:true});
-      state.players.push(p);
-    }
+    const p=makePlayer(KA_BASE+n,c.pos,c.ovr,state.club.name,state.club.league);
+    // OVR90以下はブースター対象外
+    Object.assign(p,{id:KA_BASE+n,name:c.name,nat:c.nat,role:c.role,attrs,legend:true,permanent:true,contractYears:999},top?{booster:true}:{noBoost:true});
     if(c.name==='ジーコ'&&!p.skill)p.skill={name:'固有：神様のスルーパス',desc:'得点1.5倍・アシスト2倍・総合力+3',team:3,goal:1.5,assist:2,def:0};
     Object.assign(p,computePlayerMetrics(p));window.caBoost?.(p);
     kaCup(p);
+    window.caTake(p);
     return p;
   }
   // 天皇杯王者スキル(25人全員)。固有スキル持ちは上乗せする
@@ -8199,8 +8188,8 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
   const BX_WL=[
     ['ペレ',95,'FW',2.4,1.6,'王様'],['メッシ',95,'FW',2,2.2,'神の左足'],['マラドーナ',95,'MF',2,2,'5人抜き'],
     ['C・ロナウド',95,'FW',2.5,1.2,'決戦の支配者'],['クライフ',95,'FW',1.8,2,'トータルフットボール'],
-    ['ベッケンバウアー',95,'DF',1.3,1.6,'皇帝の統率',.1],['ジダン',95,'MF',1.5,2.1,'マルセイユ・ルーレット'],
-    ['ロナウド・ナザーリオ',95,'FW',2.4,1.1,'怪物の突破'],['ディ・ステファノ',95,'FW',2,1.6,'万能の支配者'],
+    ['ベッケンバウアー',94,'DF',1.3,1.6,'皇帝の統率',.1],['ジダン',94,'MF',1.5,2.1,'マルセイユ・ルーレット'],
+    ['ロナウド・ナザーリオ',94,'FW',2.4,1.1,'怪物の突破'],['ディ・ステファノ',94,'FW',2,1.6,'万能の支配者'],
     ['ロナウジーニョ',92,'MF',1.6,2.1,'魔法のエラシコ'],['マルディーニ',92,'DF',1.1,1.3,'完璧なる守備',.1],['ヤシン',92,'GK',1,1,'黒蜘蛛',.1],
     ['バレージ',93,'DF',1.1,1.3,'最終ラインの指揮官',.1],['プスカシュ',93,'FW',2.4,1.4,'黄金の左足'],['エウゼビオ',93,'FW',2.3,1.2,'黒豹の一撃'],
     ['ファン・バステン',93,'FW',2.4,1.2,'伝説のボレー'],['プラティニ',93,'MF',1.8,2,'将軍のFK'],['カフー',92,'DF',1.1,1.8,'止まらない右翼',.08,'RB'],
@@ -8211,17 +8200,57 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
     .map(([n,o,pos,g,a,sk,d=0,role])=>[n,o,pos,'','超級の伝説＋'+sk,`超級の伝説：総合力+4／${sk}：`+[g>1?`得点${g}倍`:'',a>1?`アシスト${a}倍`:'',d?`失点しにくさ+${Math.round(d*100)}%`:''].filter(Boolean).join('・'),4,g,a,role||{GK:'GK',DF:'CB',MF:'CM',FW:'CF'}[pos],d]);
   const BX_GACHA={g90:{flag:'full',title:'OVR90以上 選手ガチャ',base:940000,list:bxPool90},gsp:{flag:'sp',title:'特別ワールドレジェンドガチャ',base:950000,list:()=>BX_WL}};
   const bxCanClaim=k=>{const m=bxMeta();return bxWithin(m[BX_GACHA[k].flag])&&!m[k];};
+  // 超級クリア報酬(特別ワールドレジェンド): OVR+10・ブースター2個
+  function superUp(p){
+    if(!p||p.spv===10)return false;
+    // 前の版(+8)で強化済みの選手には+2だけ足す
+    if(p.boost2){for(const k in p.attrs)p.attrs[k]=clamp100(p.attrs[k]+2);p.spv=10;Object.assign(p,computePlayerMetrics(p));return true;}
+    const w=BX_WL.find(x=>bxNorm(x[0])===bxNorm(p.name));if(!w||!OFFSET[p.pos])return false;
+    (p.pos==='GK'?GK_KEYS:KEYS).forEach((k,i)=>p.attrs[k]=clamp100(Math.max(p.attrs[k]||0,w[1]+8+OFFSET[p.pos][i])));
+    const[a,b]=Object.keys(p.attrs).sort((x,y)=>p.attrs[y]-p.attrs[x]);
+    p.boost=a;p.boost2=b;p.attrs[a]=clamp100(p.attrs[a]+7);p.attrs[b]=clamp100(p.attrs[b]+7);
+    p.spv=10;Object.assign(p,computePlayerMetrics(p));return true;
+  }
+  // 上級まで全クリア報酬(OVR90以上ガチャ): OVR+7・ブースターは1個
+  function fullUp(p){
+    if(!p||p.fullv||p.spv)return false;const w=bxPool90().find(x=>bxNorm(x[0])===bxNorm(p.name));if(!w||!OFFSET[p.pos])return false;
+    const base={};(p.pos==='GK'?GK_KEYS:KEYS).forEach((k,i)=>base[k]=+w[1]+6+OFFSET[p.pos][i]);
+    const a=p.boost in base?p.boost:Object.keys(base).sort((x,y)=>base[y]-base[x])[0];
+    for(const k in base)p.attrs[k]=clamp100(Math.max(p.attrs[k]||0,base[k]));
+    p.boost=a;p.attrs[a]=clamp100(Math.max(p.attrs[a],105,base[a]+6));
+    p.fullv=1;Object.assign(p,computePlayerMetrics(p));return true;
+  }
+  // 同じ選手が出たら、強い方を残して弱い方を限界突破の素材にする(限界突破は最大10、1回で全能力+1)
+  window.caFind=name=>state.players.find(x=>bxNorm(x.name)===bxNorm(name));
+  window.caTake=p=>{
+    const old=window.caFind(p.name);
+    if(!old){state.players.push(p);window.caLast='new';return p;}
+    // 強さは限界突破ぶんを除いて比べる
+    const lim=old.limit||0,next=Math.max(lim,Math.min(10,lim+1)),stronger=p.ovr>old.ovr-lim;
+    let add=next-lim;
+    if(stronger){
+      const keepSkill=String(old.skill?.name).startsWith('上級限定')?old.skill:null;
+      ['booster','noBoost','boost','boost2','spv','fullv','legend','gacha'].forEach(k=>delete old[k]);
+      ['id','attrs','pos','role','nat','skill','booster','noBoost','boost','boost2','spv','fullv','legend','gacha'].forEach(k=>{if(p[k]!==undefined)old[k]=p[k];});
+      if(keepSkill)old.skill=keepSkill;
+      old.attrs={...p.attrs};add=next;
+    }
+    for(const k in old.attrs)old.attrs[k]=clamp100(old.attrs[k]+add);
+    old.limit=next;
+    if(p.permanent){old.permanent=true;old.contractYears=999;}
+    Object.assign(old,computePlayerMetrics(old));window.caBoost?.(old);
+    window.caLast=stronger?'over':next>lim?'limit':'max';
+    return old;
+  };
   function bxClaim(k){
     if(!bxCanClaim(k)||bxBusy||!state.club||!state.players?.length)return;
     const g=BX_GACHA[k],list=g.list(),n=Math.floor(Math.random()*list.length);
     const p=makeLegend({list,base:g.base},n);
-    const old=state.players.find(x=>bxNorm(x.name)===bxNorm(p.name));
-    if(old){for(const key in p.attrs)old.attrs[key]=Math.max(old.attrs[key]||0,p.attrs[key]);
-      Object.assign(old,computePlayerMetrics(old),{skill:p.skill,legend:true,permanent:true,contractYears:999});window.caBoost?.(old);}
-    else state.players.push(p);
+    if(k==='gsp')superUp(p);else if(k==='g90')fullUp(p);
+    const got=window.caTake(p);
+    const note={over:`<br>強い方に上書き・限界突破+${got.limit}`,limit:`<br>素材にして限界突破+${got.limit}`,max:'<br>限界突破は上限です'}[window.caLast]||'';
     write(BX_META,{...bxMeta(),[k]:true});recalcRating();renderAll();saveGame();bxRender();
-    const got=old||p;
-    playDraw(screen(''),got,{kicker:g.title,premium:got.ovr>=90,detail:`<b>${got.skill.name}</b>${got.skill.desc}`});
+    playDraw(screen(''),p,{kicker:g.title,premium:p.ovr>=90,detail:`<b>${p.skill.name}</b>${p.skill.desc}${note}`});
   }
   const bxWon=()=>read(BX_KEY)||[];
   // ---- 1/2・1/3配布の宣伝ニュース(予告と当日を各1回) ----
@@ -8487,6 +8516,9 @@ function recoverCampaignRewards(){
     changed = true;
   }
   state.players.forEach(p=>{if(p.permanent||p.legend)p.contractYears=999});
+  // すでに引いた超級ガチャの選手も強化する
+  state.players.forEach(p=>{if(String(p.skill?.name).startsWith('超級の伝説')&&superUp(p))changed=true;});
+  state.players.forEach(p=>{if(p.id>=940000&&p.id<950000&&fullUp(p))changed=true;});
   if(changed){
     try{recalcRating();renderAll();saveGame();}catch(e){console.warn('Campaign reward recovery save failed',e);}
   }
@@ -8544,8 +8576,9 @@ setTimeout(()=>{w.remove();const b=document.createElement('div');b.innerHTML=bal
 if(hi)setTimeout(()=>{d.animate({background:['#fff','#000','#fde047','#000','#fff','#3b0764']},{duration:1200,fill:'forwards'});const h=document.createElement('h1');h.textContent='黒玉確定！';h.style.cssText='color:#fde047;margin-top:60px';d.append(h);h.animate({transform:['scale(4)','scale(1)'],opacity:[0,1]},500)},1900);
 setTimeout(()=>{d.innerHTML=ball(col)+cards.map(c=>`<div style="padding:6px 18px;border:2px solid ${(c.t??c.o)>=85?'#fde047':'#475569'};border-radius:10px">${c.o?'OVR'+c.o+' ':''}${c.n}${c.x||''}</div>`).join('')+'<button style="padding:8px 30px">OK</button>';d.querySelector('button').onclick=()=>{d.remove();after&&after()}},hi?3600:2400)}}
 function draw(g,sure){let tiers=g.rate.filter(r=>!sure||r[1]>=85),x=Math.random()*tiers.reduce((a,r)=>a+r[2],0),r=tiers.find(r=>(x-=r[2])<0)||tiers[0];const l=g.list.filter(p=>p.o>=r[0]&&p.o<=r[1]);return l[Math.floor(Math.random()*l.length)]}
-function give(c,k){let p=state.players.find(p=>p.name===c.n);if(p&&c.rare){p.booster=true;for(const a in p.attrs)p.attrs[a]=Math.max(p.attrs[a],c.o);p.permanent=true;p.contractYears=999;Object.assign(p,computePlayerMetrics(p))}if(p){if((p.limit||0)>=10){window.caBoost?.(p);return{...c,a:window.caKind?.(p),x:'（上限）'}}p.limit=(p.limit||0)+1;p.gacha||=k;up(p);window.caBoost?.(p);return{...c,o:p.ovr,t:c.o,a:window.caKind?.(p),x:' 限界突破+'+p.limit}}
-p=makePlayer(Date.now()+Math.floor(Math.random()*1e6),c.pos,c.o,state.club.name,state.club.league);p.name=c.n;for(const k in p.attrs)p.attrs[k]=c.o;p.permanent=true;p.contractYears=999;p.gacha=k;if(c.rare)p.booster=true;Object.assign(p,computePlayerMetrics(p));window.caBoost?.(p);state.players.push(p);return{...c,o:p.ovr,t:c.o,a:window.caKind?.(p),x:' NEW'}}
+function give(c,k){const q=makePlayer(Date.now()+Math.floor(Math.random()*1e6),c.pos,c.o,state.club.name,state.club.league);q.name=c.n;for(const a in q.attrs)q.attrs[a]=c.o;Object.assign(q,{permanent:true,contractYears:999,gacha:k},c.rare?{booster:true}:{});Object.assign(q,computePlayerMetrics(q));window.caBoost?.(q);
+const p=window.caTake(q),x={new:' NEW',over:' 上書き・限界突破+'+p.limit,limit:' 限界突破+'+p.limit,max:'（上限）'}[window.caLast];return{...c,o:p.ovr,t:c.o,a:window.caKind?.(p),x}}
+
 function up(p){for(const k in p.attrs)p.attrs[k]=clamp100(p.attrs[k]+1);Object.assign(p,computePlayerMetrics(p))}
 function done(){recalcRating();renderAll();saveGame();render()}
 window.stPull=(k,n)=>{if(!live())return alert('1/1 0:00から開催');if(k==='jp'&&!jpLive())return alert('日本代表 現役＆レジェンドガチャは2027/1/1 10:00〜1/7 23:59の開催です');if(k==='jp'&&state.club?.league!=='J1')return alert('日本代表 現役＆レジェンドガチャはJ1所属クラブのみ引けます');const g=G[k],cost=n>1?g.ten:g.one,s=S();if(s.gem<cost)return alert('ガチャ石が足りません');s.gem-=cost;count('pull',n);const res=Array.from({length:n},(_,i)=>give(draw(g,n===10&&i===9),k));done();window.stDraw(res,k)};
@@ -8553,7 +8586,7 @@ window.stItem=()=>{const s=S(),p=state.players[$('stSel').value];if(!p||s.item<1
 window.stClaim=(t,i)=>{const s=S(),m=M[t][i],o=s.ms[t];if(o.got[i]||(o.c[m[0]]||0)<m[2])return;o.got[i]=1;s.gem+=m[3];done()};
 let tab='d',gachaTab='normal';window.stTab=t=>{tab=t;render()};window.stGachaTab=t=>{gachaTab=t;render()};
 // ===== クラブ期間限定ガチャ(鹿島・G大阪 レジェンド&現役) 1/1 16:45〜1/7 23:59 =====
-const CL_RATE=[[91,93,3],[87,90,15],[83,86,37],[68,82,45]],CL_ONE=500;
+const CL_RATE=[[91,93,1],[87,90,6],[83,86,28],[68,82,65]],CL_ONE=500;
 const clList=t=>t.split('\n').flatMap(l=>{const[o,...g]=l.split('|');return g.flatMap((x,i)=>x?x.split(',').map(n=>({n,o:+o,pos:['GK','DF','MF','FW'][i],rare:+o>=92})):[])});
 const CL={ka:{title:'鹿島アントラーズ レジェンド＆現役ガチャ',color:'#f87171',list:clList(`93|||ジーコ|
 92||内田篤人|小笠原満男|大迫勇也
@@ -9352,6 +9385,38 @@ nav.querySelector('[data-tab="hard"]').onclick=()=>{window.switchTab('hard');ren
 document.getElementById('tab-hard').onclick=e=>{if(e.target.closest('[data-hard]')){start();render();}};
 })();
 </script>
+<script>
+// ===== 管理者ボード =====
+(()=>{
+ const HASH=2743837382;
+ const hash=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0;}return h;};
+ const F=[['gem','💎 ガチャ石',()=>state.st?.gem||0,v=>state.st.gem=v],['item','🧪 育成アイテム',()=>state.st?.item||0,v=>state.st.item=v],
+  ['budget','💰 資金（円）',()=>state.budget,v=>state.budget=v],['fans','👥 ファン数',()=>state.fans,v=>state.fans=v]];
+ let ok=false;
+ function open(){
+  const so=document.getElementById('startOverlay');
+  if(so&&getComputedStyle(so).display!=='none')return alert('先にクラブのデータを読み込んでください');
+  document.getElementById('adminBoard')?.remove();
+  const d=document.createElement('div');d.id='adminBoard';
+  d.style.cssText='position:fixed;inset:0;z-index:1000000;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
+  const input='width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff';
+  d.innerHTML=`<div style="width:min(100%,380px);max-height:90vh;overflow:auto;background:#1e293b;color:#fff;border-radius:16px;padding:18px"><h3 style="margin:0 0 12px">🔧 管理者ボード</h3>`+
+   (ok?F.map(f=>`<label>${f[1]}<input data-k="${f[0]}" type="number" min="0" value="${Math.floor(f[2]())}" style="${input}"></label>`).join('')
+      :`<input data-pw type="password" placeholder="パスワード" style="${input}">`)+
+   `<button class="btn btn-green" data-go style="width:100%;margin-bottom:8px">${ok?'保存':'開く'}</button><button class="btn btn-sec" data-close style="width:100%">閉じる</button></div>`;
+  d.querySelector('[data-close]').onclick=()=>d.remove();
+  d.querySelector('[data-go]').onclick=()=>{
+   if(!ok){if(hash(d.querySelector('[data-pw]').value)!==HASH)return alert('パスワードが違います');ok=true;return open();}
+   state.st||(state.st={gem:0,item:0,titles:state.j1Titles||0,ms:{}});
+   for(const f of F){const t=d.querySelector(`[data-k="${f[0]}"]`).value,v=Math.floor(Number(t));if(t!==''&&v>=0&&Number.isFinite(v))f[3](v);}
+   renderAll();saveGame();d.remove();alert('保存しました');
+  };
+  document.body.appendChild(d);
+ }
+ const load=document.querySelector('button[onclick="loadGame()"]');
+ if(load){const b=document.createElement('button');b.className='btn btn-sec btn-sm';b.textContent='🔧 管理者';b.onclick=open;load.after(b);}
+})();
+</script>
 </body>
 </html>
 
@@ -9529,9 +9594,8 @@ window.caTag=p=>window.caKind(p)?`<div class="aura-tag">${NAME[kind(p)]}　🚀�
 
 const CH5='オーウェン:FW:88,ドログバ:FW:89,カンナバーロ:DF:90,ネドベド:MF:91,ラウル:FW:92,シェフチェンコ:FW:93,イブラヒモビッチ:FW:94,フィーゴ:MF:95,ロマーリオ:FW:96,ガリンシャ:FW:97'.split(',').map(x=>x.split(':'));
 const T=[['アマチュア',300,'マケレレ:MF:78'],['セミプロ',600,'スコールズ:MF:80'],['プロ',1000,'チェフ:GK:82'],['ワールドクラス',1500,'アグエロ:FW:84'],['レジェンド',2000,'スアレス:FW:86'],['FCチャンピオン',3000,null]];
-function prize(i,x){const[n,pos,o]=x;let p=state.players.find(q=>q.name===n);
- if(!p){p=makePlayer(980000+i,pos,+o,state.club.name,state.club.league);p.name=n;p.nat='';for(const k in p.attrs)p.attrs[k]=+o;state.players.push(p)}
- if(i>=10&&!p.legend)p.noBoost=true;Object.assign(p,{legend:true,permanent:true,contractYears:999},computePlayerMetrics(p));window.caBoost(p);return `${n}（OVR${o}）`}
+function prize(i,x){const[n,pos,o]=x;const p=makePlayer(980000+i,pos,+o,state.club.name,state.club.league);p.name=n;p.nat='';for(const k in p.attrs)p.attrs[k]=+o;
+ if(i>=10)p.noBoost=true;Object.assign(p,{legend:true,permanent:true,contractYears:999},computePlayerMetrics(p));window.caBoost(p);window.caTake(p);return `${n}（OVR${o}）`}
 function rewards(){if(!live())return;const s=load(),q=s.pending||[];if(!q.length)return;
  const st=state.st||(state.st={gem:0,item:0,titles:state.j1Titles||0,ms:{}}),got=[];
  for(const e of q){const r=idx(e.stars),t=[2,5,10,15,20,21].findIndex(m=>r<=m),[name,gem,pl]=T[t];
@@ -9554,7 +9618,12 @@ function result(o){const s=load();let add=0;
  if(o==='loss')add=-Math.min(1,s.stars);
  s.stars+=add;s.played=true;save(s);render();return add}
 window.caNoItem=p=>!!(p.legend||p.permanent||p.limit||(p.id>=900000&&p.id<1000000));
-function items(){const st=state.st;if(!st||state.itemGift1)return;st.item+=3;state.itemGift1=true;saveGame();alert('🎁 育成アイテム（OVR+1）を3個配布しました\nガチャ・配布で獲得した選手には使えません')}
+// 「続きから」の不具合で増えた分を戻す(1回だけ)。正しく入手できる最大数を超えた分を消す
+function fixItems(){const st=state.st;if(!st||st.itemFix0101||!state.itemGift1||Date.now()>=Date.parse('2027-02-01T00:00:00+09:00'))return;
+ let won=[];try{won=JSON.parse(localStorage.getItem('clubAscend_bestXI2027'))||[]}catch(e){}
+ const max=3+(st.ny?10:0)+won.reduce((n,id)=>n+({easy:1,normal:1,hard:2,super:4}[String(id).split(':').pop()]||0),0);
+ st.itemFix0101=true;const over=(st.item||0)-max;if(over>0){st.item=max;pushNews(`🔧 不具合で重複して増えた育成アイテム${over}個を調整しました`);renderAll();}saveGame();}
+function items(){fixItems();const st=state.st;if(!st||state.itemGift1)return;st.item+=3;state.itemGift1=true;saveGame();alert('🎁 育成アイテム（OVR+1）を3個配布しました\nガチャ・配布で獲得した選手には使えません')}
 // お詫び配布(1端末1回)
 const SORRY='clubAscend_sorry20270101';
 function sorry(){
