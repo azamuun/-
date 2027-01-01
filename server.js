@@ -209,9 +209,51 @@ const handlers = {
   }
 };
 
+/* 管理者配布（プレゼントボックス） */
+const ADMIN_KEY = process.env.ADMIN_KEY || ''; // 8文字以上。未設定なら管理操作は不可
+const GIFT_FILE = DATA_FILE && DATA_FILE + '.gifts.json';
+let gifts = GIFT_FILE && fs.existsSync(GIFT_FILE) ? JSON.parse(fs.readFileSync(GIFT_FILE, 'utf8')) : [];
+const saveGifts = () => GIFT_FILE && fs.writeFileSync(GIFT_FILE, JSON.stringify(gifts));
+const sha = v => crypto.createHash('sha256').update(String(v)).digest();
+let fails = 0;
+setInterval(() => { fails = 0; }, 60000);
+const live = g => !g.end || Date.now() <= Date.parse(g.end + 'T23:59:59+09:00');
+
+function api(path, m) {
+  if (path === '/gifts') {
+    if (!/^[\w-]{4,64}$/.test(m.playerId || '')) return [400, { error: 'IDが不正です' }];
+    const p = getPlayer(m.playerId);
+    if (clean(m.name)) p.name = clean(m.name);
+    persist();
+    return [200, { gifts: gifts.filter(g => live(g) && (g.to === 'all' || g.to === p.code)) }];
+  }
+  if (ADMIN_KEY.length < 8) return [403, { error: 'サーバーに ADMIN_KEY（8文字以上）が設定されていません' }];
+  if (fails >= 10) return [429, { error: '失敗が多すぎます。1分後に試してください' }];
+  if (!crypto.timingSafeEqual(sha(m.key), sha(ADMIN_KEY))) { fails++; return [403, { error: '管理キーが違います' }]; }
+  if (m.action === 'add') {
+    const to = String(m.to || 'all').trim().toUpperCase().replace(/^ALL$/, 'all');
+    if (to !== 'all' && !CODE_RE.test(to)) return [400, { error: 'フレンドコードの形式が違います' }];
+    gifts.push({ ...m.gift, id: 'sv_' + Date.now() + crypto.randomBytes(3).toString('hex'), to });
+    saveGifts();
+  } else if (m.action === 'delete') {
+    gifts = gifts.filter(g => g.id !== m.id);
+    saveGifts();
+  }
+  return [200, { gifts, players: [...players.values()].map(p => ({ code: p.code, name: p.name })) }];
+}
+
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ name: 'CLUB ASCEND Online', status: 'ok' }));
+  const reply = (status, body) => {
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(body));
+  };
+  const path = req.url.split('?')[0];
+  if (req.method !== 'POST' || !['/gifts', '/admin'].includes(path)) return reply(200, { name: 'CLUB ASCEND Online', status: 'ok' });
+  let raw = '';
+  req.on('data', c => { raw += c; if (raw.length > 32 * 1024) req.destroy(); });
+  req.on('end', () => {
+    try { reply(...api(path, JSON.parse(raw))); } catch (e) { console.error(e); reply(400, { error: '処理できませんでした' }); }
+  });
 });
 const wss = new WebSocketServer({ server, maxPayload: 8 * 1024 });
 
