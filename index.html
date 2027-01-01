@@ -9205,6 +9205,74 @@ addEventListener('load',()=>setTimeout(()=>{
   };
 },1500));
 </script>
+<script>
+// ===== BGM(サッカー風オリジナル4曲・その場で合成) =====
+(()=>{
+  const KEY='clubAscend_bgmSel';
+  let sel='auto';try{sel=localStorage.getItem(KEY)||(localStorage.getItem('clubAscend_bgm')==='0'?'off':'auto');}catch(e){}
+  let ac,out,noise,next=0,step=0,song=-1;
+  // 1小節=8歩。k=大太鼓 s=スネア c=手拍子(x=鳴らす)。mel=MIDI番号・0は休み
+  const T=[
+    {name:'スタジアムチャント',bpm:124,type:'sawtooth',vol:.07,k:'x...x...',s:'........',c:'..x...xx',chords:[[48,55,64],[48,55,64],[41,48,57],[43,50,59]],
+     mel:[67,0,67,69,72,0,72,0, 76,0,74,72,74,0,0,0, 69,0,69,72,77,0,76,74, 74,0,72,71,72,0,0,0]},
+    {name:'栄光の入場行進',bpm:96,type:'square',vol:.055,k:'x...x...',s:'..x...xx',c:'........',chords:[[50,57,66],[43,50,59],[45,52,61],[50,57,66]],
+     mel:[74,0,0,74,78,0,81,0, 83,0,81,0,79,0,0,0, 81,0,79,78,76,0,78,79, 78,0,76,0,74,0,0,0]},
+    {name:'サンバ・ゴール',bpm:112,type:'triangle',vol:.15,k:'x..xx..x',s:'.xx.x.xx',c:'....x...',chords:[[45,52,60],[50,57,65],[43,50,59],[48,55,64]],
+     mel:[76,81,0,79,81,0,76,0, 77,0,81,77,0,74,77,0, 74,79,0,77,79,0,74,0, 76,0,72,76,79,0,84,0]},
+    {name:'ラストワンプレー',bpm:148,type:'square',vol:.05,k:'x.x.x.x.',s:'..x...x.',c:'.......x',chords:[[40,47,55],[48,55,60],[43,50,55],[50,57,62]],
+     mel:[64,71,64,72,64,74,72,71, 72,0,76,72,79,0,76,0, 74,0,71,74,79,0,83,0, 81,0,78,81,86,0,81,78]}
+  ];
+  function tone(m,at,len,type,vol){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+0.02);g.gain.exponentialRampToValueAtTime(0.0001,at+len);
+    o.connect(g);g.connect(out);o.start(at);o.stop(at+len+0.05);
+  }
+  function hit(at,freq,len,vol){
+    const n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;fl.type='bandpass';fl.frequency.value=freq;
+    g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(0.0001,at+len);
+    n.connect(fl);fl.connect(g);g.connect(out);n.start(at);n.stop(at+len);
+  }
+  // おまかせ：試合中は曲1と4、それ以外は曲2と3を2周ずつ交代
+  function choose(){
+    if(sel!=='auto')return +sel;
+    const play=typeof matchState!=='undefined'&&/playing|extraTime|penalties/.test(matchState);
+    const pair=play?[0,3]:[1,2];
+    if(!pair.includes(song))return pair[0];
+    return step>=64?pair[1-pair.indexOf(song)]:song;
+  }
+  function schedule(){
+    if(sel==='off'||!ac||ac.state!=='running')return;
+    if(next<ac.currentTime)next=ac.currentTime+0.05;
+    while(next<ac.currentTime+0.4){
+      const n=choose();if(n!==song){song=n;step=0;label();}
+      const t=T[song],d=30/t.bpm,i=step%32,b=i%8,c=t.chords[Math.floor(i/8)];
+      if(b===0)c.forEach(m=>tone(m,next,d*7.5,'sine',0.1));
+      if(b%2===0)tone(c[0]-12,next,d*1.4,'triangle',0.22);
+      if(t.mel[i])tone(t.mel[i],next,d*1.5,t.type,t.vol);
+      if(t.k[b]==='x')hit(next,90,0.16,1.6);
+      if(t.s[b]==='x')hit(next,2200,0.09,0.25);
+      if(t.c[b]==='x')hit(next,1200,0.07,0.6);
+      next+=d;step++;
+    }
+  }
+  const btn=document.createElement('button');btn.id='caBgm';btn.type='button';
+  btn.style.cssText='position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:52vw;padding:10px 14px;border-radius:30px;border:1px solid #64748b;background:#0f172ae6;color:#fff;font-weight:700;font-size:.75rem';
+  function label(){btn.textContent=sel==='off'?'🔇 BGM OFF':sel==='auto'?'🎵 おまかせ'+(song<0?'':'：'+T[song].name):'🎵 '+T[+sel].name;}
+  function wake(){
+    if(sel==='off')return;
+    try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=0.3;out.connect(ac.destination);
+        noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
+      if(ac.state!=='running')ac.resume();}catch(e){}
+  }
+  // タップで おまかせ→4曲→OFF の順に切替
+  btn.onclick=()=>{const order=['auto','0','1','2','3','off'];sel=order[(order.indexOf(sel)+1)%order.length];
+    try{localStorage.setItem(KEY,sel);}catch(e){}step=0;song=-1;label();if(sel==='off')ac?.suspend();else wake();};
+  label();document.body.appendChild(btn);
+  addEventListener('pointerdown',e=>{if(e.target!==btn)wake();},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac?.suspend();else wake();});
+  setInterval(schedule,100);
+})();
+</script>
 </body>
 </html>
 
