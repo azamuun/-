@@ -231,10 +231,18 @@ function api(path, m) {
   if (fails >= 10) return [429, { error: '失敗が多すぎます。1分後に試してください' }];
   if (!crypto.timingSafeEqual(sha(m.key), sha(ADMIN_KEY))) { fails++; return [403, { error: '管理キーが違います' }]; }
   if (m.action === 'add') {
-    const to = String(m.to || 'all').trim().toUpperCase().replace(/^ALL$/, 'all');
+    let to = String(m.to || 'all').trim().toUpperCase().replace(/^ALL$/, 'all');
+    let picked = null;
+    if (to === 'RANDOM') {
+      const list = [...players.values()];
+      if (!list.length) return [400, { error: 'まだ抽選できるプレイヤーがいません' }];
+      picked = list[crypto.randomInt(list.length)];
+      to = picked.code;
+    }
     if (to !== 'all' && !CODE_RE.test(to)) return [400, { error: 'フレンドコードの形式が違います' }];
     gifts.push({ ...m.gift, id: 'sv_' + Date.now() + crypto.randomBytes(3).toString('hex'), to });
     saveGifts();
+    if (picked) return [200, { gifts, players: [...players.values()].map(p => ({ code: p.code, name: p.name })), picked: { code: picked.code, name: picked.name } }];
   } else if (m.action === 'delete') {
     gifts = gifts.filter(g => g.id !== m.id);
     saveGifts();
