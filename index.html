@@ -7891,14 +7891,15 @@ function box(){
     document.querySelector('.ev-full')?.remove();
     const d=screen('');
     const render=()=>{
-      const items=[...lateHtml(),...ka3Html(),...cupHtml(),...evHtml(),...yHtml(),...(mWaiting()?[`<div class="pb-item"><div class="pb-mark"><span>監督</span></div><div class="pb-body"><b>森保監督お疲れ様キャンペーン</b><small>森保一監督・${mOpen()?'1/31 23:59 まで':'1月1日 0:00 解放'}</small></div><button class="ev-btn ev-small" data-m>受け取る</button></div>`]:[]),...gachas().map(g=>`<div class="pb-item"><div class="pb-mark"><span>${g.mark}</span></div><div class="pb-body"><b>${g.title}</b><small>${open()?'本日 23:59 まで':'1月1日 0:00 解放'}</small></div><button class="ev-btn ev-small" data-g="${g.key}" ${open()?'':'disabled'}>${open()?'引く':'準備中'}</button></div>`),
+      const items=[...(window.caGiftHtml?.()||[]),...lateHtml(),...ka3Html(),...cupHtml(),...evHtml(),...yHtml(),...(mWaiting()?[`<div class="pb-item"><div class="pb-mark"><span>監督</span></div><div class="pb-body"><b>森保監督お疲れ様キャンペーン</b><small>森保一監督・${mOpen()?'1/31 23:59 まで':'1月1日 0:00 解放'}</small></div><button class="ev-btn ev-small" data-m>受け取る</button></div>`]:[]),...gachas().map(g=>`<div class="pb-item"><div class="pb-mark"><span>${g.mark}</span></div><div class="pb-body"><b>${g.title}</b><small>${open()?'本日 23:59 まで':'1月1日 0:00 解放'}</small></div><button class="ev-btn ev-small" data-g="${g.key}" ${open()?'':'disabled'}>${open()?'引く':'準備中'}</button></div>`),
         ...pending().slice().reverse().map(x=>`<div class="pb-item"><div class="pb-mark"><span>${x.streak}日</span></div><div class="pb-body"><b>ログインボーナス ${yen(x.amount)}</b><small>${x.day.replace(/-/g,'/')}・${x.streak}日連続</small></div><button class="ev-btn ev-small" data-d="${x.day}">受取</button></div>`)];
       paint(d,`<div class="ev-kicker">PRESENT BOX</div><h1 class="ev-title">プレゼントボックス</h1><div class="ev-rule"></div>
         ${items.join('')||'<div class="ev-sub" style="padding:36px 0">受け取れるプレゼントはありません</div>'}
         <button class="ev-btn ev-ghost" data-close>閉じる</button>`);
     };
     d.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-      if('late' in b.dataset){takeLate();render();}
+      if(b.dataset.sg){window.caGiftTake(b.dataset.sg);render();}
+      else if('late' in b.dataset){takeLate();render();}
       else if('cup' in b.dataset){d.remove();kaScreen(CUP_KEY,cupOpen);}
       else if('ka' in b.dataset){d.remove();kaScreen();}
       else if('ka3' in b.dataset){d.remove();kaScreen(KA3_KEY,ka3Open);}
@@ -7908,6 +7909,7 @@ else if('m' in b.dataset){takeMori();render();}
 else if(b.dataset.d){takeLogin(b.dataset.d);render();}
       else if(b.dataset.g){const g=G.find(x=>x.key===b.dataset.g);d.remove();gacha(g);}
       else if('close' in b.dataset){d.remove();tick();}};
+    window.caGiftRefresh?.(()=>d.isConnected&&render());
     render();
   }
 
