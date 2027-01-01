@@ -1042,8 +1042,6 @@ window.natName=(name,code)=>N[name]||C[code]||code||'日本';})();</script>
       <button class="tab-btn" data-tab="camp" onclick="switchTab('camp')">⛺ キャンプ日程</button>
       <button class="tab-btn" data-tab="missions" onclick="switchTab('missions')">🎯 ミッション</button>
           <button class="tab-btn" data-tab="online" onclick="switchTab('online')">🌐 ONLINE ARENA</button>
-          <button class="tab-btn" data-tab="online-rank" onclick="switchTab('online-rank')">🏆 ランクマッチ</button>
-          <button class="tab-btn" data-tab="online-friend" onclick="switchTab('online-friend')">👥 フレンドマッチ</button>
     </nav>
 
     <main>
@@ -8165,9 +8163,11 @@ later(700,()=>d.onclick=end)})};})();</script>
       <canvas id="caLiveCanvas" width="840" height="420" style="width:100%;height:auto;border-radius:10px"></canvas>
       <div id="caLiveText" class="online-status"></div>
     </div>
-  </section>
-
-  <section id="tab-online-rank" class="tab-content online-tab-panel">
+    <div class="online-subtabs" role="tablist">
+      <button type="button" role="tab" class="online-subtab active" aria-selected="true" data-sub="rank" onclick="switchOnlineSub('rank')">🏆 ランクマッチ</button>
+      <button type="button" role="tab" class="online-subtab" aria-selected="false" data-sub="friend" onclick="switchOnlineSub('friend')">👥 フレンドマッチ</button>
+    </div>
+    <div id="caSub-rank" class="online-sub" role="tabpanel">
     <div class="online-card">
       <h2>🏆 ランクマッチ</h2>
       <p style="color:#a9b8cc">全国のプレイヤーと対戦してレートを上げよう。レートが近い相手を自動で検索します。</p>
@@ -8182,9 +8182,8 @@ later(700,()=>d.onclick=end)})};})();</script>
         <div class="online-actions"><button id="caOnlineQuick" class="btn btn-blue" style="font-size:1.05rem;padding:16px" onclick="CAOnline.quickMatch()">⚡ ランクマッチを開始</button></div>
       </div>
     </div>
-  </section>
-
-  <section id="tab-online-friend" class="tab-content online-tab-panel">
+    </div>
+    <div id="caSub-friend" class="online-sub" role="tabpanel" hidden>
     <div class="online-card">
       <h2>👥 フレンドマッチ</h2>
       <p style="color:#a9b8cc">フレンドを登録して、ルームコードやルーム一覧から対戦しよう。</p>
@@ -8207,6 +8206,7 @@ later(700,()=>d.onclick=end)})};})();</script>
       <input id="caOnlineRoom" placeholder="ルームコード" autocapitalize="characters" autocomplete="off" style="margin-top:12px">
       <div class="online-actions"><button class="btn btn-sec" onclick="CAOnline.joinRoom()">コードで参加</button></div>
     </div>
+    </div>
   </section>
 
 <style>
@@ -8217,6 +8217,9 @@ later(700,()=>d.onclick=end)})};})();</script>
 .online-tab-panel .online-check input{width:auto;margin:0}
 .online-tab-panel .online-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#64748b}
 .online-dot.is-online{background:#22c55e!important}.online-dot.is-searching,.online-dot.is-hosting{background:#facc15!important}.online-dot.is-playing{background:#f97316!important}
+.online-subtabs{display:flex;gap:6px;margin:16px 0 0;border-bottom:2px solid #3ee6a8}
+.online-subtab{flex:1;min-width:0;padding:12px 6px;font:inherit;font-weight:800;cursor:pointer;color:#a9b8cc;background:#081426;border:1px solid #34405a;border-bottom:0;border-radius:8px 8px 0 0}
+.online-subtab.active{color:#06121f;background:#3ee6a8;border-color:#3ee6a8}
 #caOnlineToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483000;width:min(92vw,420px);padding:12px 14px;border-radius:14px;background:#0b1a33;border:1px solid #7dd3c7;color:#fff;box-shadow:0 12px 32px #0008;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #caOnlineToast[hidden]{display:none}
 #caOnlineToast span{flex:1 1 100%}
@@ -8260,7 +8263,11 @@ later(700,()=>d.onclick=end)})};})();</script>
   if(actions)t.appendChild(button('閉じる',()=>{t.hidden=true;}));
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},ms||(actions?30000:3500));
  }
- function goOnlineTab(){if(typeof window.switchTab==='function')window.switchTab('online');}
+ function goOnlineTab(sub){if(typeof window.switchTab==='function')window.switchTab('online');if(sub)window.switchOnlineSub(sub);}
+ window.switchOnlineSub=name=>{
+  document.querySelectorAll('.online-subtab').forEach(b=>{const on=b.dataset.sub===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);});
+  document.querySelectorAll('.online-sub').forEach(p=>p.hidden=p.id!=='caSub-'+name);
+ };
  function quickLabel(){
   const b=$('caOnlineQuick');
   b.textContent=room?'対戦ルーム接続中':wantQueue?'✕ 検索をキャンセル':'⚡ ワンタップで対戦';
@@ -8322,7 +8329,7 @@ later(700,()=>d.onclick=end)})};})();</script>
     $('caOnlineOpponent').textContent='対戦相手：'+(o.name||o.id)+'（'+o.rating+' / '+rankOf(o.rating)+'）';
     roomInfo('接続完了！ ルーム '+room+'\n試合は自動で始まります。');profile(m.self);status(m.resumed?'対戦ルームに復帰しました。':'マッチ成立！ 対戦ルームに接続しました。');quickLabel();
     if(window.CAMatch)CAMatch.matched(m,{send,savedId,nick});
-    if(!m.resumed)toast('マッチ成立：'+(o.name||o.id),[['開く',goOnlineTab]]);break;}
+    if(!m.resumed)toast('マッチ成立：'+(o.name||o.id),[['開く',()=>goOnlineTab()]]);break;}
    case 'relay':if(window.CAMatch)CAMatch.relay(m.event);break;
    case 'finish-pending':status(m.mine?'終了を申請しました。相手の確認を待っています。':'相手が試合結果を送信しました。');break;
    case 'result':{const d=(m.changes&&m.changes[savedId])||0;status('対戦終了：レート '+(d>=0?'+':'')+d);profile(m.profiles&&m.profiles[savedId]);clearRoom('対戦が終了しました。');break;}
@@ -8332,7 +8339,7 @@ later(700,()=>d.onclick=end)})};})();</script>
    case 'rooms':renderRooms(m.rooms||[]);break;
    case 'friends':renderFriends(m);break;
    case 'friend-gone':friends=friends.filter(f=>f.code!==m.code);saveFriends();break;
-   case 'invite':if(!blocked.includes(m.from.code))toast(m.from.name+' から対戦の招待が届きました。',[['参加する',()=>{goOnlineTab();CAOnline.joinRoom(m.room);}]]);break;
+   case 'invite':if(!blocked.includes(m.from.code))toast(m.from.name+' から対戦の招待が届きました。',[['参加する',()=>{goOnlineTab('friend');CAOnline.joinRoom(m.room);}]]);break;
    case 'notice':toast(m.message);break;
    case 'replaced':replaced=true;status('別のタブまたは端末で接続されたため、この画面は停止しました。「今すぐ再接続」で戻せます。');break;
    case 'error':wantQueue=false;quickLabel();status('エラー：'+m.message);toast('エラー：'+m.message);break;
@@ -8347,7 +8354,7 @@ later(700,()=>d.onclick=end)})};})();</script>
   head.appendChild(el('strong',title));info.appendChild(head);info.appendChild(el('small',sub));
   const acts=el('div');buttons.forEach(b=>acts.appendChild(b));r.appendChild(info);r.appendChild(acts);return r;
  }
- function badge(n){const b=document.querySelector('.tab-btn[data-tab="online"]');if(b)b.textContent='🌐 ONLINE ARENA'+(n?' ('+n+')':'');}
+ function badge(n){const b=document.querySelector('.tab-btn[data-tab="online"]');if(b)b.textContent='🌐 ONLINE ARENA'+(n?' ('+n+')':'');const f=document.querySelector('.online-subtab[data-sub="friend"]');if(f)f.textContent='👥 フレンドマッチ'+(n?' ('+n+')':'');}
  let knownRequests=new Set();
  function renderFriends(m){
   const list=m.friends||[],reqs=(m.requests||[]).filter(r=>!blocked.includes(r.code));
@@ -8356,7 +8363,7 @@ later(700,()=>d.onclick=end)})};})();</script>
   reqs.forEach(r=>rq.appendChild(row(null,r.name||r.code,'フレンド申請が届いています',[
    button('承認',()=>addFriend(r.code,r.name),'btn-blue'),
    button('拒否',()=>{blocked.push(r.code);saveFriends();send({type:'friend-remove',code:r.code});})])));
-  if(reqs.some(r=>!knownRequests.has(r.code)))toast('フレンド申請が届いています。',[['確認する',goOnlineTab]]);
+  if(reqs.some(r=>!knownRequests.has(r.code)))toast('フレンド申請が届いています。',[['確認する',()=>goOnlineTab('friend')]]);
   knownRequests=new Set(reqs.map(r=>r.code));badge(reqs.length);
   const box=$('caFriendList');box.textContent='';
   const order={online:0,hosting:1,searching:2,playing:3,offline:4};
