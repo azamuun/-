@@ -7917,7 +7917,7 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
     {key:'ev0102',date:'1/2',title:'伝説のストライカー配布',note:'どちらか1人を選んで獲得',gem:2750,base:925000,pick:true,list:[
     ['三浦知良',92,'FW','JPN','1993 キングカズ','1993年の全盛期。華麗な突破と決定力で攻撃を引っ張る。得点2倍・アシスト1.5倍、総合力+3',3,2,1.5,'CF'],
     ['中山雅史',92,'FW','JPN','1998 魂のゴンゴール','1998年の全盛期。泥臭くゴール前に飛び込む。得点2.2倍・アシスト1.2倍、総合力+3',3,2.2,1.2,'CF']]},
-    {key:'ev0103',date:'1/3',title:'日本代表歴代CBガチャ',note:'全盛期の20人から1人（各5%）・無料1回',gem:4000,base:930000,pick:false,list:[
+    {key:'ev0103',date:'1/3',title:'日本代表歴代CB・GKガチャ',note:'全盛期の25人から1人（各4%）・無料1回',gem:4000,base:930000,pick:false,list:[
     ['吉田麻也',91,'DF','JPN','闘将キャプテン','落ち着いた統率で最終ラインを支える。得点1.3倍・アシスト1.2倍、総合力+2。守備固有：失点しにくさ+9%・ボール奪取+9%',2,1.3,1.2,'CB',0.09],
     ['中澤佑二',92,'DF','JPN','ボンバーヘッド','圧倒的な高さで空中戦を制する。得点1.6倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+10%・ボール奪取+10%',2,1.6,1.1,'CB',0.1],
     ['井原正巳',92,'DF','JPN','アジアの壁','鋭い読みで攻撃の芽を摘む。得点1.1倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+10%・ボール奪取+10%',2,1.1,1.1,'CB',0.1],
@@ -7937,7 +7937,12 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
     ['昌子源',88,'DF','JPN','世界に挑む対人守備','強力なストライカーにも食らいつく。得点1.1倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+6%・ボール奪取+6%',2,1.1,1.1,'CB',0.06],
     ['田中誠',87,'DF','JPN','堅実なスイーパー','的確なカバーで穴を作らない。得点1.1倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+5%・ボール奪取+5%',2,1.1,1.1,'CB',0.05],
     ['加藤久',87,'DF','JPN','頭脳派リーダー','冷静な判断で守備をまとめる。得点1.1倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+5%・ボール奪取+5%',2,1.1,1.1,'CB',0.05],
-    ['小村徳男',87,'DF','JPN','空中戦の番人','力強いヘディングで跳ね返す。得点1.4倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+5%・ボール奪取+5%',2,1.4,1.1,'CB',0.05]
+    ['小村徳男',87,'DF','JPN','空中戦の番人','力強いヘディングで跳ね返す。得点1.4倍・アシスト1.1倍、総合力+2。守備固有：失点しにくさ+5%・ボール奪取+5%',2,1.4,1.1,'CB',0.05],
+    ['川口能活',92,'GK','JPN','神懸かりセーブ','土壇場で決定機を止める。総合力+2。守備固有：失点しにくさ+10%',2,1,1,'GK',0.1],
+    ['楢﨑正剛',91,'GK','JPN','不動の守護神','安定した判断でゴールを守る。総合力+2。守備固有：失点しにくさ+9%',2,1,1,'GK',0.09],
+    ['川島永嗣',91,'GK','JPN','大舞台の闘志','大一番でビッグセーブを見せる。総合力+2。守備固有：失点しにくさ+9%',2,1,1,'GK',0.09],
+    ['松永成立',89,'GK','JPN','ドーハの砦','鋭い反応でシュートを弾く。総合力+2。守備固有：失点しにくさ+7%',2,1,1,'GK',0.07],
+    ['西川周作',88,'GK','JPN','精密キック','正確な配球で攻撃を始める。総合力+2。守備固有：失点しにくさ+6%',2,1,1.4,'GK',0.06]
     ]}];
   const evDay=e=>{const d=e.key==='ev0102'?'02':'03',n=Date.now();return n>=Date.parse(`2027-01-${d}T00:00:00+09:00`)&&n<Date.parse(`2027-01-${d}T00:00:00+09:00`)+864e5;};
   const evKey=e=>'clubAscend_'+e.key;
@@ -8091,7 +8096,7 @@ else if(b.dataset.d){takeLogin(b.dataset.d);render();}
   function evNews(){
     const info={
       ev0102:'伝説のストライカー配布！三浦知良(OVR92)か中山雅史(OVR92)のどちらか1人を選んで獲得。ガチャ石2750個付き',
-      ev0103:'日本代表歴代CBガチャ！全盛期の20人(最高OVR92)から1人を無料で1回。ガチャ石4000個付き'};
+      ev0103:'日本代表歴代CB・GKガチャ！全盛期の25人(最高OVR92)から1人を無料で1回。ガチャ石4000個付き'};
     const now=new Date(),fresh=[];
     EV.forEach(e=>{
       if(!info[e.key])return;
@@ -8393,7 +8398,7 @@ p=makePlayer(Date.now()+Math.floor(Math.random()*1e6),c.pos,c.o,state.club.name,
 function up(p){for(const k in p.attrs)p.attrs[k]=clamp100(p.attrs[k]+1);Object.assign(p,computePlayerMetrics(p))}
 function done(){recalcRating();renderAll();saveGame();render()}
 window.stPull=(k,n)=>{if(!live())return alert('1/1 0:00から開催');if(k==='jp'&&!jpLive())return alert('日本代表 現役＆レジェンドガチャは2027/1/1 10:00〜1/7 23:59の開催です');const g=G[k],cost=n>1?g.ten:g.one,s=S();if(s.gem<cost)return alert('ガチャ石が足りません');s.gem-=cost;count('pull',n);const res=Array.from({length:n},(_,i)=>give(draw(g,n===10&&i===9)));done();window.stDraw(res,k)};
-window.stItem=()=>{const s=S(),p=state.players[$('stSel').value];if(!p||s.item<1)return;s.item--;up(p);count('item');done()};
+window.stItem=()=>{const s=S(),p=state.players[$('stSel').value];if(!p||s.item<1||window.caNoItem?.(p))return;s.item--;up(p);count('item');done()};
 window.stClaim=(t,i)=>{const s=S(),m=M[t][i],o=s.ms[t];if(o.got[i]||(o.c[m[0]]||0)<m[2])return;o.got[i]=1;s.gem+=m[3];done()};
 let tab='d',gachaTab='normal';window.stTab=t=>{tab=t;render()};window.stGachaTab=t=>{gachaTab=t;render()};
 function render(){
@@ -8438,7 +8443,7 @@ function render(){
  </div>`;
  const squad=$('tab-squad');
  if(squad&&!squad.querySelector('#stTrainingPanel'))squad.insertAdjacentHTML('beforeend','<div class="card" id="stTrainingPanel"><h2>🧪 育成アイテム（OVR+1）</h2><p style="font-size:.8rem;color:var(--muted);margin:4px 0 10px">所持数：<b id="stItemCount">0</b> 個</p><select id="stSel" style="max-width:100%"></select> <button class="btn" onclick="stItem()">育成アイテムを使う</button></div>');
- const sel=$('stSel');if(sel){const keep=sel.value;sel.innerHTML=state.players.map((p,i)=>`<option value="${i}">${p.name}（OVR ${p.ovr}）</option>`).join('');if(keep!==''&&state.players[+keep])sel.value=keep;const c=$('stItemCount');if(c)c.textContent=s.item;}
+ const sel=$('stSel');if(sel){const keep=sel.value;sel.innerHTML=state.players.map((p,i)=>window.caNoItem?.(p)?'':`<option value="${i}">${p.name}（OVR ${p.ovr}）</option>`).join('');if(keep!==''&&state.players[+keep]&&!window.caNoItem?.(state.players[+keep]))sel.value=keep;const c=$('stItemCount');if(c)c.textContent=s.item;}
  const missions=$('tab-missions');
  if(missions&&!missions.querySelector('#stMissionPanel'))missions.insertAdjacentHTML('afterbegin','<div class="card mission-gem-panel" id="stMissionPanel"><div class="mission-gem-head"><span>💎 REWARD CENTER</span><h2>ガチャ石ミッション</h2><p>ミッションを達成して、次のスカウトに備えよう。</p></div><div id="stMissionContent"></div></div>');
  const mp=$('stMissionPanel');if(mp&&mp.parentElement===missions&&missions.firstElementChild!==mp)missions.insertBefore(mp,missions.firstElementChild);
@@ -8551,15 +8556,15 @@ later(700,()=>d.onclick=end)})};})();</script>
     <div id="caSub-rank" class="online-sub" role="tabpanel">
     <div class="online-card">
       <h2>🏆 ランクマッチ</h2>
-      <p style="color:#a9b8cc">全国のプレイヤーと対戦してレートを上げよう。レートが近い相手を自動で検索します。</p>
+      <p style="color:#a9b8cc">全国のプレイヤーと対戦して星を集めよう。1勝で星1つ、3連勝ごとに星+1、星3つで次のランクへ。</p>
       <div class="online-grid" style="margin-top:12px">
         <div class="online-stat">現在のランク<br><strong id="caOnlineRank">未接続</strong></div>
-        <div class="online-stat">レート<br><strong id="caOnlineRating">---</strong></div>
+        <div class="online-stat">星<br><strong id="caOnlineRating">---</strong></div>
         <div class="online-stat">通算成績<br><strong id="caOnlineRecord">0勝 0敗 0分</strong></div>
       </div>
       <div style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(37,99,235,.12);border:1px solid rgba(56,189,248,.25)">
         <h3>⚔️ 対戦相手を検索</h3>
-        <p style="color:#a9b8cc;font-size:.78rem;margin-top:4px">レートが近いプレイヤーとマッチングします。</p>
+        <p style="color:#a9b8cc;font-size:.78rem;margin-top:4px">実力の近いプレイヤーとマッチングします。</p><button class="btn btn-blue" style="width:100%;padding:14px" onclick="caAiMatch()">🤖 AI戦（すぐに結果が出ます）</button><p style="color:#a9b8cc;font-size:.75rem;margin-top:6px">ランク：アマチュア → セミプロ → プロ → ワールドクラス → レジェンド → FCチャンピオン。負けても星は減りません。シーズンは毎月1日にリセットされ、最終ランクの報酬は次のシーズンに届きます。</p>
         <div class="online-actions"><button id="caOnlineQuick" class="btn btn-blue" style="font-size:1.05rem;padding:16px" onclick="CAOnline.quickMatch()">⚡ ランクマッチを開始</button></div>
       </div>
     </div>
@@ -8620,8 +8625,29 @@ later(700,()=>d.onclick=end)})};})();</script>
  let retry=0,retryTimer=null,connectTimer=null,toastTimer=null,lastSeen=0,sentClub='',savedClub=null,pendingJoin=null;
  const has=f=>features.includes(f);
  /* レート1000ごとのランク */
- const RANKS=['ルーキー','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤモンド','マスター'];
- const rankOf=r=>RANKS[Math.max(0,Math.min(RANKS.length-1,Math.floor((+r||0)/1000)))];
+ const RANKS=[
+  'アマチュア III','アマチュア II','アマチュア I',
+  'セミプロ III','セミプロ II','セミプロ I',
+  'プロ V','プロ IV','プロ III','プロ II','プロ I',
+  'ワールドクラス V','ワールドクラス IV','ワールドクラス III','ワールドクラス II','ワールドクラス I',
+  'レジェンド V','レジェンド IV','レジェンド III','レジェンド II','レジェンド I',
+  'FCチャンピオン'
+ ];
+ const rankIndex=r=>Math.max(0,Math.min(RANKS.length-1,Math.floor((+r||0)/1000)));
+ const rankOf=r=>{
+  const i=rankIndex(r);
+  if(i===21){const stars=Math.max(0,Math.min(50,Math.floor(((+r||0)-21000)/200)));return 'FCチャンピオン'+(stars?' ★'+stars:'');}
+  return RANKS[i];
+ };
+ const rankMeta=r=>{
+  const i=rankIndex(r);
+  if(i<=2)return {icon:'◈',cls:'amateur'};
+  if(i<=5)return {icon:'⬟',cls:'semi-pro'};
+  if(i<=10)return {icon:'⬢',cls:'pro'};
+  if(i<=15)return {icon:'✦',cls:'world-class'};
+  if(i<=20)return {icon:'✧',cls:'legendary'};
+  return {icon:'♛',cls:'fc-champion'};
+ };
  const saveFriends=()=>{store.set('ca_online_friends',JSON.stringify(friends));store.set('ca_online_blocked',JSON.stringify(blocked));};
 
  /* クラブ名とOVRは読み取りのみ（セーブデータは変更しない） */
@@ -8654,7 +8680,11 @@ later(700,()=>d.onclick=end)})};})();</script>
   b.textContent=room?'対戦ルーム接続中':wantQueue?'✕ 検索をキャンセル':'⚡ ワンタップで対戦';
   b.disabled=!!room;
  }
- function profile(p){if(!p)return;$('caOnlineRank').textContent=rankOf(p.rating);$('caOnlineRating').textContent=p.rating;$('caOnlineRecord').textContent=`${p.wins}勝 ${p.losses}敗 ${p.draws}分`;}
+ function profile(p){
+  if(!p)return;
+  window.caWins=p.wins;window.CAStars&&CAStars.render();
+  $('caOnlineRecord').textContent=`${p.wins}勝 ${p.losses}敗 ${p.draws}分`;
+ }
  function clearRoom(msg){room=null;if(window.CAMatch)CAMatch.abort();$('caOnlineOpponent').textContent='対戦相手：未接続';roomInfo(msg||'マッチング後にルーム情報が表示されます。');quickLabel();}
  function send(o){if(!ws||ws.readyState!==1||!ready){status('接続を待っています。自動で再接続します…');connect();return false;}ws.send(JSON.stringify(o));return true;}
 
@@ -8707,13 +8737,13 @@ later(700,()=>d.onclick=end)})};})();</script>
    case 'cancelled':wantQueue=false;quickLabel();status('マッチングをキャンセルしました。');break;
    case 'room-created':wantQueue=false;room=m.room;$('caOnlineRoom').value=m.room;roomInfo('ルームコード：'+m.room+'\nフレンドにコードを共有してください。');status('ルームを作成しました。相手の参加を待っています。');quickLabel();break;
    case 'matched':{wantQueue=false;room=m.room;const o=m.opponent||{};
-    $('caOnlineOpponent').textContent='対戦相手：'+(o.name||o.id)+'（'+o.rating+' / '+rankOf(o.rating)+'）';
+    $('caOnlineOpponent').textContent='対戦相手：'+(o.name||o.id)+'';
     roomInfo('接続完了！ ルーム '+room+'\n試合は自動で始まります。');profile(m.self);status(m.resumed?'対戦ルームに復帰しました。':'マッチ成立！ 対戦ルームに接続しました。');quickLabel();
     if(window.CAMatch)CAMatch.matched(m,{send,savedId,nick});
     if(!m.resumed)toast('マッチ成立：'+(o.name||o.id),[['開く',()=>goOnlineTab()]]);break;}
    case 'relay':if(window.CAMatch)CAMatch.relay(m.event);break;
    case 'finish-pending':status(m.mine?'終了を申請しました。相手の確認を待っています。':'相手が試合結果を送信しました。');break;
-   case 'result':{const d=(m.changes&&m.changes[savedId])||0;status('対戦終了：レート '+(d>=0?'+':'')+d);profile(m.profiles&&m.profiles[savedId]);clearRoom('対戦が終了しました。');break;}
+   case 'result':{const d=(m.changes&&m.changes[savedId])||0;const before=window.caWins,after=m.profiles&&m.profiles[savedId]&&m.profiles[savedId].wins;const add=CAStars.result(after>before?'win':'other');status('対戦終了：'+(add?'星+'+add:'星の増減なし'));profile(m.profiles&&m.profiles[savedId]);clearRoom('対戦が終了しました。');break;}
    case 'opponent-away':status('相手の接続が切れました。復帰を待っています…');if(window.CAMatch)CAMatch.pause(true);break;
    case 'opponent-back':status('相手が復帰しました。');if(window.CAMatch)CAMatch.pause(false);break;
    case 'opponent-left':status('相手が切断しました。');clearRoom();break;
@@ -8754,13 +8784,13 @@ later(700,()=>d.onclick=end)})};})();</script>
    if(f.mutual&&f.status==='hosting'&&f.room)acts.push(button('参加',()=>CAOnline.joinRoom(f.room),'btn-blue'));
    else if(f.mutual&&f.status==='online')acts.push(button('招待',()=>invite(f.code),'btn-blue'));
    acts.push(button('削除',()=>{if(!confirm(name+' をフレンドから削除しますか？'))return;friends=friends.filter(x=>x.code!==f.code);blocked.push(f.code);saveFriends();send({type:'friend-remove',code:f.code});}));
-   box.appendChild(row(f.mutual?f.status:'offline',name,f.mutual?`${LABEL[f.status]}${f.rating?' ・ レート '+f.rating:''} ・ ${f.code}`:'承認待ち ・ '+f.code,acts));
+   box.appendChild(row(f.mutual?f.status:'offline',name,f.mutual?`${LABEL[f.status]} ・ ${f.code}`:'承認待ち ・ '+f.code,acts));
   });
   if(!list.length)box.appendChild(el('div','まだフレンドがいません。コードを交換して申請しましょう。','online-status'));
  }
  function renderRooms(rooms){
   const box=$('caRoomList');box.textContent='';
-  rooms.forEach(r=>box.appendChild(row('hosting',(r.friend?'👥 ':'')+r.name,`レート ${r.rating}（${rankOf(r.rating)}）${r.ovr?' ・ OVR '+r.ovr:''} ・ ${r.code}`,
+  rooms.forEach(r=>box.appendChild(row('hosting',(r.friend?'👥 ':'')+r.name,`${r.ovr?'OVR '+r.ovr+' ・ ':''}${r.code}`,
    r.mine?[el('small','あなたのルーム')]:[button('参加',()=>CAOnline.joinRoom(r.code),'btn-blue')])));
   if(!rooms.length)box.appendChild(el('div','募集中のルームはありません。','online-status'));
  }
@@ -8833,6 +8863,24 @@ later(700,()=>d.onclick=end)})};})();</script>
  const safeTeam=t=>t&&typeof t==='object'?{nick:text(t.nick,12),club:text(t.club,30)||'相手クラブ',ovr:num(t.ovr,1,99,70),c1:color(t.c1,'#2563eb'),c2:color(t.c2,'#0f172a'),formation:FORMATIONS[t.formation]?t.formation:'4-4-2'}:null;
  const label=t=>t.nick?t.nick+'（'+t.club+'）':t.club;
  const relay=e=>S&&S.api.send({type:'relay',event:e});
+ /* 両チームのユニフォーム色が近い場合、相手側を視認性の高い色へ自動変更 */
+ const hexRgb=h=>{const v=String(h||'').replace('#','');if(!/^[0-9a-f]{6}$/i.test(v))return[37,99,235];return[parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)];};
+ const kitDistance=(a,b)=>{const x=hexRgb(a),y=hexRgb(b);return Math.sqrt(x.reduce((n,v,i)=>n+(v-y[i])**2,0));};
+ function resolveKitCollision(mine,other){
+  if(!mine||!other)return other;
+  const close=kitDistance(mine.c1,other.c1)<105 || kitDistance(mine.c2,other.c2)<82 ||
+    (kitDistance(mine.c1,other.c2)<72 && kitDistance(mine.c2,other.c1)<72);
+  if(!close)return other;
+  const palette=[
+   {c1:'#f97316',c2:'#431407'},
+   {c1:'#facc15',c2:'#422006'},
+   {c1:'#ec4899',c2:'#500724'},
+   {c1:'#22d3ee',c2:'#164e63'}
+  ];
+  const seed=Array.from(String(other.club||'opponent')).reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+  const pick=palette[seed%palette.length];
+  return {...other,c1:pick.c1,c2:pick.c2,kitAutoChanged:true};
+ }
  const say=t=>{$('caLiveText').textContent=t;};
  function hello(){
   if(!S||S.phase!=='wait')return;
@@ -8931,7 +8979,7 @@ later(700,()=>d.onclick=end)})};})();</script>
   relay(e){
    if(!S||!e||typeof e!=='object')return;
    if(e.k==='hi'&&e.n!==nonce){
-    const t=safeTeam(e.team);if(!t)return;
+    let t=safeTeam(e.team);if(!t)return; t=resolveKitCollision(myTeam(),t);
     if(S.host===false&&S.peer!==e.n){S.host=null;S.phase='wait';S.snap=null;} // ホストが再読み込みした
     S.peer=e.n;S.opp=t;
     if(S.host===null)S.host=e.host?false:nonce>e.n;
@@ -9042,4 +9090,99 @@ later(700,()=>d.onclick=end)})};})();</script>
 #tab-online #caFriendList,#tab-online #caFriendRequests,#tab-online #caRoomList{margin-top:9px}
 @media(max-width:480px){#tab-online.online-tab-panel{padding:9px}#tab-online .online-card{padding:14px;border-radius:15px}#tab-online .online-grid{gap:6px}#tab-online .online-stat{padding:10px 6px!important;font-size:.62rem}#tab-online .online-stat strong{font-size:.9rem}#tab-online .online-actions button{min-width:110px;font-size:.76rem}}
 
+
+/* ONLINE RANK CRESTS — FC-style tier identity */
+#tab-online #caOnlineRank{display:inline-flex;align-items:center;vertical-align:middle;min-height:35px}
+.ca-rank-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(115deg,#182437,#0a1220);box-shadow:0 4px 14px #0005,inset 0 1px #ffffff18;color:#f8fafc;white-space:nowrap}
+.ca-rank-emblem{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-size:17px;font-weight:1000;line-height:1;background:radial-gradient(circle at 35% 25%,#fff8,transparent 42%),linear-gradient(145deg,#64748b,#1e293b);border:1px solid #ffffff55;color:#fff;text-shadow:0 1px 3px #000;box-shadow:0 2px 6px #0008}
+.ca-rank-name{font-size:.88rem;font-weight:950;letter-spacing:.025em}
+.ca-rank-badge.rookie{border-color:#94a3b855}.ca-rank-badge.rookie .ca-rank-emblem{background:linear-gradient(145deg,#cbd5e1,#475569);color:#172033}
+.ca-rank-badge.bronze{border-color:#b7794d99}.ca-rank-badge.bronze .ca-rank-emblem{background:linear-gradient(145deg,#f0b47c,#854d2a)}
+.ca-rank-badge.silver{border-color:#cbd5e199}.ca-rank-badge.silver .ca-rank-emblem{background:linear-gradient(145deg,#f8fafc,#64748b);color:#1e293b}
+.ca-rank-badge.gold{border-color:#facc1599}.ca-rank-badge.gold .ca-rank-emblem{background:linear-gradient(145deg,#fff3a6,#b7791f);color:#422006}
+.ca-rank-badge.platinum{border-color:#67e8f999}.ca-rank-badge.platinum .ca-rank-emblem{background:linear-gradient(145deg,#cffafe,#0e7490);color:#083344}
+.ca-rank-badge.diamond{border-color:#a5b4fcaa}.ca-rank-badge.diamond .ca-rank-emblem{background:linear-gradient(145deg,#e0e7ff,#6366f1);color:#1e1b4b}
+.ca-rank-badge.master{border-color:#fbbf24}.ca-rank-badge.master .ca-rank-emblem{background:linear-gradient(145deg,#fff1b8,#a16207);color:#451a03;box-shadow:0 0 15px #fbbf2477}
+@media(prefers-reduced-motion:no-preference){.ca-rank-emblem{animation:caRankGlow 3s ease-in-out infinite}@keyframes caRankGlow{50%{filter:brightness(1.2);box-shadow:0 0 12px currentColor}}}
+
+/* FC MOBILE DIVISION RIVALS rank emblems */
+.ca-rank-badge.amateur .ca-rank-emblem{background:linear-gradient(145deg,#e2e8f0,#64748b);color:#0f172a}
+.ca-rank-badge.semi-pro{border-color:#94a3b8aa}.ca-rank-badge.semi-pro .ca-rank-emblem{background:linear-gradient(145deg,#d1d5db,#475569)}
+.ca-rank-badge.pro{border-color:#c084fcaa}.ca-rank-badge.pro .ca-rank-emblem{background:linear-gradient(145deg,#e9d5ff,#7e22ce);color:#3b0764}
+.ca-rank-badge.world-class{border-color:#38bdf8bb}.ca-rank-badge.world-class .ca-rank-emblem{background:linear-gradient(145deg,#bae6fd,#0369a1);color:#082f49}
+.ca-rank-badge.legendary{border-color:#f59e0bbb;box-shadow:0 0 12px #f59e0b22}.ca-rank-badge.legendary .ca-rank-emblem{background:linear-gradient(145deg,#fde68a,#b45309);color:#451a03}
+.ca-rank-badge.fc-champion{border-color:#fbbf24;box-shadow:0 0 18px #fbbf2455,inset 0 0 12px #fbbf2418}.ca-rank-badge.fc-champion .ca-rank-emblem{background:linear-gradient(145deg,#fff7cc,#f59e0b,#78350f);color:#451a03;box-shadow:0 0 15px #fbbf24aa}
 </style>
+
+<style>
+.bx-team-art{min-height:0!important}
+.bx-team-art>img{position:static!important;display:block;width:100%!important;height:auto!important;object-fit:contain!important}
+.bx-art-shade{display:none!important}
+#tab-limited .bx-art-heading,.bx-art-heading{position:static!important;padding:12px 15px}
+[data-aura="jp"]{--a:#38bdf8}[data-aura="wd"]{--a:#fbbf24}[data-aura="jl"]{--a:#34d399}[data-aura="ev"]{--a:#f472b6}
+#squadGrid [data-aura]:not([data-aura=""]){border:2px solid var(--a)!important;box-shadow:0 0 16px var(--a),inset 0 0 22px color-mix(in srgb,var(--a) 30%,transparent)!important}
+.aura-tag{color:var(--a);font-weight:800;font-size:.72rem;margin-bottom:4px}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const live=()=>{const o=$('startOverlay');return !!(o&&getComputedStyle(o).display==='none'&&state.club&&state.players?.length)};
+const RANKS='アマチュア III,アマチュア II,アマチュア I,セミプロ III,セミプロ II,セミプロ I,プロ V,プロ IV,プロ III,プロ II,プロ I,ワールドクラス V,ワールドクラス IV,ワールドクラス III,ワールドクラス II,ワールドクラス I,レジェンド V,レジェンド IV,レジェンド III,レジェンド II,レジェンド I,FCチャンピオン'.split(',');
+const KEY='ca_stars_v1';
+const month=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,7);
+const save=s=>localStorage.setItem(KEY,JSON.stringify(s));
+const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{stars:0,streak:0};
+ if(!s.season){s.season=month();save(s)}
+ if(s.season<month()){if(s.played||s.stars)(s.pending=s.pending||[]).push({season:s.season,stars:s.stars});Object.assign(s,{season:month(),stars:0,streak:0,played:false});save(s)}
+ return s};
+const idx=s=>Math.min(21,Math.floor(s/3));
+const label=s=>idx(s)<21?RANKS[idx(s)]+' '+'★'.repeat(s%3)+'☆'.repeat(3-s%3):'FCチャンピオン ★'+(s-63);
+const JL=new Set('ジーコ,中村憲剛,佐藤寿人,楢﨑正剛,小笠原満男,大久保嘉人,ストイコビッチ,阿部勇樹,ドゥンガ,田中マルクス闘莉王,前田遼一,ジュニーニョ,ワシントン'.split(','));
+const JP=new Set('川口能活,内田篤人,中澤佑二,井原正巳,長友佑都,中田英寿,長谷部誠,中村俊輔,本田圭佑,三浦知良,釜本邦茂,中山雅史,稲本潤一,遠藤保仁,小野伸二,吉田麻也'.split(','));
+const kind=p=>{const n=String(p.name).replace(/\s/g,'');if(p.id>=930000&&p.id<940000)return 'jp';return JL.has(n)?'jl':JP.has(n)||(p.legend&&p.nat==='JPN')?'jp':p.legend?'wd':(p.id>=900000&&p.id<1000000)?'ev':''};
+
+const CH5='オーウェン:FW:88,ドログバ:FW:89,カンナバーロ:DF:90,ネドベド:MF:91,ラウル:FW:92,シェフチェンコ:FW:93,イブラヒモビッチ:FW:94,フィーゴ:MF:95,ロマーリオ:FW:96,ガリンシャ:FW:97'.split(',').map(x=>x.split(':'));
+const T=[['アマチュア',300,'マケレレ:MF:78'],['セミプロ',600,'スコールズ:MF:80'],['プロ',1000,'チェフ:GK:82'],['ワールドクラス',1500,'アグエロ:FW:84'],['レジェンド',2000,'スアレス:FW:86'],['FCチャンピオン',3000,null]];
+function prize(i,x){const[n,pos,o]=x;let p=state.players.find(q=>q.name===n);
+ if(!p){p=makePlayer(980000+i,pos,+o,state.club.name,state.club.league);p.name=n;p.nat='';for(const k in p.attrs)p.attrs[k]=+o;state.players.push(p)}
+ Object.assign(p,{legend:true,permanent:true,contractYears:999},computePlayerMetrics(p));return `${n}（OVR${o}）`}
+function rewards(){if(!live())return;const s=load(),q=s.pending||[];if(!q.length)return;
+ const st=state.st||(state.st={gem:0,item:0,titles:state.j1Titles||0,ms:{}}),got=[];
+ for(const e of q){const r=idx(e.stars),t=[2,5,10,15,20,21].findIndex(m=>r<=m),[name,gem,pl]=T[t];
+  const j=Math.min(9,Math.floor(Math.max(0,e.stars-63)/5));
+  const who=t<5?prize(10+t,pl.split(':')):prize(j,CH5[j]);st.gem+=gem;st.item+=t;
+  got.push(`${e.season}シーズン ${label(e.stars)}（${name}）\n${who}・ガチャ石${gem}・育成アイテム${t}`)}
+ s.pending=[];save(s);recalcRating();renderAll();saveGame();alert('🏆 シーズン報酬\n'+got.join('\n\n'))}
+function render(){const s=load(),r=$('caOnlineRank'),n=$('caOnlineRating');
+ if(r)r.textContent=label(s.stars);if(n)n.textContent='★'+s.stars+(s.streak?`（${s.streak}連勝中）`:'')}
+function result(o){const s=load();let add=0;
+ if(o==='win'){s.streak++;add=1;if(s.streak%3===0)add=2}else s.streak=0;
+ s.stars+=add;s.played=true;save(s);render();return add}
+window.caNoItem=p=>!!(p.legend||p.permanent||p.limit||(p.id>=900000&&p.id<1000000));
+function items(){const st=state.st;if(!st||state.itemGift1)return;st.item+=3;state.itemGift1=true;saveGame();alert('🎁 育成アイテム（OVR+1）を3個配布しました\nガチャ・配布で獲得した選手には使えません')}
+window.CAStars={render,result,label:()=>label(load().stars)};
+
+const pois=l=>{let k=0,p=1,e=Math.exp(-l);do{k++;p*=Math.random()}while(p>e);return k-1};
+window.caAiMatch=()=>{if(!live())return alert('先にクラブのデータを読み込んでください');
+ const opp=Math.min(91,62+idx(load().stars)*1.7|0),d=(state.rating-opp)*.05,a=pois(Math.max(.3,1.4+d)),b=pois(Math.max(.3,1.4-d));
+ const add=result(a>b?'win':a<b?'loss':'draw');
+ alert(`AI戦（相手OVR ${opp}）\n${state.club.name} ${a} - ${b} AI\n${add?'星+'+add:'星の増減なし'}\n現在：${label(load().stars)}`)};
+
+function boost(){if(!live())return;let ch=false;
+ for(const p of state.players){if(!kind(p))continue;
+  if(!p.boost||!(p.boost in p.attrs))p.boost=Object.keys(p.attrs).sort((a,b)=>p.attrs[b]-p.attrs[a])[0];
+  if(p.attrs[p.boost]<105){p.attrs[p.boost]=105;Object.assign(p,computePlayerMetrics(p));ch=true}}
+ if(ch){recalcRating();renderAll();saveGame()}}
+const NAME={jp:'🇯🇵 日本歴代レジェンド',wd:'👑 世界レジェンド',jl:'⚽ Jリーグレジェンド',ev:'🎁 イベント選手'};
+function aura(){document.querySelectorAll('#squadGrid .unit-card:not([data-aura])').forEach(c=>{
+ const m=c.querySelector('[onclick^="showPlayerDetail"]')?.getAttribute('onclick').match(/\d+/);
+ const p=m&&state.players.find(x=>x.id==m[0]);c.dataset.aura=p?kind(p):'';
+ if(p&&kind(p))c.insertAdjacentHTML('afterbegin',`<div class="aura-tag">${NAME[kind(p)]}　🚀ブースター</div>`)})}
+function missions(){const st=state.st;if(!st?.ms)return;
+ for(const[t,g,n]of[['d',500,'デイリー'],['w',750,'ウィークリー'],['m',1000,'マンスリー']]){const o=st.ms[t];
+  if(o&&!o.bonus&&Object.values(o.got).filter(Boolean).length>=7){o.bonus=true;st.gem+=g;saveGame();alert(`💎 ${n}ミッション全クリア！ガチャ石${g}個を獲得`)}}
+ const h=document.querySelector('#stMissionPanel .mission-gem-head');
+ if(h&&!h.querySelector('.all-bonus'))h.insertAdjacentHTML('beforeend','<p class="all-bonus">全クリ報酬（全て受け取ると獲得）：デイリー500／ウィークリー750／マンスリー1000</p>')}
+setInterval(()=>{render();aura();if(live()){boost();missions();rewards();items()}},1500);
+})();
+</script>
