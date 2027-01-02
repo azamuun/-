@@ -10315,6 +10315,116 @@ try{
 .ca-evo-footer button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:390px){.ca-evo-material-grid{grid-template-columns:1fr}.ca-action-badge{width:32px;height:32px}}
 </style>
+<script id="ca-korea-player-system-v11">
+(function(){
+ const CUM=[0,2,4,7,10,13,16,19,22,25,28,31,34,39,48,60];
+ const MAX=[0,100,100,100,100,100,100,60,50,40,30,24,18,12,4,2];
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const base=p=>Number(p.baseOvr||p.originalOvr||p.initialOvr||p.ovr||60);
+ const posGroup=p=>p.pos==='GK'?'GK':['DF','LB','RB','CB','LCB','RCB','LWB','RWB'].includes(p.pos)?'DEF':['MF','CM','CDM','CAM','LM','RM'].includes(p.pos)?'MID':'ATT';
+ const skillDefs=[
+  ['pace','スピード','speed'],['finishing','決定力','shoot'],['passing','パス','offense'],
+  ['dribbling','ドリブル','dribble'],['defending','守備','defense'],['physical','フィジカル','physical']
+ ];
+ const evoBadge=p=>{const n=Math.max(0,Math.min(14,Number(p.evolutionLevel)||0));return (window.CA_EVO_BADGES||[])[n]||''};
+ const clubName=p=>p.club||p.team||p.clubName||p.teamName||'所属クラブ';
+ const nat=p=>{try{return natName(p.name,p.nat)||p.nat||''}catch(e){return p.nat||''}};
+ const attrKeys=p=>p.pos==='GK'?['saving','collapsing','sense','reflex','judgment','catching']:['speed','shoot','offense','dribble','defense','physical'];
+ const statLabels={speed:'PAC',shoot:'SHO',offense:'PAS',dribble:'DRI',defense:'DEF',physical:'PHY',saving:'DIV',collapsing:'HAN',sense:'KIC',reflex:'REF',judgment:'SPD',catching:'POS'};
+ const refresh=p=>{Object.assign(p,computePlayerMetrics(p));};
+ const persist=()=>{try{saveGame();recalcRating();}catch(e){console.warn('save failed',e)}};
+
+ // Korea-style card presentation and growth hub.
+ const style=document.createElement('style');style.id='ca-korea-player-system-v11';style.textContent=`
+ #squadGrid.ca-player-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+ .ca-player-card{isolation:isolate;border-radius:16px;background:linear-gradient(155deg,#142b4b,#070d1b 76%);border:2px solid var(--kc-border,#b98a42);box-shadow:0 10px 28px #0009,inset 0 0 26px #fff1;overflow:hidden}
+ .ca-player-card:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 8%,var(--kc-glow,#fbbf24),transparent 65%);opacity:.22}
+ .ca-player-card.kc-evo-high{--kc-border:#c084fc;--kc-glow:#a855f7}.ca-player-card.kc-special{--kc-border:#f5d16c;--kc-glow:#f59e0b}.ca-player-card.kc-booster{--kc-border:#67e8f9;--kc-glow:#06b6d4}
+ .kc-card-head{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 11px 0;min-height:58px}
+ .kc-ovr{font-size:30px;font-weight:1000;line-height:.95;color:#fff6d9;text-shadow:0 2px 9px #000}.kc-pos{font-size:12px;font-weight:1000;color:#fff;letter-spacing:.08em;margin-top:4px}.kc-country-club{font-size:9px;color:#dbeafe;line-height:1.35;margin-top:4px;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .kc-class{font-size:9px;letter-spacing:.1em;color:#fde68a;font-weight:1000;text-align:right;max-width:90px}
+ .kc-photo{height:156px;margin:0 8px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#183a61,#081326);border:1px solid #ffffff2c;border-radius:9px 9px 2px 2px}.kc-photo img{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+ .kc-name{text-align:center;font-size:14px;font-weight:1000;padding:7px 4px 2px;color:#fff;text-shadow:0 2px 5px #000}.kc-meta{text-align:center;color:#cbd5e1;font-size:9px;padding-bottom:6px}
+ .kc-six{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 9px;background:#020817b8;border-block:1px solid #ffffff24}.kc-stat{text-align:center;font-size:9px;color:#b8c8dc}.kc-stat b{display:block;color:#fff;font-size:13px}
+ .kc-progress{padding:8px 10px 5px;font-size:10px;color:#e2e8f0}.kc-bar{height:5px;background:#1e293b;border-radius:10px;overflow:hidden;margin-top:5px}.kc-bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#facc15);box-shadow:0 0 8px #38bdf8}
+ .kc-growth-line{display:flex;justify-content:space-between;gap:4px;font-size:9px;color:#fde68a;margin-top:5px}
+ .kc-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px 8px 9px}.kc-actions button{min-width:0;border:1px solid #ffffff38;border-radius:8px;padding:7px 3px;background:linear-gradient(180deg,#263d5e,#0d1729);color:#fff;font-weight:900;font-size:10px}.kc-actions button:first-child{border-color:#60a5fa}.kc-actions button:nth-child(2){border-color:#22d3ee}.kc-actions button:nth-child(3){border-color:#fbbf24}.kc-actions small{display:block;font-size:8px;color:#cbd5e1;font-weight:600;margin-top:3px}
+ .kc-hub{margin:0 0 14px;padding:13px;border:1px solid #42648c;border-radius:13px;background:linear-gradient(135deg,#0c1c34,#111827)}.kc-hub h3{margin:0 0 6px;font-size:15px;color:#f8fafc}.kc-hub p{margin:0;color:#b7c9df;font-size:11px;line-height:1.6}
+ .kc-modal{position:relative;width:min(94vw,680px);max-height:90vh;overflow:auto;border:1px solid #64748b;border-radius:16px;background:linear-gradient(160deg,#122744,#060c19);padding:16px;color:white;box-shadow:0 20px 80px #000c}.kc-modal h2{margin:0 0 6px;font-size:20px}.kc-muted{font-size:11px;color:#c2d0e2;line-height:1.55}.kc-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:12px 0}.kc-material{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #405675;border-radius:9px;background:#0a1629;font-size:11px}.kc-material:has(input:checked){border-color:#fbbf24;background:#263047}.kc-material input{accent-color:#fbbf24}.kc-gauge{height:9px;background:#1e293b;border-radius:20px;overflow:hidden;margin:8px 0}.kc-gauge i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#facc15)}.kc-actions-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:13px}.kc-actions-row button{border:1px solid #64748b;border-radius:8px;padding:9px 13px;background:#1e293b;color:#fff;font-weight:800}.kc-actions-row .primary{background:linear-gradient(90deg,#b7791f,#f59e0b);color:#160d00;border:0}.kc-skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.kc-skill{padding:10px;border:1px solid #385477;border-radius:10px;background:#0a172b}.kc-skill b{display:block}.kc-skill button{margin-top:7px;width:100%;padding:6px;border-radius:7px;background:#164e63;color:white;border:1px solid #38bdf8}
+ @media(max-width:420px){#squadGrid.ca-player-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kc-photo{height:126px}.kc-ovr{font-size:26px}.kc-card-head{min-height:53px;padding:8px 8px 0}.kc-actions button{font-size:9px}}
+ `;document.head.appendChild(style);
+
+ function renderKoreaCards(){
+  const grid=document.getElementById('squadGrid');if(!grid)return;
+  state.players.forEach(p=>{p.evolutionLevel=Math.max(0,Math.min(15,Number(p.evolutionLevel)||0));p.skillLevels=p.skillLevels||{};p.skillPointsEarned=Math.max(Number(p.skillPointsEarned)||0,p.evolutionLevel);p.trainingLevel=Math.max(1,Math.min(100,Number(p.trainingLevel)||1));p.trainingXp=Math.max(0,Number(p.trainingXp)||0);});
+  grid.classList.add('ca-player-grid');
+  const sorted=[...state.players].sort((a,b)=>(b.ovr||0)-(a.ovr||0));
+  grid.innerHTML=sorted.map(p=>{
+   const attrs=attrKeys(p).map(k=>[k,p.attrs?.[k]??0]);const sp=!!(p.legend||p.permanent||p.gift||p.distributed||p.booster||p.boost||p.boost2||p.spv||p.fullv||p.gacha);
+   const booster=!!(p.booster||p.boost||p.boost2||p.spv||p.fullv);const evo=Number(p.evolutionLevel)||0;const lv=Number(p.trainingLevel)||1;const need=lv>=100?0:Math.round(100+lv*25);const xp=Number(p.trainingXp)||0;const progress=need?Math.min(100,xp/need*100):100;
+   const photo=p.photoUrl||p.realPlayerPhoto||p.imageUrl||(p.demoPortrait?DEMO_PHOTO:SILHOUETTE);
+   const cls=evo>=10?'kc-evo-high':booster?'kc-booster':sp?'kc-special':'';
+   const country=safe(nat(p));const club=safe(clubName(p));
+   return `<article class="ca-player-card ${cls}"><div class="kc-card-head"><div><div class="kc-ovr">${Math.round(p.ovr||0)}</div><div class="kc-pos">${safe(p.pos||'MF')}</div><div class="kc-country-club">${country}<br>${club}</div></div><div class="kc-class">${safe(p.cardClass||p.className||(booster?'BOOSTER':sp?'SPECIAL':'PLAYER'))}<br><span style="font-size:10px;color:#fff">${evoBadge(p)?`★${evo}`:`EVOLUTION ${evo}/15`}</span></div></div><div class="kc-photo"><img src="${photo}" alt="${safe(p.name)}" data-ca-player-name="${safe(p.name)}" onerror="this.src='${SILHOUETTE}'"></div><div class="kc-name">${safe(p.name||'選手')}</div><div class="kc-meta">${sp?'SPECIAL CARD':'PLAYER CARD'}${booster?' · BOOSTER':''}</div><div class="kc-six">${attrs.map(([k,v])=>`<div class="kc-stat">${statLabels[k]||safe(k)}<b>${Math.round(v)}</b></div>`).join('')}</div><div class="kc-progress">TRAINING LV.${lv}/100 · ${xp}/${need||'MAX'} XP<div class="kc-bar"><i style="width:${progress}%"></i></div><div class="kc-growth-line"><span>SKILL POINT ${p.evolutionLevel||0}</span><span>EVOLUTION ★${evo}/15</span></div></div><div class="kc-actions"><button onclick="caOpenKoreaSkills(${JSON.stringify(String(p.id))})">スキル<small>SKILL</small></button><button onclick="caOpenKoreaTraining(${JSON.stringify(String(p.id))})">特訓<small>TRAINING</small></button><button onclick="caOpenEvolution(${JSON.stringify(String(p.id))})">進化<small>EVOLUTION</small></button></div></article>`;
+  }).join('');
+  // Training hub above the player list; retains the previously requested token currency.
+  let hub=document.getElementById('caTrainingPanel');if(!hub){hub=document.createElement('section');hub.id='caTrainingPanel';hub.className='kc-hub';grid.parentElement?.insertBefore(hub,grid)}
+  if(hub)hub.innerHTML=`<h3>選手育成センター</h3><p>韓国版の育成構成を参考に「進化・スキル・訓練」を統合。選手素材は進化・訓練で使用し、訓練は失敗なし。経験値トークンも補助素材として引き続き使用できます。<br><b>経験値トークン：${Number(state.trainingTokens)||0}個</b>　<button class="btn btn-blue btn-sm" onclick="caBuyTrainingToken()">トークン購入</button></p>`;
+ }
+ window.renderSquad=renderKoreaCards;
+
+ // Evolution: 15 levels, material OVR/duplicate-sensitive gauge, Korean published caps.
+ window.caOpenEvolution=id=>{
+  const p=state.players.find(x=>String(x.id)===String(id));if(!p)return;const cur=Number(p.evolutionLevel)||0;if(cur>=15)return alert('進化は最大15段階です');
+  const next=cur+1,required=next<=6?next:next<=11?6:9;
+  window.caKoreaEvoDraft={target:String(id),required,selected:[],protection:false};window.caRenderKoreaEvo();
+ };
+ window.caRenderKoreaEvo=()=>{
+  const d=window.caKoreaEvoDraft;if(!d)return;document.getElementById('caEvoModal')?.remove();const p=state.players.find(x=>String(x.id)===d.target);if(!p)return;
+  const cur=Number(p.evolutionLevel)||0,next=cur+1,cap=MAX[next],materials=state.players.filter(m=>String(m.id)!==d.target);
+  const modal=document.createElement('div');modal.id='caEvoModal';modal.className='ca-action-overlay';
+  const preview=()=>{let total=0;d.selected.forEach(id=>{const m=materials.find(x=>String(x.id)===id);if(!m)return;const diff=Math.max(-20,Math.min(10,base(m)-base(p)));let w=(diff+20)/30;if(String(m.name)===String(p.name)&&Number(m.evolutionLevel||0)===cur)w=Math.min(1,w*1.35);total+=w});return Math.min(cap,Math.round(cap*Math.min(1,total/d.required)*100)/100)};
+  const pct=preview();
+  modal.innerHTML=`<div class="kc-modal"><h2>進化 ${cur} → ${next}</h2><div class="kc-muted">${safe(p.name)}　OVR ${p.ovr}　｜ 最大成功率 ${cap}%<br>素材選手 ${d.required}人を選択。基本OVR差・同一選手・進化段階で成功率ブーストが変化します。</div><div class="kc-gauge"><i style="width:${cap?Math.min(100,pct/cap*100):0}%"></i></div><b>成功率予測：${pct.toFixed(2)}% / 上限 ${cap}%</b><div class="kc-slots">${materials.map(m=>`<label class="kc-material"><input type="checkbox" ${d.selected.includes(String(m.id))?'checked':''} onchange="caToggleKoreaEvo(${JSON.stringify(String(m.id))},this.checked)"><span><b>${safe(m.name)}</b><br>OVR ${Math.round(m.ovr||0)} · 基本 ${base(m)} · ★${m.evolutionLevel||0}<br>${String(m.name)===String(p.name)?'同一選手ボーナス':''}</span></label>`).join('')||'素材選手がいません'}</div><label class="kc-muted"><input type="checkbox" ${d.protection?'checked':''} onchange="caKoreaEvoProtection(this.checked)"> 進化保護券を使用（失敗時の段階下降を防止）</label><p class="kc-muted">失敗時：同一選手・同一進化段階の素材を使用していれば段階維持。保護券使用時も維持。それ以外は1段階下降。素材は結果に関係なく消費。成功時は1%で追加+2段階（合計+3段階）。</p><div class="kc-actions-row"><button onclick="document.getElementById('caEvoModal').remove()">キャンセル</button><button class="primary" onclick="caConfirmKoreaEvolution()" ${d.selected.length!==d.required?'disabled':''}>素材を使って進化</button></div></div>`;
+  document.body.appendChild(modal);
+ };
+ window.caToggleKoreaEvo=(id,on)=>{const d=window.caKoreaEvoDraft;if(!d)return;if(on){if(d.selected.length>=d.required)return alert(`素材は${d.required}人までです`);if(!d.selected.includes(id))d.selected.push(id)}else d.selected=d.selected.filter(x=>x!==id);window.caRenderKoreaEvo()};
+ window.caKoreaEvoProtection=on=>{if(on){state.evolutionProtectionTokens=Math.max(0,Number(state.evolutionProtectionTokens)||0);if(!state.evolutionProtectionTokens){alert('進化保護券がありません');window.caKoreaEvoDraft.protection=false;window.caRenderKoreaEvo();return}}window.caKoreaEvoDraft.protection=on};
+ window.caConfirmKoreaEvolution=()=>{
+  const d=window.caKoreaEvoDraft;if(!d)return;const p=state.players.find(x=>String(x.id)===d.target);if(!p||d.selected.length!==d.required)return;
+  const mats=d.selected.map(id=>state.players.find(x=>String(x.id)===id)).filter(Boolean);if(mats.length!==d.required)return;
+  const cur=Number(p.evolutionLevel)||0,next=cur+1,cap=MAX[next];let boost=0;for(const m of mats){const diff=Math.max(-20,Math.min(10,base(m)-base(p)));let w=(diff+20)/30;if(String(m.name)===String(p.name)&&Number(m.evolutionLevel||0)===cur)w=Math.min(1,w*1.35);boost+=w}
+  const chance=Math.min(cap,Math.round(cap*Math.min(1,boost/d.required)*100)/100);const same=mats.some(m=>String(m.name)===String(p.name)&&Number(m.evolutionLevel||0)===cur);const protectedNow=!!d.protection;
+  if(protectedNow){if((Number(state.evolutionProtectionTokens)||0)<1)return alert('進化保護券がありません');state.evolutionProtectionTokens--;}
+  const success=Math.random()*100<chance;const critical=success&&Math.random()<0.01;const final=success?Math.min(15,next+(critical?2:0)):((same||protectedNow)?cur:Math.max(0,cur-1));
+  const remove=new Set(d.selected);state.players=state.players.filter(x=>!remove.has(String(x.id)));window.caKoreaEvoDraft=null;document.getElementById('caEvoModal')?.remove();
+  p.evolutionLevel=final;p.evolutionOvrBonus=CUM[final];p.skillPointsEarned=Math.max(Number(p.skillPointsEarned)||0,final);p.skillLevels=p.skillLevels||{};
+  refresh(p);recalcRating();persist();
+  const title=critical?'CRITICAL EVOLUTION!':success?'EVOLUTION SUCCESS!':'EVOLUTION FAILED';const detail=`${p.name}　★${cur} → ★${final}/15\nOVR進化ボーナス +${CUM[cur]} → +${CUM[final]}\n成功率 ${chance.toFixed(2)}% · 素材 ${mats.length}人`;
+  if(typeof caEvoCinematic==='function')caEvoCinematic(critical?'critical':success?'success':'failed',title,detail,()=>{persist();renderAll()});else{alert(title+'\n'+detail);renderAll()}
+ };
+ // Skill points are earned one per successful evolution rank; six skill paths.
+ window.caOpenKoreaSkills=id=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p)return;p.skillLevels=p.skillLevels||{};p.skillPointsEarned=Math.max(Number(p.skillPointsEarned)||0,Number(p.evolutionLevel)||0);const spent=Object.values(p.skillLevels).reduce((a,b)=>a+(Number(b)||0),0);const available=Math.max(0,p.skillPointsEarned-spent);const modal=document.createElement('div');modal.className='ca-action-overlay';modal.id='caSkillModal';modal.innerHTML=`<div class="kc-modal"><h2>スキル成長</h2><div class="kc-muted">${safe(p.name)} · 使用可能ポイント ${available}<br>進化1段階ごとにスキルポイントを1獲得。各スキル最大5。</div><div class="kc-skill-grid">${skillDefs.map(([k,label,attr])=>`<div class="kc-skill"><b>${label}</b><small>LV.${p.skillLevels[k]||0}/5 · ${attr.toUpperCase()}</small><button onclick="caAllocateKoreaSkill(${JSON.stringify(String(p.id))},${JSON.stringify(k)},${JSON.stringify(attr)})" ${available<=0||(p.skillLevels[k]||0)>=5?'disabled':''}>ポイントを使用</button></div>`).join('')}</div><div class="kc-actions-row"><button onclick="document.getElementById('caSkillModal').remove()">閉じる</button></div></div>`;document.body.appendChild(modal)};
+ window.caAllocateKoreaSkill=(id,key,attr)=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p)return;p.skillLevels=p.skillLevels||{};const spent=Object.values(p.skillLevels).reduce((a,b)=>a+(Number(b)||0),0);if(spent>=Number(p.skillPointsEarned||p.evolutionLevel||0)||Number(p.skillLevels[key]||0)>=5)return;p.skillLevels[key]=(p.skillLevels[key]||0)+1;p.skillStatBonus=p.skillStatBonus||{};p.skillStatBonus[attr]=(p.skillStatBonus[attr]||0)+2;p.attrs=p.attrs||{};p.attrs[attr]=Math.min(150,(Number(p.attrs[attr])||0)+2);refresh(p);recalcRating();persist();document.getElementById('caSkillModal')?.remove();window.caOpenKoreaSkills(id);renderAll()};
+ // Training: player materials give 100 XP each, no failure. Tokens remain as an optional booster.
+ window.caOpenKoreaTraining=id=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p)return;const candidates=state.players.filter(m=>String(m.id)!==String(id));window.caTrainDraft={target:String(id),selected:[]};window.caRenderKoreaTraining()};
+ window.caRenderKoreaTraining=()=>{const d=window.caTrainDraft;if(!d)return;document.getElementById('caTrainModal')?.remove();const p=state.players.find(x=>String(x.id)===d.target);if(!p)return;const lv=Number(p.trainingLevel)||1,need=lv>=100?0:Math.round(100+lv*25),xp=Number(p.trainingXp)||0;const modal=document.createElement('div');modal.id='caTrainModal';modal.className='ca-action-overlay';const candidates=state.players.filter(m=>String(m.id)!==d.target);modal.innerHTML=`<div class="kc-modal"><h2>訓練 · TRAINING</h2><div class="kc-muted">${safe(p.name)} · LV.${lv}/100 · ${xp}/${need||'MAX'} XP<br>素材選手1人につき100 XP。訓練は失敗なし。ポジショングループに応じた能力が上昇します。</div><div class="kc-slots">${candidates.map(m=>`<label class="kc-material"><input type="checkbox" ${d.selected.includes(String(m.id))?'checked':''} onchange="caToggleKoreaTrain(${JSON.stringify(String(m.id))},this.checked)"><span><b>${safe(m.name)}</b><br>OVR ${Math.round(m.ovr||0)} · ${safe(m.pos||'')}</span></label>`).join('')}</div><div class="kc-muted">選択素材：${d.selected.length}人 = ${d.selected.length*100} XP　｜ 経験値トークン：${Number(state.trainingTokens)||0}個（1個=1,000 XP）</div><div class="kc-actions-row"><button onclick="document.getElementById('caTrainModal').remove()">キャンセル</button><button onclick="caTrainWithTokens(${JSON.stringify(d.target)})">トークン1個使用</button><button class="primary" onclick="caConfirmKoreaTraining()" ${d.selected.length?'':'disabled'}>素材で訓練</button></div></div>`;document.body.appendChild(modal)};
+ window.caToggleKoreaTrain=(id,on)=>{const d=window.caTrainDraft;if(!d)return;if(on&&!d.selected.includes(id))d.selected.push(id);else d.selected=d.selected.filter(x=>x!==id);window.caRenderKoreaTraining()};
+ function applyTraining(p,gain){const before=Number(p.trainingLevel)||1;p.trainingXp=(Number(p.trainingXp)||0)+gain;let ups=0;while(p.trainingLevel<100&&p.trainingXp>=Math.round(100+p.trainingLevel*25)){p.trainingXp-=Math.round(100+p.trainingLevel*25);p.trainingLevel++;ups++;const group=posGroup(p);const keys=group==='GK'?['saving','collapsing','sense','reflex','judgment','catching']:group==='DEF'?['defense','physical','speed']:group==='MID'?['offense','dribble','speed','physical']:['speed','shoot','offense','dribble'];p.attrs=p.attrs||{};keys.forEach(k=>p.attrs[k]=Math.min(150,(Number(p.attrs[k])||0)+1));}if(p.trainingLevel>=100)p.trainingXp=0;refresh(p);return {before,after:p.trainingLevel,ups}}
+ window.caConfirmKoreaTraining=()=>{const d=window.caTrainDraft;if(!d||!d.selected.length)return;const p=state.players.find(x=>String(x.id)===d.target);if(!p)return;const mats=d.selected.map(id=>state.players.find(x=>String(x.id)===id)).filter(Boolean);if(mats.length!==d.selected.length)return;state.players=state.players.filter(x=>!new Set(d.selected).has(String(x.id)));const r=applyTraining(p,mats.length*100);window.caTrainDraft=null;document.getElementById('caTrainModal')?.remove();recalcRating();persist();const msg=`${p.name} · LV.${r.before} → LV.${r.after}\n+${mats.length*100} XP · ${r.ups}レベル上昇\n訓練素材 ${mats.length}人を消費`;if(typeof caEvoCinematic==='function')caEvoCinematic('success','TRAINING COMPLETE',msg,()=>renderAll());else{alert(msg);renderAll()}};
+ window.caTrainWithTokens=id=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p||!state.trainingTokens)return alert('経験値トークンがありません');state.trainingTokens--;const r=applyTraining(p,1000);document.getElementById('caTrainModal')?.remove();recalcRating();persist();const msg=`${p.name} · LV.${r.before} → LV.${r.after}\n経験値トークン -1 · +1,000 XP`;if(typeof caEvoCinematic==='function')caEvoCinematic('success','TRAINING COMPLETE',msg,()=>renderAll());else{alert(msg);renderAll()}};
+
+ // Keep the former enhancement feature available as a club-specific bonus, not the Korean core growth path.
+ window.caEnhancePlayer=id=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p)return;if((p.enhanceLevel||0)>=10)return alert('クラブ独自強化は最大+10です');if(!state.st||state.st.item<1)return alert('強化アイテムがありません');state.st.item--;p.enhanceLevel=(p.enhanceLevel||0)+1;const k=attrKeys(p);p.attrs=p.attrs||{};k.forEach(key=>p.attrs[key]=Math.min(150,(Number(p.attrs[key])||0)+1));refresh(p);persist();renderAll()};
+
+ // Add a player-development shortcut to player details.
+ const oldDetail=window.showPlayerDetail;
+ window.showPlayerDetail=id=>{const p=state.players.find(x=>String(x.id)===String(id));if(!p){oldDetail?.(id);return}const a=attrKeys(p).map(k=>`<div class="player-attr">${statLabels[k]||safe(k)}<b>${Math.round(p.attrs?.[k]||0)}</b></div>`).join('');const modal=document.createElement('div');modal.className='fullscreen-overlay';modal.style.zIndex='100001';modal.onclick=e=>{if(e.target===modal)modal.remove()};modal.innerHTML=`<div class="overlay-card" style="max-width:700px"><div class="overlay-title">${safe(p.name)} · OVR ${Math.round(p.ovr||0)}</div><div class="overlay-sub">${safe(p.pos||'')} · ${safe(nat(p))} · ${safe(clubName(p))}</div><h3>能力値</h3><div class="player-detail-grid">${a}</div><p class="kc-muted">進化 ★${p.evolutionLevel||0}/15 · スキルポイント ${p.skillPointsEarned||p.evolutionLevel||0} · 訓練 LV.${p.trainingLevel||1}/100</p><div class="kc-actions-row"><button onclick="caOpenKoreaSkills(${JSON.stringify(String(p.id))})">スキル</button><button onclick="caOpenKoreaTraining(${JSON.stringify(String(p.id))})">訓練</button><button class="primary" onclick="caOpenEvolution(${JSON.stringify(String(p.id))})">進化</button><button onclick="this.closest('.fullscreen-overlay').remove()">閉じる</button></div></div>`;document.body.appendChild(modal)};
+ const oldRenderAllV11=window.renderAll;if(typeof oldRenderAllV11==='function'){window.renderAll=function(...args){const r=oldRenderAllV11.apply(this,args);setTimeout(renderKoreaCards,0);return r}}
+ setTimeout(renderKoreaCards,100);
+})();
+
+</script>
 </body>
 </html>
 
